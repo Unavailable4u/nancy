@@ -1,31 +1,40 @@
 # Verified facts register
 
-Checked on **30 Nov 2026**. Statuses: ✅ checked against a source, 🟡 secondary source only, ⚠️ unverified, ❌ conflict or correction.
-Update this file whenever you learn something. Patch 01 closes the ⚠️ items.
+First checked on **30 Nov 2026**; Patch 01 verification sprint run the same day.
+Statuses: ✅ checked against a primary source, 🟡 secondary source only, ⚠️ not checked yet, ❌ conflict or correction, ❓ still unknown (reason given).
+Update this file whenever you learn something. Details and consequences for later patches are in [`verification-notes.md`](verification-notes.md).
+
+"Read in code" means the GlobaLeaks source (commit `efa0161`, 20 Nov 2026) was read, **not run**. No local instance was started during the sprint.
 
 ## Chile
 
 | Claim | Status | Source / note |
 |---|---|---|
-| Law 21.855 (published 23 Nov 2026) postpones Law 21.719 to 15 Oct 2027 | 🟡 | Law-firm and news summaries. Confirm in the Diario Oficial |
-| New Data Protection Agency starts being installed before the new regime applies | 🟡 | Same sources |
-| Until 15 Oct 2027 the old Law 19.628 (1999) applies | 🟡 | Same sources |
-| Neurorights bill, Boletín 13.828-19: status | ❌ | A database from the Externado network says rejected in the Chamber's Futuro committee (2026); a Chamber page snippet still showed "second constitutional stage"; the Chamber site blocked our fetch. Check camara.cl directly |
-| Emotiv ruling date: 9 Aug 2023 | ✅ | Frontiers in Psychology paper, doi 10.3389/fpsyg.2024.1330439 |
-| Emotiv case number | ❌ | Paper says Rol 1.080-2020; earlier notes and a Stanford piece say 105065-2023. Take it from the court's own page |
-| Emotiv deletion order was carried out | ⚠️ | No public verification found. Ask Kamanau |
-| Roblox case admitted by the Supreme Court's Third Chamber, 24 Nov 2026; asks for deletion certified under ISO 27001 and a ban on scans of under-14s | 🟡 | One news source (T13). Confirm with Kamanau or the court |
-| Chilean recurso de protección weighs evidence by sana crítica | ✅ | Supreme Court Auto Acordado published in the Diario Oficial |
-| Bill 18286 would add time-stamping to Law 19.799 (in committee, June 2026) | 🟡 | Chamber news item |
+| Law 21.855 postpones Law 21.719 to **15 Oct 2027** | 🟡 | Promulgated 19 Nov 2026, published 23 Nov 2026 (law-firm and legal-news summaries cite Diario Oficial no. 44.606, CVE 2907953). Congress dispatched it on 17 Nov. The text also raises the Agency's board from three to five members. Open the Diario Oficial PDF yourself to make this ✅ |
+| Until 15 Oct 2027 the old Law 19.628 (1999) applies | 🟡 | Follows from the postponement; stated in the same summaries. The Sernac keeps its supervisory role until then (La Tercera opinion piece) |
+| Legislative path of the postponement: government bill of 31 Aug 2026, Boletín 18.623-07, Senate approved 28 Oct 2026 | 🟡 | Garrigues note, Emol |
+| Neurorights bill, Boletín 13.828-19: current state | ❓ | camara.cl blocked our fetches. What is known: Senate approved it 23–0 (first stage); it is in the Chamber's second stage; a Futuro committee fact sheet dated 1 Aug 2024 had it off the agenda; a Chamber news item of 11 Jun 2025 says the committee agreed to advance it; the Chamber's committee page lists a **committee report on this bill dated 11 May 2026**. Its content (and the "rejected" claim from the Externado database) is not confirmed. **You:** open that report in a normal browser |
+| Emotiv ruling date: 9 Aug 2023 | ✅ | Frontiers in Psychology (doi 10.3389/fpsyg.2024.1330439) and other analyses. The Judiciary's own press item is dated 11 Aug 2023 |
+| Emotiv case number | ✅ (corrected) | **Rol 105.065-2023**, Supreme Court Third Chamber, per the Poder Judicial's own news item (pjud.cl, 11 Aug 2023). First instance: Court of Appeals of Santiago, Rol 49852-2022, ruling of 24 May 2023. The Frontiers paper's "1.080-2020" does not match the court's page; do not use it |
+| Emotiv ruling content | ✅ | Per the pjud item: appealed ruling revoked and the protection action granted; ISP and Customs to take measures so that sale, use and data handling of the Insight device comply with the rules; the respondent must delete, "sin más trámite", all stored information about the plaintiff's use of the device |
+| Emotiv deletion order was carried out | ❓ | No public verification found. The order covers the plaintiff's data only. Ask Kamanau |
+| Worldcoin, case A: *Lagos Gerding c/ Worldcoin SpA* | 🟡 | Supreme Court Third Chamber, ruling of **6 Jan 2025** (CIPER and BioBioChile, 8 Jan 2025) reversing the Court of Appeals of Santiago. Iris of a 17-year-old scanned without parental consent. Ordered deletion of the World ID and all records within 30 days, and found the company's deletion certificate insufficient proof. **Rol not found.** A Diario Judicial commentary dates the ruling "06/02/2025", which looks like a day/month mix-up against the news reports |
+| Worldcoin, case B: *Kamanau y otro / Worldcoin SpA*, Court of Appeals of Valparaíso Rol 1307-2024 | 🟡 | Declared inadmissible 21 Mar 2024 (per the filing's reposición); rejected on the merits 22 Jul 2024 (vLex listing); Diario Constitucional reports the Supreme Court **confirmed**, Rol 32617-2024. Date of the Supreme Court ruling not captured |
+| Worldcoin, case C: a further Supreme Court ruling reported 13–17 Feb 2025 (iris of a 17-year-old scanned at a Viña del Mar mall in March 2024; deletion of World ID and all records ordered) | ❌ | Reports disagree on who filed it (a mother's action vs Kamanau and Girardi) and on the rol (Digital Policy Alert lists 18.566-2024). Do not treat B and C as the same case until the rol is confirmed on pjud.cl |
+| Roblox case admitted by the Supreme Court's Third Chamber; asks for certified deletion under ISO 27001 and a ban on facial scans of under-14s | 🟡 | One news source (T13, 24 Nov 2026). Filed by Fundación Kamanau and lawyers for a 12-year-old girl scanned on 25 Feb 2026. The article gives **no rol and no ruling date**; admissibility is not a decision on the merits. Confirm with Kamanau or the court |
+| Chilean recurso de protección weighs evidence by sana crítica | ✅ | Supreme Court Auto Acordado published in the Diario Oficial (not re-checked in Patch 01) |
+| Bill 18286 would add time-stamping to Law 19.799 (in committee, June 2026) | 🟡 | Chamber news item (not re-checked in Patch 01) |
 
 ## Standards and trackers
 
 | Claim | Status | Source / note |
 |---|---|---|
 | OECD common AI incident reporting framework: 29 criteria, 7 mandatory, CC BY 4.0 | ✅ | OECD paper DSTI/DPC/GPAI(2024)5/FINAL, doi 10.1787/f326d4ac-en |
-| OECD harm types are generic (physical, psychological, reputational, economic, environmental, public interest, human/fundamental rights); no neural-data or remedy-compliance fields | ✅ | Same paper, Table 2.2 |
-| AIID taxonomies (CSETv1, GMF) | ⚠️ | Only read via the OECD paper. Read the CSET annotation guide |
-| ISO/IEC 25870: 36 data elements, backward compatible with OECD | 🟡 | NIST workshop slide. Draft status unknown |
+| OECD harm types are generic; no neural-data or remedy-compliance fields | ✅ | Same paper, Table 2.2 |
+| AIID taxonomies (CSETv1, GMF) | 🟡 | CSETv1 field descriptions on incidentdatabase.ai were read (sector, physical-object domain questions, harm distribution basis, tangible-harm assessment, autonomy level). **No neural, mental-privacy or deletion fields seen.** The full annotation-guide PDF was not read |
+| ISO/IEC 25870 is still a draft | ✅ | ISO's page shows "Approved Work Item", stage 20.00 (project registered 7 Jul 2025), under development; DIN lists the same. Not published |
+| ISO/IEC 25870: 36 data elements, backward compatible with OECD | 🟡 | NIST workshop slide only. The slide describes a working draft |
+| ETSI TS 104 158-1 V1.1.1 (Mar 2026), "AI Common Incident Expression (AICIE) Global Framework" exists | 🟡 | New find: ETSI PDF listed in search; its contents were not read. Candidate for the Patch 11 crosswalks |
 | Externado Red Iberoamericana database of neuro-regulatory instruments | ✅ | Public web page |
 | Peru's data regulation includes neural data in sensitive data | 🟡 | Same database |
 
@@ -42,18 +51,32 @@ Update this file whenever you learn something. Patch 01 closes the ⚠️ items.
 | Claim | Status | Source / note |
 |---|---|---|
 | Open Terms Archive is decentralised; a collection uses declarations, snapshots and versions repos | ✅ | docs.opentermsarchive.org |
-| A neurotech or Latin American OTA collection already exists | ⚠️ | Not found, but the collection list was not browsed |
+| A neurotech, biometric or Latin American OTA collection already exists | ✅ (none) | opentermsarchive.org/en/collections lists seven collections: User Rights, Generative AI Contrib, Platform Governance Archive, GenAI Governance Archive, France Public Services, Contrib, Demo. None is about neurotech or biometrics, none is Latin American, and no collection lists Spanish. English and French only |
+| Open Terms Archive engine licence | ✅ | EUPL-1.2 (engine repo, Digital Public Goods registry). Some collection repos use AGPL-3.0 (for example GenAI-declarations). See `verification-notes.md` on compatibility with ADR-0001 |
+| Following the OTA "create a collection" tutorial locally | ❓ | Not run during Patch 01. Do it at the start of Patch 09 |
 | Martus: Benetech announced its sunset in 2018 | ✅ | Benetech post |
 | eyeWitness hosts footage with LexisNexis | ✅ | IBA press release |
-| GlobaLeaks: AGPL-3.0; release 5.0.101 on 28 Oct 2026 | ⚠️ | From an earlier session; GitHub fetch was blocked. Re-check after cloning |
-| GlobaLeaks: anonymous and identified modes with custodian approval; custom statuses; SQLite secure_delete; es.json; plain audit-log table without hash linkage; no webhooks or API keys | ⚠️ | Read in code in an earlier session, never run. Re-verify in Patch 01 |
-| GlobaLeaks questionnaire can be imported from JSON | ⚠️ | Unknown. Test in Patch 01 and 05 |
-| Uwazi: MIT licence; thesaurus import from CSV | ⚠️ | Earlier search only. Check the docs |
-| SecureDrop is a reference only; v2 API doc hashes a canonical record form | ⚠️ | Read in code, not run |
-| OpenTimestamps: verification needs a Bitcoin node; self-described alpha | ⚠️ | Earlier search. Re-check current docs |
+| GlobaLeaks licence | ✅ | `LICENSE` is AGPL-3.0; `REUSE.toml` marks all files as AGPL-3.0-or-later **plus** a "Section 7 additional terms" licence reference; `brand/**` is CC-BY-NC-SA-4.0 |
+| GlobaLeaks latest release is 5.0.101 | ✅ | Highest tag by version sort is `v5.0.101`; top of `CHANGELOG` is 5.0.101 (an earlier 5.0.100 was skipped as an internal test) |
+| GlobaLeaks 5.0.101 was released on 28 Oct 2026 | ❓ | Date not confirmed: the GitHub API was not reachable and the shallow clone has no tag dates. Repo HEAD is 20 Nov 2026 |
+| GlobaLeaks: custom statuses | ✅ | Read in code: `submissionstatus` table (id, tid, label JSON, order) plus sub-statuses; 5.0.101 changelog adds reordering of custom statuses |
+| GlobaLeaks: SQLite `secure_delete` | ✅ | Read in code: `PRAGMA secure_delete=ON` in `orm.py` and `db/__init__.py` |
+| GlobaLeaks: Spanish interface | ✅ | `client/app/assets/data/i18n/es.json` (620 keys) and `l10n/es.json` (629 keys) exist. Quality not reviewed; needs a native reviewer |
+| GlobaLeaks: plain audit-log table without hash linkage | ✅ | Read in code: model `AuditLog` / table `auditlog` (id, tid, date, type, user_id, object_id, data JSON), no hash or chain fields. A cleaning job deletes entries older than 5 years unless the report still exists |
+| GlobaLeaks logs status changes per case | ✅ | Read in code: type `update_report_status`, `object_id` = report id, `data` = `{status, substatus}`, plus `user_id` and `date`. Also logged: `update_report_expiration`, `access_report`, `grant_access`, `revoke_access`, `transfer_access`, `upload_file`, `update_redaction`, `delete_report` |
+| GlobaLeaks: no webhooks and no API keys | 🟡 | No match for "webhook" anywhere in `backend/`; REST routes show session, token and receipt login only. Based on search, not a full audit |
+| GlobaLeaks: anonymous and identified modes with custodian approval | ⚠️ | Not re-checked in Patch 01; needs a running instance |
+| GlobaLeaks questionnaire can be imported from JSON | ✅ (read, not run) | The admin Questionnaires page has **Export** (downloads `<name>.json` from `GET api/admin/questionnaires/<id>?multilang=1`) and **Import** (posts the file to `POST api/admin/questionnaires?multilang=1`). The repo has a unit test posting `tests/data/questionnaires/valid.json`. Still to prove on a live instance in Patch 05 |
+| Uwazi licence | 🟡 | MIT, per the repository metadata on aggregator sites and the IDB open-source catalogue. Confirm the `LICENSE` file in the repo |
+| Uwazi thesaurus import from CSV | ✅ | Current Uwazi docs (docs.uwazi.io). Format in `verification-notes.md` |
+| SecureDrop is a reference only; v2 API doc hashes a canonical record form | ⚠️ | Not in Patch 01 scope; check at the start of Patch 06 |
+| OpenTimestamps: verification needs a Bitcoin node | 🟡 | Wikipedia and the 2016 announcement: a local Bitcoin Core node (pruned is fine) is needed to verify without trusting a third party. A third-party Go library can instead verify through an Esplora HTTP endpoint, which means trusting that endpoint. Calendar servers are free and need no registration (opentimestamps.org) |
+| OpenTimestamps is self-described alpha | 🟡 | The 2016 announcement called it a public alpha. No current status statement was found; the project has since been widely adopted. Treat "alpha" as dated |
+| RFC 3161 free timestamp authority | 🟡 | FreeTSA.org offers a free RFC 3161 service and says only the hash is sent. DigiCert publishes a free timestamp URL aimed at code signing. A free service gives no guarantee; qualified (eIDAS) timestamps from commercial providers are a separate, paid product. Full terms of use not read |
 
 ## Not yet researched
 
-- Worldcoin Chile case details (court, rol, outcome).
-- Uwazi and GlobaLeaks feature details beyond the notes above.
 - ISO/IEC deletion guidance (a PII-deletion guideline may exist in the ISO/IEC 27555 line; unconfirmed).
+- CSET annotation guide in full (PDF).
+- Full terms of use of one RFC 3161 authority (FreeTSA CPS, DigiCert policy).
+- Rol numbers for the Worldcoin rulings, and Roblox rol and date (pjud.cl case search).
