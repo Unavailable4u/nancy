@@ -2,7 +2,7 @@
 # pre-commit is a standalone dev tool: `sudo apt install pre-commit` (or `pipx install pre-commit`).
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: detect-private-key
       - id: check-yaml

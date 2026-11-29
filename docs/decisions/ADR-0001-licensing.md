@@ -1,6 +1,6 @@
 # ADR-0001: Licensing
 
-- **Status:** proposed (you decide in Patch 00)
+- **Status:** accepted
 - **Date:** 2026-11-30
 
 ## Context
@@ -19,7 +19,12 @@ Option 1, unless Kamanau or Mozilla's host terms require otherwise. A tool near 
 
 ## Decision
 
-_To fill in during Patch 00._
+Option 1 (accepted 2026-11-30):
+
+- **Code** (everything under `src/`, `tests/`, `scripts/`): `AGPL-3.0-or-later`. See `LICENSE`.
+- **Content** (taxonomy, terms collection, case records, docs): `CC-BY-4.0`. See `LICENSE-CONTENT`.
+- Every `.rs` file carries `// SPDX-License-Identifier: AGPL-3.0-or-later`; `Cargo.toml` sets `license = "AGPL-3.0-or-later"`.
+- Reconsider only if Kamanau or Mozilla's host terms require otherwise. Do not copy third-party code (GlobaLeaks, Open Terms Archive engine) without checking its licence against this decision first.
 
 ## Consequences
 

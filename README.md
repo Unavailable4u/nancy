@@ -36,4 +36,8 @@ cargo run -- doctor          # or: cargo install --path . && nancy doctor
 
 ## License
 
-Not chosen yet. Decide in [ADR-0001](docs/decisions/ADR-0001-licensing.md) during Patch 00, then add a `LICENSE` file.
+See [ADR-0001](docs/decisions/ADR-0001-licensing.md).
+
+- Code: [AGPL-3.0-or-later](LICENSE)
+- Taxonomy, terms collection and docs: [CC BY 4.0](LICENSE-CONTENT)
+- Dependency licences: [`docs/research/third-party-licenses.md`](docs/research/third-party-licenses.md)

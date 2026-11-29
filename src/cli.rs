@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Command line entry point. Each patch adds a sub-command group here.
 
 use std::ffi::OsString;

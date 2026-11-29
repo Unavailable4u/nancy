@@ -5,8 +5,7 @@ edition = "2021"
 rust-version = "1.85"
 description = "Accountability layer for mental and biometric privacy cases: from report to verified remedy."
 readme = "README.md"
-# License is set in Patch 00 after you decide ADR-0001. Do not publish before then.
-# When decided, add:  license = "<SPDX identifier>"
+license = "AGPL-3.0-or-later"  # ADR-0001. Taxonomy and docs: CC-BY-4.0 (see LICENSE-CONTENT).
 publish = false
 
 [lib]
