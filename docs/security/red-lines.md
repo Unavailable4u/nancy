@@ -1,14 +1,103 @@
-# Red lines (draft, finalise in Patch 02)
+# Red lines
+
+- **Status:** final for Patch 02 (v1), 2026-11-30. Lines 1 to 8 are the original list, unchanged in wording and number. Lines 9 to 17 were revealed by writing the [threat model](threat-model.md).
+- Each line has an enforcement note. Add a line whenever a patch reveals one, and give it an enforcement note too. Per `docs/03-working-agreements.md`, a change to this list gets an ADR.
+
+**Enforcement words:** **Active** = a check exists in the repo today. **Planned test** = a named patch should add an automated test; it does not exist yet. **Review** = a named human checkpoint. **Policy only** = nothing checks it.
+
+As of this patch the repo holds only a CLI scaffold, so most lines depend on **Planned test**, **Review** or **Policy only**. That is the honest state, not a gap to hide.
 
 Nancy must never:
 
-1. Store reporter identity in the Nancy layer.
-2. Store raw neural or biometric data, or any evidence file.
-3. Put a GlobaLeaks receipt, token or credential into the ledger or any log.
-4. Export anything from the intake tool without a named human approving that record.
-5. Publish aggregates below the suppression threshold.
-6. Include real personal data in the repo, CI, demos, screenshots or issue reports.
-7. Claim that deletion is proven when only an attestation was received.
-8. Ship a feature that needs legal content (request templates, pathway advice) before Kamanau's lawyers have reviewed it.
+## 1. Store reporter identity in the Nancy layer
 
-Add to this list whenever a patch reveals a new line. Each item needs a test or a review step that enforces it.
+- **Why:** the intake tool owns identity separation. Asset A1; threats I3, I4.
+- **Enforcement:** Planned test (Patch 05: the generated schema has no field that can hold a name or contact, and rejects unknown fields; Patch 13 tests). Review (Patch 13 acceptance).
+
+## 2. Store raw neural or biometric data, or any evidence file
+
+- **Why:** Nancy stores commitments and metadata only. Assets A2, A3; threat I9.
+- **Enforcement:** Planned test (Patch 06: ledger entries accept only the fixed fields; Patch 14: the `receipt hash` command streams a file and keeps only its hash). Review.
+
+## 3. Put a GlobaLeaks receipt, token or credential into the ledger or any log
+
+- **Why:** a receipt gives access to a report. Threats I4, I5.
+- **Enforcement:** Planned test (Patch 06: `case_id` and `actor_role` are validated types). Review (every patch touching logging). Policy only for free-form operator notes.
+
+## 4. Export anything from the intake tool without a named human approving that record
+
+- **Why:** no automatic export, no scheduled job, no API pull. Threat E1.
+- **Interpretation:** a specific accountable person decides. The ledger records that person by **role**, not name; the role-to-person list is kept by Kamanau, outside Nancy.
+- **Enforcement:** Planned test (Patch 13: no code path creates a promoted record without an approval input). Review. Patch 01 found no scripted access for recipients, so the design has no automated path to protect.
+
+## 5. Publish aggregates below the suppression threshold
+
+- **Why:** small counts identify people. Threat I1.
+- **Until the threshold is set in Patch 18, publish no reporter-derived counts at all.**
+- **Enforcement:** Planned test (Patch 18: suppression, complementary suppression, differencing). Review (external re-identification attempt, Patch 18).
+
+## 6. Include real personal data in the repo, CI, demos, screenshots or issue reports
+
+- **Why:** the repo is public and permanent in history. Threat I9.
+- **Enforcement:** Active (partial: `.gitignore` blocks `data/private/` and common key and database files). Review (PR template data-safety boxes). Policy only for screenshots and issues.
+
+## 7. Claim that deletion is proven when only an attestation was received
+
+- **Why:** an attestation is a company's statement. Threat S1, and Patch 08's "does not prove" rule.
+- **Enforcement:** Planned test (Patch 08: outcome states are an enum, with no "verified" value). Review (every document that describes deletion).
+
+## 8. Ship a feature that needs legal content before Kamanau's lawyers have reviewed it
+
+- **Why:** request templates and pathway advice are legal content. Working agreements.
+- **Enforcement:** Review (Kamanau sign-off recorded in the ADR or patch PR). Policy only otherwise.
+
+## 9. Store or log an identifier that links a Nancy record to an intake record, or derive `case_id` from one
+
+- **What counts:** report id, receipt, tip id, user id, or a hash of any of them, and any table mapping between the two systems.
+- **Why:** it voids the intake tool's identity separation. Threats I3, I4. Patch 12's drift report must be designed without such a mapping.
+- **Enforcement:** Planned test (Patch 06: `case_id` can be constructed only from a random source). Review (Patch 12 design).
+
+## 10. Accept free text from reporters into any Nancy record
+
+- **Why:** free text is the easiest route to re-identification. Threat I1; Patch 05 leaves it out of the schema on purpose.
+- **Enforcement:** Planned test (Patch 05: no free-text property in the generated schema; Patch 13: output validated against it). Policy only for staff-written notes in challenge records, which must stay free of reporter detail.
+
+## 11. Write key material, salts, plaintext payloads or tokens to logs, error messages, panic output, test output or crash reports
+
+- **Why:** this is how keys leak in practice. Threat I5.
+- **Enforcement:** Planned test (Patch 07: key and payload types have no `Debug` or `Display`; errors checked for key bytes). Active (partial: `.gitignore` key patterns). Review.
+
+## 12. Send reporter-derived data or case metadata to a third-party service
+
+- **What counts:** hosted AI models, analytics, error reporting, cloud documents, chat tools, an AI assistant session.
+- **Exception:** public company terms may be sent to a model for tagging only as Patch 15 allows, with model and prompt versions recorded.
+- **Why:** it puts data outside every control in this model. Threat I9.
+- **Enforcement:** Review (PR template; Patch 15). Policy only otherwise. Today the CLI has no network code.
+
+## 13. Access a company's or third party's systems without permission, or take any automatic action that contacts them
+
+- **Allowed:** fetching public pages that anyone can fetch (the terms collection); lawful requests sent by a human.
+- **Not allowed:** probing, credentialed access, scraping behind a login, automatic sending of requests, orders or messages.
+- **Why:** challenge tests must stay lawful and falsifiable. Patch 08, boundary TB5a.
+- **Enforcement:** Review (Patches 08, 09). Policy only; a CI check on network crates is possible and not scheduled.
+
+## 14. Describe Nancy's guarantees in stronger words than the design supports
+
+- **Not "immutable"** (say tamper-evident). **Not "verified deletion"** (say attested and challenged). **Not "anonymous"** beyond the intake tool's own claim. **Not "legally deleted"** for shredding, until Kamanau's lawyers answer open question 7.
+- **Why:** over-claiming is what a company's lawyer attacks first. Section 9 of the threat model.
+- **Enforcement:** Review (docs and PR text). Policy only; a docs lint in CI is proposed and not scheduled.
+
+## 15. Keep the KEK in the same place, or the same backup set, as the data it protects
+
+- **Why:** otherwise one theft or one restore undoes the encryption. Threats I5, I6.
+- **Enforcement:** Review (Patch 20 operations manual and restore drill). Policy only until then.
+
+## 16. Commit key material, key stores, ledgers or payload stores to git
+
+- **Why:** git history is permanent. Threat I5.
+- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook runs only where `pre-commit` is installed, not in CI). Review (PR template). Patches 06 and 07 must extend `.gitignore` to the file names they choose.
+
+## 17. Let a record the risk checklist flagged pass without a logged override
+
+- **Why:** an unlogged exception is how a rare case gets published. Threats I1, E2.
+- **Enforcement:** Planned test (Patch 13: a blocked record cannot be promoted without an override; the override is a ledger event by role with a second approver). Review (overrides read at each release).

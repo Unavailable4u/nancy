@@ -2,9 +2,12 @@
 
 Written in Patch 02, expanded in Patch 20.
 
-- `threat-model.md`: assets, actors, threats, mitigations. Starts from `threat-model-outline.md`.
-- `data-protection-design.md`: what is stored, why, how long, and how it is destroyed.
-- `red-lines.md`: things Nancy must never do.
+- [`threat-model.md`](threat-model.md): assets, actors, trust boundaries, threats with mitigation and enforcement, legal compulsion, incident response, what we do not claim. Started from [`threat-model-outline.md`](threat-model-outline.md), which stays as the template.
+- [`data-protection-design.md`](data-protection-design.md): every stored item with purpose, class, location, retention, destruction and readers; small-count and rare-case rules.
+- [`red-lines.md`](red-lines.md): things Nancy must never do, each with an enforcement note.
+- [`review-log.md`](review-log.md): the external reviewer's brief and comments log. No external review has happened yet.
+
+Status: draft 0.1. Many controls are designs for later patches, and the documents say which.
 
 ## Proposed reporter groups (confirm with Kamanau)
 

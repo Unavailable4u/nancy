@@ -15,6 +15,7 @@ Open tooling for following mental and biometric privacy cases from first report 
 | Crypto-shredding | `src/shred/` | Patch 07 |
 | Deletion-evidence protocol | `src/deletion/` | Patch 08 |
 | Neurotech and biometric terms collection | `terms/` | Patch 09 |
+| Threat model, data-protection design, red lines | [`docs/security/`](docs/security/README.md) | Patch 02 |
 
 ## Ground rules
 

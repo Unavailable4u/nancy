@@ -27,3 +27,11 @@ These are not ours to decide. Collect answers in a shared note and record outcom
 
 ## Track I
 16. What does the host-organisation agreement require (deliverables, IP, data handling)?
+
+## Security and data protection (added in Patch 02)
+17. Legal hold: if a case is, or may be, under a duty to preserve evidence, may Nancy shred records tied to it? Who can impose or lift a hold, and how should Nancy record it? (The Patch 06 ledger has no hold event.)
+18. Are promoted de-identified records, commitments and ledger metadata personal data under the law in force today and from 15 October 2027, given that identifiability is judged when data is processed? Who is controller and who is processor for the Nancy layer? (Related to question 6.)
+19. Where will the ledger, payload store and key store be hosted, and which authorities could compel the host or the custodians to hand over data or keys? Does professional secrecy cover Nancy's case metadata when lawyers are the actors?
+20. What breach-notification duties apply to Kamanau and to the Nancy layer, before and after 15 October 2027, and to whom?
+21. How can a reporter ask for their promoted record to be removed when Nancy cannot identify them? Is a random withdrawal token passed through the intake tool acceptable?
+22. If analysts copy promoted records into a tool such as Uwazi, who is responsible for deleting them there, and does Kamanau accept that those copies fall outside Nancy's shredding?
