@@ -17,7 +17,7 @@
 - The taxonomy is the only input. Never edit generated files by hand.
 
 ## Steps
-1. Create `src/nancy/taxonomy/build.py` with one function per output, and a `build_all(out_dir)`.
+1. Create `src/taxonomy/build.rs` with one function per output, and a `build_all(out_dir)`.
 2. **Incident JSON Schema:** one property per axis, enum of term ids, plus `taxonomy_version`, `record_id` (opaque), `occurred_period` (year or year-month only, to limit identifiability), `free_text` **intentionally absent** from the de-identified schema. If analysts need notes, they go in the intake tool, not here.
 3. **Docs:** table per axis with id, label, definition in each language, and a "Spanish review pending" flag.
 4. **Uwazi CSV:** use the structure you recorded in Patch 01 (labels per language, nested groups if relevant). Include a README explaining how to import.
@@ -27,7 +27,7 @@
    - Load it into your local instance. If import fails, write down exactly why in `docs/research/globaleaks-import-notes.md`, ship outputs 1 to 3, and move on.
    - Do not collect free-text identifying fields. Keep the free-text field the intake tool already provides, with a warning text about not including names.
 6. Add CLI: `nancy taxonomy build --out build/`.
-7. Golden tests: build into a temp dir, compare to `tests/golden/*` files; document how to regenerate (`pytest --update-golden` or a script).
+7. Golden tests: build into a temp dir, compare to `tests/golden/*` files; document how to regenerate (for example `UPDATE_GOLDEN=1 cargo test`, or a script).
 8. Round-trip check: generate a valid example record for each of your three public cases and validate it against the generated JSON Schema.
 
 ## Deliverables

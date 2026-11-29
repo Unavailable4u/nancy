@@ -20,11 +20,11 @@ GlobaLeaks' audit log is a plain table without hash linkage (verify this in Patc
 
 ## Steps
 1. Write `docs/decisions/ADR-0003-ledger-format.md` with the fixed decisions above and the reasoning.
-2. Package layout: `src/nancy/ledger/{canonical,entry,store,verify}.py`, tests in `tests/test_ledger_*.py`.
-3. `canonical.py`: `canonical(obj) -> bytes`; reject floats, NaN, non-str keys. Test with fixed vectors (write 3 vectors by hand, check by an independent method such as `jq -cS`).
-4. `entry.py`: build entries, compute hashes, validate field types, validate `event_type` against an enum.
-5. `store.py`: `Ledger.init(path)`, `append(case_id, event_type, actor_role, payload_commitment)`, `head()`. Use file locking (`fcntl.flock`) and `fsync` after each append. Refuse to append if verification of the last entry fails.
-6. `verify.py`: walk the file and check: valid JSON per line; `seq` contiguous from 0; `prev_hash` links; `entry_hash` recomputes; timestamps non-decreasing; event types valid. Return a structured report with the first error and its `seq`.
+2. Module layout: `src/ledger/{mod,canonical,entry,store,verify}.rs`, tests in `tests/ledger_*.rs`.
+3. `canonical.rs`: `canonical(value: &serde_json::Value) -> Result<Vec<u8>, CanonError>`; reject floats, NaN, non-string keys. Test with fixed vectors (write 3 vectors by hand, check by an independent method such as `jq -cS`).
+4. `entry.rs`: build entries, compute hashes (`sha2`), validate field types, model `event_type` as a Rust `enum` so invalid values cannot be constructed.
+5. `store.rs`: `Ledger::init(path)`, `append(case_id, event_type, actor_role, payload_commitment)`, `head()`. Use file locking (`std::fs::File::lock`, which needs Rust 1.89+, so raise `rust-version` in `Cargo.toml`, or the `fs4` crate) and `File::sync_all` after each append. Refuse to append if verification of the last entry fails.
+6. `verify.rs`: walk the file and check: valid JSON per line; `seq` contiguous from 0; `prev_hash` links; `entry_hash` recomputes; timestamps non-decreasing; event types valid. Return a structured report with the first error and its `seq`.
 7. CLI group `nancy ledger`:
    - `init PATH`
    - `append PATH --case-id ... --event ... --role ... --commitment HEX`

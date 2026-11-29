@@ -1,20 +1,24 @@
-.PHONY: setup lint fmt test check clean
+.PHONY: setup lint fmt test check doctor clean
 
 setup:
-	python3 -m venv .venv
-	. .venv/bin/activate && pip install --upgrade pip && pip install -e ".[dev]"
+	rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+	cargo fetch --locked
 
 lint:
-	ruff check .
+	cargo fmt --all -- --check
+	cargo clippy --all-targets --locked -- -D warnings
 
 fmt:
-	ruff format .
-	ruff check --fix .
+	cargo fmt --all
 
 test:
-	pytest -q
+	cargo test --locked
 
 check: lint test
 
+doctor:
+	cargo run --locked --quiet -- doctor
+
 clean:
-	rm -rf build dist .pytest_cache .ruff_cache src/*.egg-info
+	cargo clean
+	rm -rf build dist

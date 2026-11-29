@@ -21,9 +21,9 @@ Absence of data in a company's systems, backups, processors or trained models. I
 ## Steps
 1. Write `schemas/deletion_order.schema.json`: `order_id`, `case_id`, `issued_by` (court or body, as a role), `issued_at`, `deadline`, `data_subject_ref` (opaque), `scope` (`data_categories[]`, `systems[]`, `processors[]` with name and role, `backups` {included, max_retention_days}, `derived_artifacts[]` with type and required handling), `standard_referenced` (free text, for example the petition's ISO wording, marked as framing), `source` (citation).
 2. Write `schemas/deletion_attestation.schema.json`: `attestation_id`, `order_id`, `attested_at`, `signatory` {name, role, organisation}, `statements[]` (one per scope item: `item`, `action` in `deleted|retained_with_justification|not_applicable|retrained|anonymised`, `date`, `method`, `evidence_refs[]`), `retained_data_justification`, `signature` {alg: "ed25519", public_key, value}.
-3. Implement `src/nancy/deletion/{models,validate,sign,clock}.py`:
+3. Implement `src/deletion/{mod,models,validate,sign,clock}.rs`:
    - `validate_order`, `validate_attestation` (schema plus checks that every order scope item has a statement).
-   - `sign_attestation` and `verify_attestation` using `cryptography` Ed25519. Record the signer key fingerprint (SHA-256 of the public key).
+   - `sign_attestation` and `verify_attestation` using the `ed25519-dalek` crate. Record the signer key fingerprint (SHA-256 of the public key).
    - `clock.status(order, ledger_events, now)` returns one of the outcome states and the days left or overdue.
 4. Challenge tests are **recorded**, not automated: a `challenge` object with `type` in `access_request_after_deletion`, `processor_confirmation`, `account_status_check`, `other_lawful_check`, plus date, who ran it, result and notes. All checks must use lawful channels (formal requests, public interfaces). Never design or document anything that accesses a company's systems without permission.
 5. CLI group `nancy deletion`: `validate-order FILE`, `validate-attestation FILE`, `sign FILE --key KEY`, `verify FILE`, `clock ORDER --ledger PATH`.

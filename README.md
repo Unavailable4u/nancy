@@ -10,10 +10,10 @@ Open tooling for following mental and biometric privacy cases from first report 
 |---|---|---|
 | Incident taxonomy (Spanish and English) | `taxonomy/` | Patch 03 |
 | Public case seed set | `cases/public/` | Patch 04 |
-| Taxonomy compiler and schemas | `src/nancy/taxonomy`, `schemas/` | Patch 05 |
-| Tamper-evident case ledger | `src/nancy/ledger` | Patch 06 |
-| Crypto-shredding | `src/nancy/shred` | Patch 07 |
-| Deletion-evidence protocol | `src/nancy/deletion` | Patch 08 |
+| Taxonomy compiler and schemas | `src/taxonomy/`, `schemas/` | Patch 05 |
+| Tamper-evident case ledger | `src/ledger/` | Patch 06 |
+| Crypto-shredding | `src/shred/` | Patch 07 |
+| Deletion-evidence protocol | `src/deletion/` | Patch 08 |
 | Neurotech and biometric terms collection | `terms/` | Patch 09 |
 
 ## Ground rules
@@ -25,10 +25,13 @@ Open tooling for following mental and biometric privacy cases from first report 
 ## Quick start (Ubuntu)
 
 ```bash
+# one-time: a C linker, then Rust via rustup (https://rustup.rs)
+sudo apt install -y build-essential curl
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # then restart the shell
+
 make setup
-source .venv/bin/activate
 make check
-nancy doctor
+cargo run -- doctor          # or: cargo install --path . && nancy doctor
 ```
 
 ## License

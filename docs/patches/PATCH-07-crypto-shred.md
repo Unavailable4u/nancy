@@ -14,10 +14,10 @@ Show that a record can be destroyed while the ledger still verifies. A platform 
 
 ## Steps
 1. ADR-0004: record this design, its assumptions and the list of things it does not do.
-2. Package `src/nancy/shred/{keystore,payloads,shred}.py`:
-   - `KeyStore.create(path, kek)`; `new_record_keys(case_id, seq)`; `get(record_id)`; `destroy(record_id)`.
-   - `PayloadStore.put(record_id, ciphertext)`, `get`, `delete`.
-   - Use the `cryptography` library's `AESGCM` and a KDF to wrap keys. Never write your own cipher.
+2. Module `src/shred/{mod,keystore,payloads,shred}.rs`:
+   - `KeyStore::create(path, kek)`; `new_record_keys(case_id, seq)`; `get(record_id)`; `destroy(record_id)`.
+   - `PayloadStore::put(record_id, ciphertext)`, `get`, `delete`.
+   - Use the RustCrypto `aes-gcm` crate and a KDF (`hkdf`, or `argon2` for passphrases) to wrap keys. Never write your own cipher. Hold key material in types that implement `zeroize::Zeroize` (and `ZeroizeOnDrop`) so it is wiped from memory when dropped; document that this reduces, but does not eliminate, in-memory exposure.
 3. Integrate with the ledger: a helper `append_with_payload(ledger, keystore, payloads, case_id, event, role, payload)` that encrypts, stores, commits and appends in one step, and a `read_payload(...)` that decrypts and re-checks the commitment.
 4. Implement `shred_record(...)`: destroy key and salt, delete ciphertext, overwrite where the filesystem allows (document the limits of overwriting on SSDs and journaling filesystems), append `record_shredded`.
 5. CLI: `nancy shred demo` (synthetic data end to end), `nancy shred record PATH --record-id ...`.

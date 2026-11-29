@@ -1,6 +1,6 @@
 # ADR-0002: Language and tooling
 
-- **Status:** accepted (starter default; change via a new ADR)
+- **Status:** superseded by [ADR-0005](ADR-0005-rust.md) (language and tooling only; the other decisions below still stand)
 - **Date:** 2026-11-30
 
 ## Context

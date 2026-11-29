@@ -42,12 +42,12 @@ Note: `regime` values depend on the unverified bill status from Patch 01. Keep `
        VERSION            # "0.1.0"
        CHANGELOG.md
      schema/axis.schema.json
-   src/nancy/taxonomy/{__init__,model,loader,validate}.py
-   tests/test_taxonomy_validate.py
+   src/taxonomy/{mod,model,loader,validate}.rs     (add `pub mod taxonomy;` to src/lib.rs)
+   tests/taxonomy_validate.rs
    ```
 2. Write `axis.schema.json` (JSON Schema, draft 2020-12): axis `id`, `label`, `description`, `terms[]`; term fields as in Fixed decisions; `crosswalk` object optional (filled in Patch 11).
 3. Write each axis YAML. For each term write definitions in both languages. Keep Spanish plain and legally cautious; do not translate legal terms by guesswork, leave `TODO(es-legal)` and ask the reviewer.
-4. Implement `loader.py` (load all axes into dataclasses) and `validate.py` with these checks:
+4. Implement `loader.rs` (load all axes into structs that derive `serde::Deserialize`; use `#[serde(deny_unknown_fields)]` so typos fail loudly) and `validate.rs` with these checks:
    - ids unique within the axis and snake_case
    - both languages present and non-empty
    - every term has at least one source (URL, paper DOI or "authors' judgement" explicitly)

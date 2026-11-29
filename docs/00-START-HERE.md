@@ -10,7 +10,7 @@ cd nancy
 git init -b main
 # create the empty repo "nancy" on GitHub first, then:
 git remote add origin git@github.com:<your-user>/nancy.git
-make setup && source .venv/bin/activate && make check
+make setup && make check
 git add . && git commit -m "chore: import Nancy starter"
 git push -u origin main
 ```

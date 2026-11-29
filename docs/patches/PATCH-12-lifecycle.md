@@ -13,7 +13,7 @@ Configure GlobaLeaks submission statuses for the internal steps, and record the 
 1. From Patch 01 notes, list how GlobaLeaks stores status changes and whether they are logged per case.
 2. Agree the lifecycle with Kamanau: reported, triaged, legal route chosen, request sent, response, order, attestation, challenge, closed. Record as ADR.
 3. Configure statuses and sub-statuses in a test GlobaLeaks instance; export the configuration to a file in `deploy/globaleaks/` (synthetic).
-4. Write a small state machine in `src/nancy/lifecycle/` with allowed transitions; reject illegal ones. Test every allowed and several illegal transitions.
+4. Write a small state machine in `src/lifecycle/` with allowed transitions (model states as an `enum` and transitions as a function returning `Result`, so illegal moves are rejected at one choke point). Test every allowed and several illegal transitions.
 5. Each transition appends a ledger event (Patch 06). The commitment covers the transition record, not any report content.
 6. Add a consistency report: ledger state versus GlobaLeaks status export, flagging drift.
 

@@ -44,4 +44,4 @@
 
 ## Language and tools
 
-Python 3.11+ (Ubuntu 24.04 ships 3.12), Typer CLI, pytest, ruff, `cryptography`, PyYAML and jsonschema. Open Terms Archive runs on Node.js in its own repos. Record changes to these choices as ADRs in `docs/decisions/`.
+Rust (stable, installed with rustup), `clap` CLI, `cargo test`, `rustfmt` and `clippy`, RustCrypto crates for primitives, `serde` for data, and a JSON Schema crate for schemas. See ADR-0005. Open Terms Archive runs on Node.js in its own repos. Record changes to these choices as ADRs in `docs/decisions/`.

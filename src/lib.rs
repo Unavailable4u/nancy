@@ -1,0 +1,9 @@
+//! Nancy: report-to-remedy accountability tooling for mental and biometric privacy cases.
+//!
+//! Each patch adds a module here (taxonomy, ledger, shred, deletion, ...) and, where needed,
+//! a sub-command group in [`cli`].
+
+pub mod cli;
+
+/// The Nancy version, taken from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
