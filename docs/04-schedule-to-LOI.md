@@ -19,7 +19,7 @@ Your plan targets **15 December 2026** (confirm the exact deadline on the Mozill
 
 ## If you fall behind
 
-Cut in this order: GlobaLeaks questionnaire output (Patch 05), Uwazi CSV, product count in Patch 09 (minimum 3), Patch 08 down to the schema file only. Never cut: threat model, ledger verifier with tamper tests, taxonomy validator, the three coded public cases.
+Cut in this order: the optional add-ons first (E, C, D, A, B, F; see [`patches/INDEX.md`](patches/INDEX.md)), then GlobaLeaks questionnaire output (Patch 05), Uwazi CSV, product count in Patch 09 (minimum 3), Patch 08 down to the schema file only. Never cut: threat model, ledger verifier with tamper tests, taxonomy validator, the three coded public cases.
 
 ## Protect your writing time
 

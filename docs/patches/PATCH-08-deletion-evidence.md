@@ -1,6 +1,6 @@
 # PATCH 08: Deletion-evidence protocol v0
 
-**Track:** LOI (schema and validator), Year (tooling) · **Estimate:** 1.5 days · **Depends on:** 03, 06 · **Branch:** `patch/08-deletion`
+**Track:** LOI (schema and validator), Year (tooling) · **Estimate:** 1.5 days (+ up to 3.25 hours for optional add-ons D and E) · **Depends on:** 03, 06 · **Branch:** `patch/08-deletion`
 
 ## Goal
 A machine-readable way to record a deletion order, a company's attestation, challenge tests and the deadline clock, so claims of deletion become falsifiable and time-bound.
@@ -31,6 +31,31 @@ Absence of data in a company's systems, backups, processors or trained models. I
 7. Ledger integration: events `order_issued`, `attestation_received`, `challenge_run` carry the SHA-256 of the canonical document as commitment, so the documents are bound to the chain without being stored in it.
 8. Write `docs/protocol/deletion-evidence.md` describing the protocol in plain language (Spanish version later), including the "does not prove" section and the questions for Kamanau's lawyers (open questions 8 and 9).
 9. Optional if time: list which ISO or similar standards people cite for deletion practices, and mark each "reference only, not evidence of deletion". Check whether a PII-deletion guideline exists in the ISO/IEC 27555 line; record what you find in the facts register.
+
+## Add-on E: deletion coverage report (optional, about 3 hours, cut first)
+
+**Why:** the protocol already requires a statement for every scope item. What it does not yet show is what the company stayed silent about, or described with a word other than "deleted", on one page that a lawyer or journalist can read in ten seconds. Example: an attestation says the raw signal was deleted but says nothing about the model trained on it. The report uses the taxonomy's `data_layer` terms, so it adds no new vocabulary. Skip this add-on if you are already cutting this patch down to the schema file (see `docs/04-schedule-to-LOI.md`).
+
+1. In `deletion_order.schema.json`, give each `data_categories[]` and `derived_artifacts[]` item a `data_layer` field whose value is a term id from the taxonomy's `data_layer` axis (Patch 03). Validate it against the loaded taxonomy.
+2. Add `nancy deletion coverage ORDER ATTESTATION [--lang en|es]`. It prints one row per scope item: data layer, item, what the order required, and what the attestation claims (`deleted`, `retained_with_justification`, `anonymised`, `retrained`, `not_applicable`, or **NO STATEMENT**), with a plain note:
+   - `deleted`: "claimed, not checked"
+   - `anonymised`: "claimed anonymisation; not deletion; not checked"
+   - `retrained`: "claimed retraining; not checked"
+   - `retained_with_justification`: "kept; justification not evaluated"
+   - NO STATEMENT: "not addressed by the attestation"
+
+   Exit 1 if any row is NO STATEMENT (the same condition as validation), otherwise 0. End the report with: "This report shows what was claimed. It does not show what was done."
+3. Use only the words "attested", "claimed" and "challenged". Never "verified" or "confirmed deleted" (red lines 7 and 14; the claims lint from Add-on A catches slips).
+4. Use the incomplete synthetic attestation from step 6: the report must show NO STATEMENT for a `model_embedded` row and `anonymised` for a `derived_metric` row.
+5. Mark the output DRAFT until Kamanau's lawyers have seen the note wording (red line 8; open questions 8 and 9). Spanish output stays "review pending" until a native reader signs off.
+
+Add-on acceptance (does not block the patch):
+- [ ] The incomplete example shows NO STATEMENT for the model-embedded layer
+- [ ] The report never contains "verified" or "confirmed"
+- [ ] The report ends with the "what was claimed" sentence, in both languages
+
+## Add-on D (continued): demo line (optional, about 15 minutes)
+Add the deletion examples to `examples/demo_all.sh`: validate the complete order and attestation, and assert that the incomplete and forged examples are **rejected**. End with a `PASS:` line.
 
 ## Deliverables
 Two schemas, validators, signing and verification, clock, synthetic examples, protocol doc, tests, CLI.

@@ -1,6 +1,6 @@
 # PATCH 07: Crypto-shredding
 
-**Track:** LOI (design and demo) · **Estimate:** 1.5 days · **Depends on:** 06 · **Branch:** `patch/07-shred`
+**Track:** LOI (design and demo) · **Estimate:** 1.5 days (+ up to 1.25 hours for optional add-ons C and D) · **Depends on:** 06 · **Branch:** `patch/07-shred`
 
 ## Goal
 Show that a record can be destroyed while the ledger still verifies. A platform about erasure must not be un-erasable.
@@ -27,6 +27,15 @@ Show that a record can be destroyed while the ledger still verifies. A platform 
    - Whether this is "deletion" in law is a **legal question for Kamanau** (open question 7). Until answered, do not describe shredding as legal deletion anywhere.
    - Copies outside Nancy (exports, screenshots) are out of scope.
 7. Demo script `examples/shred_demo.sh`: create a synthetic ledger with five records, shred record 3, show `nancy ledger verify` still passes, show reading record 3 fails with "shredded", show the other records still decrypt.
+
+## Add-ons carried over from Patch 06 (optional, cut early)
+
+- **Add-on C (property tests, about 1 hour).** With `proptest` already in `[dev-dependencies]`, write `tests/shred_props.rs`. For random synthetic payloads, `case_id` and `seq`: encrypt then decrypt returns the payload; flipping any single bit of the ciphertext, nonce, tag or associated data makes decryption fail; after `shred_record`, no read returns plaintext; shredding record `i` leaves every other record readable. Proptest prints failing inputs, so inputs must be synthetic payloads and ids only. Key bytes come from the code under test and never from a test input (red line 11).
+- **Add-on D (demo, about 15 minutes).** End `examples/shred_demo.sh` with a `PASS:` line, make it exit non-zero if a read after shredding still succeeds, and add one line to `examples/demo_all.sh`.
+
+Add-on acceptance (does not block the patch):
+- [ ] The shred properties pass in CI in under a minute
+- [ ] `make demo` includes the shred demo and fails if shredding stops working
 
 ## Deliverables
 ADR-0004, shred package, CLI, demo script, limits doc, tests.

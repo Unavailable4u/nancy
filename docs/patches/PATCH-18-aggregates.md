@@ -1,6 +1,6 @@
 # PATCH 18: Aggregates, suppression and gap reports
 
-**Track:** Year · **Estimate:** 5 days · **Depends on:** 05, 13, 17 · **Branch:** `patch/18-aggregates`
+**Track:** Year · **Estimate:** 5 days (+1 hour for optional add-on C) · **Depends on:** 05, 13, 17 · **Branch:** `patch/18-aggregates`
 
 ## Goal
 Counts by taxonomy value with suppression rules, and a generator for reports to legislators and regulators.
@@ -16,6 +16,16 @@ Counts by taxonomy value with suppression rules, and a generator for reports to 
 3. Add a report template: findings, method, limits, gaps by regime (Patch 17), recommendations, appendix of public cases.
 4. Review the threat model for re-identification again with real distributions in mind.
 5. Have an external reviewer try to re-identify records from the published output.
+
+## Add-on C (continued): property tests for suppression (optional, about 1 hour)
+
+If `proptest` is already a dev-dependency (Patch 06), test `nancy aggregate` with random small tables and random `k`:
+- no published cell is below `k`
+- no suppressed cell can be recovered by subtracting published cells from published totals (complementary suppression)
+- running the command twice on the same data gives byte-identical output
+- if you have time: a second release built from slightly changed data never reveals a cell the first release hid (differencing)
+
+Any counterexample proptest finds is good material for the external re-identification review in step 5.
 
 ## Acceptance checklist
 - [ ] No published cell below k; complementary suppression tested

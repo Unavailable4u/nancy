@@ -25,3 +25,18 @@
 | 20 | [Review, release, handover](PATCH-20-handover.md) | Year |
 
 Patch status: update this table as you merge (add a Status column when you start).
+
+## Optional add-ons
+
+Small hardening steps inside the patches above. Each has a time box and its own acceptance list, which does **not** block the patch. When you fall behind, cut add-ons first (see [`../04-schedule-to-LOI.md`](../04-schedule-to-LOI.md)).
+
+| Add-on | In patch | What | Time box | Priority |
+|---|---|---|---|---|
+| A | 03 | Guardrail checks in CI: forbidden files, claims lint, dependency policy | 2 h | Do |
+| B | 06 | Second, independent ledger verifier and shared test vectors | 3 h | Do |
+| C | 06, 07, 18 | Property-based tests | 2 h, 1 h, 1 h | If time |
+| D | 06, 07, 08 | One-command demo that CI runs | 1 h, then 15 min each | Do |
+| E | 08 | Deletion coverage report | 3 h | If time |
+| F | 10 | README limits and a Spanish summary | 1 h | Do |
+
+The schedule has no slack. The "Do" add-ons (A, B, D, F) add about one working day in total: do A with Patch 03, B and D with Patch 06, F on Dec 14. Drop them as soon as you are half a day behind.
