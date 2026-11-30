@@ -39,7 +39,7 @@ Nancy must never:
 ## 6. Include real personal data in the repo, CI, demos, screenshots or issue reports
 
 - **Why:** the repo is public and permanent in history. Threat I9.
-- **Enforcement:** Active (partial: `.gitignore` blocks `data/private/` and common key and database files). Review (PR template data-safety boxes). Policy only for screenshots and issues.
+- **Enforcement:** Active (partial: `.gitignore` blocks `data/private/` and common key and database files, and the `guard` CI job fails if git tracks a file with one of those names, even after `git add -f`; it cannot tell whether a file with an ordinary name holds personal data). Review (PR template data-safety boxes). Policy only for screenshots and issues.
 
 ## 7. Claim that deletion is proven when only an attestation was received
 
@@ -72,20 +72,20 @@ Nancy must never:
 - **What counts:** hosted AI models, analytics, error reporting, cloud documents, chat tools, an AI assistant session.
 - **Exception:** public company terms may be sent to a model for tagging only as Patch 15 allows, with model and prompt versions recorded.
 - **Why:** it puts data outside every control in this model. Threat I9.
-- **Enforcement:** Review (PR template; Patch 15). Policy only otherwise. Today the CLI has no network code.
+- **Enforcement:** Active (partial: `cargo deny check` in the `guard` CI job fails if a known HTTP client or telemetry crate enters the dependency tree; it cannot see a network call made with `std::net` or a crate not on the list). Review (PR template; Patch 15). Policy only otherwise. Today the CLI has no network code.
 
 ## 13. Access a company's or third party's systems without permission, or take any automatic action that contacts them
 
 - **Allowed:** fetching public pages that anyone can fetch (the terms collection); lawful requests sent by a human.
 - **Not allowed:** probing, credentialed access, scraping behind a login, automatic sending of requests, orders or messages.
 - **Why:** challenge tests must stay lawful and falsifiable. Patch 08, boundary TB5a.
-- **Enforcement:** Review (Patches 08, 09). Policy only; a CI check on network crates is possible and not scheduled.
+- **Enforcement:** Active (partial: the same `cargo deny check` bans HTTP client crates, so Nancy's own code cannot start contacting a company's systems through a listed crate; it does not cover how people use Open Terms Archive or other tools around Nancy). Review (Patches 08, 09). Policy only otherwise.
 
 ## 14. Describe Nancy's guarantees in stronger words than the design supports
 
 - **Not "immutable"** (say tamper-evident). **Not "verified deletion"** (say attested and challenged). **Not "anonymous"** beyond the intake tool's own claim. **Not "legally deleted"** for shredding, until Kamanau's lawyers answer open question 7.
 - **Why:** over-claiming is what a company's lawyer attacks first. Section 9 of the threat model.
-- **Enforcement:** Review (docs and PR text). Policy only; a docs lint in CI is proposed and not scheduled.
+- **Enforcement:** Active (partial: `scripts/claims-lint.sh` in the `guard` CI job fails on a fixed list of over-strong words in the README, `docs/` and `taxonomy/`, with `docs/research/`, `docs/patches/` and this file skipped; it catches only the words on its list, not a strong claim in other words). Review (docs and PR text).
 
 ## 15. Keep the KEK in the same place, or the same backup set, as the data it protects
 
@@ -95,7 +95,7 @@ Nancy must never:
 ## 16. Commit key material, key stores, ledgers or payload stores to git
 
 - **Why:** git history is permanent. Threat I5.
-- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook runs only where `pre-commit` is installed, not in CI). Review (PR template). Patches 06 and 07 must extend `.gitignore` to the file names they choose.
+- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook now also runs in the `guard` CI job, and `scripts/check-no-forbidden-files.sh` checks the tracked file names; neither can see key material saved under an ordinary name or in a format the hook does not recognise). Review (PR template). Patches 06 and 07 must extend `.gitignore` to the file names they choose.
 
 ## 17. Let a record the risk checklist flagged pass without a logged override
 

@@ -1,4 +1,4 @@
-.PHONY: setup lint fmt test check doctor clean
+.PHONY: setup lint fmt test guard check doctor clean
 
 setup:
 	rustup toolchain install stable --profile minimal --component rustfmt --component clippy
@@ -14,7 +14,15 @@ fmt:
 test:
 	cargo test --locked
 
-check: lint test
+# Red lines 6, 12, 13, 14 and 16: see docs/security/red-lines.md.
+# cargo-deny: `cargo install cargo-deny --locked` (needs a recent stable Rust).
+guard:
+	bash scripts/check-no-forbidden-files.sh
+	bash scripts/claims-lint.sh
+	@command -v cargo-deny >/dev/null || { echo "cargo-deny is not installed: cargo install cargo-deny --locked"; exit 1; }
+	cargo deny check
+
+check: lint test guard
 
 doctor:
 	cargo run --locked --quiet -- doctor
