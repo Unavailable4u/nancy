@@ -10,7 +10,7 @@ Open tooling for following mental and biometric privacy cases from first report 
 |---|---|---|
 | Incident taxonomy (Spanish and English) and its validator | [`taxonomy/`](taxonomy/v0/CHANGELOG.md) | Patch 03 |
 | Public case seed set, case schema and validator | [`cases/public/`](cases/public/README.md), `schemas/`, `src/cases/` | Patch 04 |
-| Taxonomy compiler and schemas | `src/taxonomy/`, `schemas/` | Patch 05 |
+| Taxonomy compiler: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire | [`src/taxonomy/build.rs`](src/taxonomy/build.rs), [`tests/golden/`](tests/golden/) | Patch 05 |
 | Tamper-evident case ledger | `src/ledger/` | Patch 06 |
 | Crypto-shredding | `src/shred/` | Patch 07 |
 | Deletion-evidence protocol | `src/deletion/` | Patch 08 |
@@ -36,6 +36,7 @@ cargo run -- doctor          # or: cargo install --path . && nancy doctor
 cargo run -- taxonomy validate   # checks taxonomy/v0; exit code 1 and a list of problems on failure
 cargo run -- cases validate      # checks cases/public against the taxonomy and the case rules
 cargo run -- cases summary       # counts by axis value across the cases
+cargo run -- taxonomy build      # writes build/: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire
 ```
 
 Building needs Rust 1.89 or newer (see [ADR-0006](docs/decisions/ADR-0006-yaml-crate.md)); `rustup` installs it.

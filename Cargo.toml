@@ -22,13 +22,15 @@ serde = { version = "1", features = ["derive"] }
 # Taxonomy YAML. serde_yaml and serde_yml are deprecated; see docs/decisions/ADR-0006-yaml-crate.md.
 # Only the deserializer is needed (no serializer, no comment capture, no include support).
 serde-saphyr = { version = "2.2", default-features = false, features = ["deserialize"] }
+# Generated JSON (schema, questionnaire). Promoted from a dev-dependency by Patch 05, as ADR-0006 planned.
+serde_json = "1"
 # Added by later patches (see docs/decisions/ADR-0005-rust.md for the crate map):
-# serde_json, jsonschema, sha2, aes-gcm, ed25519-dalek, zeroize, anyhow
+# sha2, aes-gcm, ed25519-dalek, zeroize, anyhow
 
 [dev-dependencies]
-# Keeps taxonomy/schema/axis.schema.json and the Rust validator from drifting apart.
+# Keeps taxonomy/schema/axis.schema.json and the Rust validator from drifting apart, and checks
+# the generated incident schema and the public cases against each other (Patch 05).
 jsonschema = { version = "0.63", default-features = false }
-serde_json = "1"
 tempfile = "3"
 
 [lints.rust]

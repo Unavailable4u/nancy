@@ -8,7 +8,7 @@ use std::process::ExitCode;
 use clap::{Args, Parser, Subcommand};
 
 use crate::cases::{self, summary as case_summary, validate as case_validate};
-use crate::taxonomy::{self, validate};
+use crate::taxonomy::{self, build, validate};
 use crate::VERSION;
 
 #[derive(Parser, Debug)]
@@ -78,7 +78,21 @@ pub enum TaxonomyCommand {
         #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
         path: PathBuf,
     },
+    /// Build the incident schema, the docs, the Uwazi CSVs and the GlobaLeaks questionnaire from
+    /// the taxonomy. The same taxonomy always gives the same bytes. Refuses a taxonomy that does
+    /// not validate.
+    Build {
+        /// Taxonomy directory (contains axes/, VERSION and CHANGELOG.md).
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        path: PathBuf,
+        /// Where to write the outputs. Existing files are overwritten.
+        #[arg(long, default_value = DEFAULT_BUILD_DIR)]
+        out: PathBuf,
+    },
 }
+
+/// Where `nancy taxonomy build` writes by default. The folder is gitignored.
+pub const DEFAULT_BUILD_DIR: &str = "build";
 
 /// Parse `args`, run the chosen command and return the process exit code.
 pub fn run<I, T>(args: I) -> ExitCode
@@ -111,6 +125,7 @@ where
         }
         Command::Taxonomy(args) => match args.command {
             TaxonomyCommand::Validate { path } => run_taxonomy_validate(&path),
+            TaxonomyCommand::Build { path, out } => run_taxonomy_build(&path, &out),
         },
         Command::Cases(args) => match args.command {
             CasesCommand::Validate { path, taxonomy } => run_cases_validate(&path, &taxonomy),
@@ -180,6 +195,35 @@ fn run_cases_summary(path: &std::path::Path, taxonomy: &std::path::Path) -> Exit
          cases. These are counts of a hand-picked seed set, not of how common anything is."
     );
     ExitCode::SUCCESS
+}
+
+/// Build every output and list the files written. Problems go to stderr, one per line.
+fn run_taxonomy_build(path: &std::path::Path, out: &std::path::Path) -> ExitCode {
+    match build::build_all(path, out) {
+        Ok(files) => {
+            println!(
+                "taxonomy at {}: wrote {} files to {}",
+                path.display(),
+                files.len(),
+                out.display()
+            );
+            for file in &files {
+                println!("  {file}");
+            }
+            println!(
+                "The Uwazi CSVs and the GlobaLeaks questionnaire are experimental until they have \
+                 been imported on a live instance (see docs/research/)."
+            );
+            ExitCode::SUCCESS
+        }
+        Err(err) => {
+            for issue in err.issues() {
+                eprintln!("error: {issue}");
+            }
+            eprintln!("error: {err}");
+            ExitCode::from(1)
+        }
+    }
 }
 
 /// Print the validation result. Problems go to stderr, one per line, then a count.
@@ -257,6 +301,37 @@ mod tests {
             Command::Taxonomy(TaxonomyArgs {
                 command: TaxonomyCommand::Validate {
                     path: PathBuf::from("/tmp/t")
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn parses_taxonomy_build_with_default_paths() {
+        let cli = Cli::try_parse_from(["nancy", "taxonomy", "build"]).unwrap();
+        assert_eq!(
+            cli.command,
+            Command::Taxonomy(TaxonomyArgs {
+                command: TaxonomyCommand::Build {
+                    path: PathBuf::from("taxonomy/v0"),
+                    out: PathBuf::from("build"),
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn parses_taxonomy_build_with_paths() {
+        let cli = Cli::try_parse_from([
+            "nancy", "taxonomy", "build", "--path", "/tmp/t", "--out", "/tmp/o",
+        ])
+        .unwrap();
+        assert_eq!(
+            cli.command,
+            Command::Taxonomy(TaxonomyArgs {
+                command: TaxonomyCommand::Build {
+                    path: PathBuf::from("/tmp/t"),
+                    out: PathBuf::from("/tmp/o"),
                 }
             })
         );

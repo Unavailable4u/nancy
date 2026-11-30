@@ -9,9 +9,12 @@
 //! * [`model`]: the structs the YAML files deserialize into.
 //! * [`loader`]: reads a taxonomy directory and collects every problem it finds.
 //! * [`validate`]: the rules that serde cannot express (ids, languages, sources, deprecation).
+//! * [`build`]: the compiler from the taxonomy to the incident schema, docs, Uwazi CSVs and the
+//!   GlobaLeaks questionnaire.
 
 use std::fmt;
 
+pub mod build;
 pub mod loader;
 pub mod model;
 pub mod validate;

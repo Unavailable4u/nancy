@@ -24,7 +24,8 @@ A probe with `serde-saphyr` confirmed: `deny_unknown_fields` errors carry a posi
 - Use `serde-saphyr` with `default-features = false, features = ["deserialize"]`. That leaves out serialization, comment capture and the `include` feature (which can read other files and is not wanted for untrusted-shaped input).
 - Raise `rust-version` in `Cargo.toml` from 1.85 to **1.89** to match.
 - Hand-write the small error type instead of adding `thiserror`; fewer dependencies to audit.
-- `jsonschema`, `serde_json` and `tempfile` are **dev-dependencies** only. They keep `taxonomy/schema/axis.schema.json` and the Rust validator in agreement; they are not in the shipped binary. Patch 05 will promote `jsonschema` and `serde_json` to normal dependencies when the compiler needs them.
+- `jsonschema` and `tempfile` are **dev-dependencies** only. They keep `taxonomy/schema/axis.schema.json` and the Rust validator in agreement, and (since Patch 05) check the generated incident schema against the public cases; they are not in the shipped binary.
+- `serde_json` became a normal dependency in Patch 05, because the compiler writes the incident schema and the GlobaLeaks questionnaire as JSON. `jsonschema` stayed a dev-dependency: the compiler builds the schema, it does not validate with it.
 
 ## Consequences
 - Anyone building from source needs Rust 1.89 or newer. `rustup` (the documented install path) gives that. The Ubuntu `apt` package `rustc` 1.75 is too old; this is already outside the quick start.

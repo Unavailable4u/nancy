@@ -1,0 +1,1886 @@
+{
+  "id": "",
+  "name": "Nancy taxonomy 0.1.0",
+  "steps": [
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Affected group",
+            "es": "Grupo afectado"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Adult consumer",
+                "es": "Persona adulta consumidora"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Worker",
+                "es": "Persona trabajadora"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Minor",
+                "es": "Persona menor de edad"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Person with a health condition",
+                "es": "Persona con una condición de salud"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Other group",
+                "es": "Otro grupo"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "Who the incident affected, in the capacity in which they were affected.",
+        "es": "A quién afectó el incidente, en la calidad en que fue afectado."
+      },
+      "id": "",
+      "label": {
+        "en": "Affected group",
+        "es": "Grupo afectado"
+      },
+      "order": 0,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Consent quality",
+            "es": "Calidad del consentimiento"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "None",
+                "es": "Ninguno"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Bundled in terms",
+                "es": "Incluido en los términos"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Conditioned on service",
+                "es": "Condicionado al servicio"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Specific purpose",
+                "es": "Finalidad específica"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Withdrawable",
+                "es": "Revocable"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Guardian consent missing",
+                "es": "Falta el consentimiento del tutor"
+              },
+              "order": 5,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Unclear",
+                "es": "No está claro"
+              },
+              "order": 6,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "How consent was asked for and given, as the sources describe it. This records the circumstances, not whether consent was legally valid.",
+        "es": "Cómo se pidió y se otorgó el consentimiento, según lo describen las fuentes. Registra las circunstancias, no si el consentimiento fue jurídicamente válido."
+      },
+      "id": "",
+      "label": {
+        "en": "Consent quality",
+        "es": "Calidad del consentimiento"
+      },
+      "order": 1,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Context of use",
+            "es": "Contexto de uso"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Consumer or recreational use",
+                "es": "Uso de consumo o recreativo"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Workplace",
+                "es": "Lugar de trabajo"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Education",
+                "es": "Educación"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Wellness, non-medical",
+                "es": "Bienestar, no médico"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "State or law enforcement",
+                "es": "Estado o fuerzas del orden"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Identity verification",
+                "es": "Verificación de identidad"
+              },
+              "order": 5,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Gaming or social platform",
+                "es": "Plataforma de juegos o redes sociales"
+              },
+              "order": 6,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Research",
+                "es": "Investigación"
+              },
+              "order": 7,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "The setting in which the data were collected or used.",
+        "es": "El entorno en el que se recopilaron o usaron los datos."
+      },
+      "id": "",
+      "label": {
+        "en": "Context of use",
+        "es": "Contexto de uso"
+      },
+      "order": 2,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Data layer",
+            "es": "Capa de datos"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Raw signal",
+                "es": "Señal en bruto"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Derived metric",
+                "es": "Métrica derivada"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Inferred mental state",
+                "es": "Estado mental inferido"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Model-embedded data",
+                "es": "Datos incorporados en un modelo"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Biometric template",
+                "es": "Plantilla biométrica"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Identity-linked data",
+                "es": "Datos vinculados a la identidad"
+              },
+              "order": 5,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "The form the data took when the incident happened, from the raw measurement to what is stored about an identifiable person.",
+        "es": "La forma que tenían los datos cuando ocurrió el incidente, desde la medición en bruto hasta lo que se guarda sobre una persona identificable."
+      },
+      "id": "",
+      "label": {
+        "en": "Data layer",
+        "es": "Capa de datos"
+      },
+      "order": 3,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Harm status",
+            "es": "Estado del daño"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Realized",
+                "es": "Materializado"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Potential",
+                "es": "Potencial"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Unknown",
+                "es": "Desconocido"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "Whether the harm has already happened. Kept apart from remedy status: this records what happened, not what was asked or decided.",
+        "es": "Si el daño ya ocurrió. Se mantiene separado del estado de la reparación: registra lo que ocurrió, no lo que se pidió ni lo que se decidió."
+      },
+      "id": "",
+      "label": {
+        "en": "Harm status",
+        "es": "Estado del daño"
+      },
+      "order": 4,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Harm type",
+            "es": "Tipo de daño"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Re-identification",
+                "es": "Reidentificación"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Breach or hacking",
+                "es": "Filtración o hackeo"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Unauthorized reuse",
+                "es": "Reutilización no autorizada"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Commercialization",
+                "es": "Comercialización"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Surveillance",
+                "es": "Vigilancia"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Purpose creep",
+                "es": "Desviación de la finalidad"
+              },
+              "order": 5,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Model-training use",
+                "es": "Uso para entrenar modelos"
+              },
+              "order": 6,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Coerced collection",
+                "es": "Recopilación bajo presión"
+              },
+              "order": 7,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "What kind of harm the incident involves. The first six types follow the risks listed in the Emotiv protection action.",
+        "es": "Qué tipo de daño implica el incidente. Los primeros seis tipos siguen los riesgos señalados en el recurso de protección contra Emotiv."
+      },
+      "id": "",
+      "label": {
+        "en": "Harm type",
+        "es": "Tipo de daño"
+      },
+      "order": 5,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Permanence of the data",
+            "es": "Permanencia de los datos"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Structural",
+                "es": "Estructural"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Functional",
+                "es": "Funcional"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Unknown",
+                "es": "Desconocida"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "Whether the data describe lasting features of a person's body or brain, or passing responses.",
+        "es": "Si los datos describen rasgos duraderos del cuerpo o del cerebro de una persona, o respuestas pasajeras."
+      },
+      "id": "",
+      "label": {
+        "en": "Permanence of the data",
+        "es": "Permanencia de los datos"
+      },
+      "order": 6,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Legal instrument cited",
+            "es": "Instrumento jurídico citado"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Constitution, art. 19 no. 1",
+                "es": "Constitución, art. 19 n.º 1"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Law 19.628 (private life and personal data)",
+                "es": "Ley 19.628 (vida privada y datos personales)"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Law 21.719 (data protection reform)",
+                "es": "Ley 21.719 (reforma de protección de datos)"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Consumer Protection Law 19.496",
+                "es": "Ley 19.496 de protección del consumidor"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Health-authority rules",
+                "es": "Normas de la autoridad sanitaria"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Neurorights bill (Boletín 13.828-19)",
+                "es": "Proyecto de ley de neuroderechos (Boletín 13.828-19)"
+              },
+              "order": 5,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Foreign law",
+                "es": "Derecho extranjero"
+              },
+              "order": 6,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "None cited",
+                "es": "Ninguno citado"
+              },
+              "order": 7,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "Legal or regulatory instruments the case record cites. Citing an instrument says nothing about whether it applies, was in force, or was breached.",
+        "es": "Instrumentos jurídicos o regulatorios que cita el registro del caso. Que se cite un instrumento no dice nada sobre si se aplica, si estaba vigente o si se infringió."
+      },
+      "id": "",
+      "label": {
+        "en": "Legal instrument cited",
+        "es": "Instrumento jurídico citado"
+      },
+      "order": 7,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Remedy status",
+            "es": "Estado de la reparación"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "None sought",
+                "es": "Ninguna solicitada"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Request sent",
+                "es": "Solicitud enviada"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "No response",
+                "es": "Sin respuesta"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Response received",
+                "es": "Respuesta recibida"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Litigation filed",
+                "es": "Acción judicial presentada"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Order issued",
+                "es": "Orden dictada"
+              },
+              "order": 5,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Attestation received",
+                "es": "Declaración de cumplimiento recibida"
+              },
+              "order": 6,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Challenge passed",
+                "es": "Verificación superada"
+              },
+              "order": 7,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Challenge failed",
+                "es": "Verificación fallida"
+              },
+              "order": 8,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Closed",
+                "es": "Cerrada"
+              },
+              "order": 9,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "Where the effort to obtain a remedy stands. Kept apart from harm: this records what was asked and decided, not what happened.",
+        "es": "En qué punto está el esfuerzo por obtener una reparación. Se mantiene separado del daño: registra lo que se pidió y se decidió, no lo que ocurrió."
+      },
+      "id": "",
+      "label": {
+        "en": "Remedy status",
+        "es": "Estado de la reparación"
+      },
+      "order": 8,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "",
+            "es": ""
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "Select all that apply. Leave empty if you do not know.",
+            "es": "Seleccione todas las que correspondan. Déjelo vacío si no lo sabe."
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "Right affected",
+            "es": "Derecho afectado"
+          },
+          "multi_entry": false,
+          "options": [
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Mental privacy",
+                "es": "Privacidad mental"
+              },
+              "order": 0,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Mental integrity",
+                "es": "Integridad mental"
+              },
+              "order": 1,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Cognitive liberty",
+                "es": "Libertad cognitiva"
+              },
+              "order": 2,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Identity continuity",
+                "es": "Continuidad de la identidad"
+              },
+              "order": 3,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Data protection",
+                "es": "Protección de datos personales"
+              },
+              "order": 4,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Consumer rights",
+                "es": "Derechos del consumidor"
+              },
+              "order": 5,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Non-discrimination",
+                "es": "No discriminación"
+              },
+              "order": 6,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            },
+            {
+              "block_submission": false,
+              "hint1": {
+                "en": "",
+                "es": ""
+              },
+              "hint2": {
+                "en": "",
+                "es": ""
+              },
+              "id": "",
+              "label": {
+                "en": "Other right",
+                "es": "Otro derecho"
+              },
+              "order": 7,
+              "score_points": 0,
+              "score_type": "addition",
+              "trigger_receiver": []
+            }
+          ],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "checkbox",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "The right or interest the sources say is at stake. This records what is alleged or discussed, not what a court decided.",
+        "es": "El derecho o interés que según las fuentes está en juego. Registra lo que se alega o se discute, no lo que decidió un tribunal."
+      },
+      "id": "",
+      "label": {
+        "en": "Right affected",
+        "es": "Derecho afectado"
+      },
+      "order": 9,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    },
+    {
+      "children": [
+        {
+          "attrs": {},
+          "children": [],
+          "description": {
+            "en": "Do not write names, ID or case numbers, addresses, phone numbers, e-mail addresses, account names or any other detail that could identify you or anyone else, especially a child. Describe what happened without them.",
+            "es": "No escriba nombres, números de documento o de causa, direcciones, teléfonos, correos electrónicos, nombres de cuenta ni ningún otro dato que pueda identificarle a usted o a otra persona, en especial a un niño o una niña. Cuente lo ocurrido sin esos datos."
+          },
+          "fieldgroup_id": "",
+          "hint": {
+            "en": "",
+            "es": ""
+          },
+          "id": "",
+          "instance": "instance",
+          "label": {
+            "en": "What happened?",
+            "es": "¿Qué ocurrió?"
+          },
+          "multi_entry": false,
+          "options": [],
+          "placeholder": {
+            "en": "",
+            "es": ""
+          },
+          "required": false,
+          "step_id": "",
+          "template_id": "",
+          "template_override_id": "",
+          "triggered_by_options": [],
+          "type": "textarea",
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "description": {
+        "en": "",
+        "es": ""
+      },
+      "id": "",
+      "label": {
+        "en": "In your own words",
+        "es": "Con sus propias palabras"
+      },
+      "order": 10,
+      "questionnaire_id": "",
+      "triggered_by_options": []
+    }
+  ]
+}

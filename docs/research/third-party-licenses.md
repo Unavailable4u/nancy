@@ -25,6 +25,8 @@ Check each licence against Nancy's own licence (ADR-0001) before shipping a rele
 | granit-parser | 2.2.0 | MIT OR Apache-2.0 |
 | heck | 0.5.0 | MIT OR Apache-2.0 |
 | is_terminal_polyfill | 1.70.2 | MIT OR Apache-2.0 |
+| itoa | 1.0.19 | MIT OR Apache-2.0 |
+| memchr | 2.8.3 | Unlicense OR MIT |
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 |
 | once_cell_polyfill | 1.70.2 | MIT OR Apache-2.0 |
@@ -36,6 +38,7 @@ Check each licence against Nancy's own licence (ADR-0001) before shipping a rele
 | serde-saphyr | 2.2.0 | MIT OR Apache-2.0 |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 |
+| serde_json | 1.0.154 | MIT OR Apache-2.0 |
 | simdutf8 | 0.1.5 | MIT OR Apache-2.0 |
 | smallvec | 1.16.6 | MIT OR Apache-2.0 |
 | strsim | 0.11.1 | MIT |
@@ -45,3 +48,4 @@ Check each licence against Nancy's own licence (ADR-0001) before shipping a rele
 | utf8parse | 0.2.2 | Apache-2.0 OR MIT |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 |
+| zmij | 1.0.23 | MIT |
