@@ -8,7 +8,7 @@ Open tooling for following mental and biometric privacy cases from first report 
 
 | Area | Folder | Built in |
 |---|---|---|
-| Incident taxonomy (Spanish and English) | `taxonomy/` | Patch 03 |
+| Incident taxonomy (Spanish and English) and its validator | [`taxonomy/`](taxonomy/v0/CHANGELOG.md) | Patch 03 |
 | Public case seed set | `cases/public/` | Patch 04 |
 | Taxonomy compiler and schemas | `src/taxonomy/`, `schemas/` | Patch 05 |
 | Tamper-evident case ledger | `src/ledger/` | Patch 06 |
@@ -33,7 +33,10 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # then restart 
 make setup
 make check
 cargo run -- doctor          # or: cargo install --path . && nancy doctor
+cargo run -- taxonomy validate   # checks taxonomy/v0; exit code 1 and a list of problems on failure
 ```
+
+Building needs Rust 1.89 or newer (see [ADR-0006](docs/decisions/ADR-0006-yaml-crate.md)); `rustup` installs it.
 
 ## License
 

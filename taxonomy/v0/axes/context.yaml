@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: context
+label:
+  en: "Context of use"
+  es: "Contexto de uso"
+description:
+  en: "The setting in which the data were collected or used."
+  es: "El entorno en el que se recopilaron o usaron los datos."
+es_review: pending
+terms:
+  - id: consumer_recreational
+    label:
+      en: "Consumer or recreational use"
+      es: "Uso de consumo o recreativo"
+    definition:
+      en: "A product that a person buys or downloads for personal, non-medical use, such as a headset for games or focus."
+      es: "Un producto que una persona compra o descarga para uso personal no médico, como un casco para juegos o para la concentración."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: workplace
+    label:
+      en: "Workplace"
+      es: "Lugar de trabajo"
+    definition:
+      en: "Data collected by or for an employer about workers, for example for safety, productivity or monitoring."
+      es: "Datos recopilados por un empleador, o para él, sobre sus trabajadores, por ejemplo para seguridad, productividad o monitoreo."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: education
+    label:
+      en: "Education"
+      es: "Educación"
+    definition:
+      en: "Data collected by or for a school, university or training provider about students."
+      es: "Datos recopilados por un colegio, una universidad o un proveedor de formación, o para ellos, sobre sus estudiantes."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: wellness_nonmedical
+    label:
+      en: "Wellness, non-medical"
+      es: "Bienestar, no médico"
+    definition:
+      en: "Data collected for health or wellbeing purposes outside a clinical setting and not presented as medical use."
+      es: "Datos recopilados con fines de salud o bienestar fuera de un entorno clínico y que no se presentan como uso médico."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://law.stanford.edu/2026/04/27/even-chiles-neurorights-leave-inferred-mental-data-in-a-gray-zone/"
+
+  - id: state_or_law_enforcement
+    label:
+      en: "State or law enforcement"
+      es: "Estado o fuerzas del orden"
+    definition:
+      en: "Data collected or used by a public authority, including police, courts, border or security services."
+      es: "Datos recopilados o usados por una autoridad pública, incluidas la policía, los tribunales y los servicios fronterizos o de seguridad."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: identity_verification
+    label:
+      en: "Identity verification"
+      es: "Verificación de identidad"
+    definition:
+      en: "Data collected to prove who a person is, or that they are a unique human, such as an iris scan for a digital identity."
+      es: "Datos recopilados para comprobar quién es una persona, o que es un ser humano único, como el escaneo del iris para una identidad digital."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.ciperchile.cl/2025/01/08/corte-suprema-falla-contra-empresa-que-escaneo-iris-de-menor-de-edad-sin-consentimiento-de-sus-padres-y-la-obliga-a-borrar-sus-datos/"
+
+  - id: gaming_or_social_platform
+    label:
+      en: "Gaming or social platform"
+      es: "Plataforma de juegos o redes sociales"
+    definition:
+      en: "Data collected inside an online game, social network or similar platform, for example a face scan for an age check."
+      es: "Datos recopilados dentro de un juego en línea, una red social o una plataforma similar, por ejemplo un escaneo facial para verificar la edad."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.t13.cl/noticia/nacional/corte-suprema-admisible-recurso-roblox-recopilacion-datos-faciales-menores-24-11-2026"
+
+  - id: research
+    label:
+      en: "Research"
+      es: "Investigación"
+    definition:
+      en: "Data collected or reused for scientific or product research, with or without a research-ethics process."
+      es: "Datos recopilados o reutilizados para investigación científica o de producto, con o sin un proceso de ética de la investigación."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"

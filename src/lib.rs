@@ -5,6 +5,7 @@
 //! a sub-command group in [`cli`].
 
 pub mod cli;
+pub mod taxonomy;
 
 /// The Nancy version, taken from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: data_layer
+label:
+  en: "Data layer"
+  es: "Capa de datos"
+description:
+  en: "The form the data took when the incident happened, from the raw measurement to what is stored about an identifiable person."
+  es: "La forma que tenían los datos cuando ocurrió el incidente, desde la medición en bruto hasta lo que se guarda sobre una persona identificable."
+es_review: pending
+terms:
+  - id: raw_signal
+    label:
+      en: "Raw signal"
+      es: "Señal en bruto"
+    definition:
+      en: "Unprocessed measurements recorded from the body or nervous system, such as an EEG trace or a raw face image."
+      es: "Mediciones sin procesar registradas del cuerpo o del sistema nervioso, por ejemplo un registro de EEG o una imagen de rostro sin procesar."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: derived_metric
+    label:
+      en: "Derived metric"
+      es: "Métrica derivada"
+    definition:
+      en: "A value or feature computed from raw signals by a fixed procedure, such as band power or heart rate, without claiming to say what the person thinks or feels."
+      es: "Un valor o rasgo calculado a partir de señales en bruto mediante un procedimiento fijo, como la potencia por banda o la frecuencia cardíaca, sin afirmar qué piensa o siente la persona."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: inferred_mental_state
+    label:
+      en: "Inferred mental state"
+      es: "Estado mental inferido"
+    definition:
+      en: "A conclusion about attention, emotion, intent or another mental state that software draws from signals or metrics."
+      es: "Una conclusión sobre la atención, la emoción, la intención u otro estado mental que un programa deduce a partir de señales o métricas."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://law.stanford.edu/2026/04/27/even-chiles-neurorights-leave-inferred-mental-data-in-a-gray-zone/"
+
+  - id: model_embedded
+    label:
+      en: "Model-embedded data"
+      es: "Datos incorporados en un modelo"
+    definition:
+      en: "Information from a person's data that was used to train a model and may remain in the trained model after the source records are deleted."
+      es: "Información proveniente de los datos de una persona que se usó para entrenar un modelo y que puede permanecer en el modelo entrenado después de eliminar los registros de origen."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+
+  - id: biometric_template
+    label:
+      en: "Biometric template"
+      es: "Plantilla biométrica"
+    definition:
+      en: "A stored mathematical representation of a body feature, such as an iris or a face, used to recognize or verify a person later."
+      es: "Una representación matemática almacenada de un rasgo corporal, como el iris o el rostro, que se usa para reconocer o verificar a una persona más adelante."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: identity_linked
+    label:
+      en: "Identity-linked data"
+      es: "Datos vinculados a la identidad"
+    definition:
+      en: "Any of the other layers once it is connected to a named or identifiable person, for example through an account, a device or other data."
+      es: "Cualquiera de las otras capas una vez que se conecta con una persona identificada o identificable, por ejemplo mediante una cuenta, un dispositivo u otros datos."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"

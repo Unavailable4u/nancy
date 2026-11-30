@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: right_affected
+label:
+  en: "Right affected"
+  es: "Derecho afectado"
+description:
+  en: "The right or interest the sources say is at stake. This records what is alleged or discussed, not what a court decided."
+  es: "El derecho o interés que según las fuentes está en juego. Registra lo que se alega o se discute, no lo que decidió un tribunal."
+es_review: pending
+terms:
+  - id: mental_privacy
+    label:
+      en: "Mental privacy"
+      es: "Privacidad mental"
+    definition:
+      en: "Concerns the protection of a person's mental states and brain-derived information from access or disclosure outside their control."
+      es: "Se refiere a la protección de los estados mentales de una persona y de la información derivada de su cerebro frente a accesos o divulgación fuera de su control."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.1186/s40504-017-0050-1"
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: mental_integrity
+    label:
+      en: "Mental integrity"
+      es: "Integridad mental"
+    definition:
+      en: "Concerns protection against unauthorized interference with, or harmful alteration of, a person's mental states or brain activity."
+      es: "Se refiere a la protección frente a interferencias no autorizadas o alteraciones dañinas de los estados mentales o de la actividad cerebral de una persona (la Constitución usa «integridad psíquica»; TODO(es-legal): confirmar el término que usa la jurisprudencia)."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.1186/s40504-017-0050-1"
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: cognitive_liberty
+    label:
+      en: "Cognitive liberty"
+      es: "Libertad cognitiva"
+    definition:
+      en: "Concerns a person's freedom to decide about their own mental processes and about whether and how neurotechnology is used on them."
+      es: "Se refiere a la libertad de una persona para decidir sobre sus propios procesos mentales y sobre si se le aplican neurotecnologías y de qué manera (TODO(es-legal): confirmar la denominación en español)."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.1186/s40504-017-0050-1"
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: identity_continuity
+    label:
+      en: "Identity continuity"
+      es: "Continuidad de la identidad"
+    definition:
+      en: "Concerns a person's sense of being the same person over time, which interventions on the brain could alter."
+      es: "Se refiere a la percepción de una persona de ser la misma a lo largo del tiempo, que las intervenciones en el cerebro podrían alterar (TODO(es-legal): confirmar la denominación en español)."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.1186/s40504-017-0050-1"
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: data_protection
+    label:
+      en: "Data protection"
+      es: "Protección de datos personales"
+    definition:
+      en: "Concerns the rules on how personal data may be collected, used, stored and deleted."
+      es: "Se refiere a las reglas sobre cómo se pueden recopilar, usar, conservar y eliminar los datos personales."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: consumer_rights
+    label:
+      en: "Consumer rights"
+      es: "Derechos del consumidor"
+    definition:
+      en: "Concerns people's rights as consumers, such as truthful information and fair contract terms."
+      es: "Se refiere a los derechos de las personas como consumidoras, como la información veraz y las condiciones contractuales justas."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: non_discrimination
+    label:
+      en: "Non-discrimination"
+      es: "No discriminación"
+    definition:
+      en: "Concerns unequal or unfavorable treatment of a person based on their data or on conclusions drawn from it."
+      es: "Se refiere al trato desigual o desfavorable hacia una persona a partir de sus datos o de las conclusiones que se obtienen de ellos."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: other
+    label:
+      en: "Other right"
+      es: "Otro derecho"
+    definition:
+      en: "Any other right or interest. Use it sparingly and propose a new term if it recurs."
+      es: "Cualquier otro derecho o interés. Úselo con moderación y proponga un término nuevo si se repite."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

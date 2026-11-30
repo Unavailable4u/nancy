@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: harm_type
+label:
+  en: "Harm type"
+  es: "Tipo de daño"
+description:
+  en: "What kind of harm the incident involves. The first six types follow the risks listed in the Emotiv protection action."
+  es: "Qué tipo de daño implica el incidente. Los primeros seis tipos siguen los riesgos señalados en el recurso de protección contra Emotiv."
+es_review: pending
+terms:
+  - id: reidentification
+    label:
+      en: "Re-identification"
+      es: "Reidentificación"
+    definition:
+      en: "Data presented as anonymous or pseudonymous are linked back to a specific person."
+      es: "Datos presentados como anónimos o seudonimizados se vinculan de nuevo con una persona determinada."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: breach_or_hacking
+    label:
+      en: "Breach or hacking"
+      es: "Filtración o hackeo"
+    definition:
+      en: "Someone not authorized accesses, takes or exposes the data, through an attack or a security failure."
+      es: "Una persona no autorizada accede a los datos, los obtiene o los expone, mediante un ataque o una falla de seguridad."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: unauthorized_reuse
+    label:
+      en: "Unauthorized reuse"
+      es: "Reutilización no autorizada"
+    definition:
+      en: "Data already collected are used again in a way the person did not agree to, including keeping them after a deletion request or account closure."
+      es: "Datos ya recopilados se usan de nuevo de una forma a la que la persona no accedió, incluido conservarlos después de una solicitud de eliminación o del cierre de la cuenta."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: commercialization
+    label:
+      en: "Commercialization"
+      es: "Comercialización"
+    definition:
+      en: "Data are sold, licensed, shared for payment or otherwise exploited for commercial gain."
+      es: "Los datos se venden, se licencian, se comparten a cambio de un pago o se explotan de otra forma con fines comerciales."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+      - "https://perseus-strategies.com/wp-content/uploads/FINAL_Consumer_Neurotechnology_Report_Neurorights_Foundation_April-1-3.pdf"
+
+  - id: surveillance
+    label:
+      en: "Surveillance"
+      es: "Vigilancia"
+    definition:
+      en: "Data are used to monitor a person's behavior, attention or mental state over time."
+      es: "Los datos se usan para vigilar la conducta, la atención o el estado mental de una persona a lo largo del tiempo."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: purpose_creep
+    label:
+      en: "Purpose creep"
+      es: "Desviación de la finalidad"
+    definition:
+      en: "Data are collected or used for purposes beyond those the person was told about or agreed to."
+      es: "Los datos se recopilan o se usan para fines distintos de aquellos que se informaron a la persona o que ella aceptó."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: model_training_use
+    label:
+      en: "Model-training use"
+      es: "Uso para entrenar modelos"
+    definition:
+      en: "Data are used to train or improve an algorithmic or AI model."
+      es: "Los datos se usan para entrenar o mejorar un modelo algorítmico o de inteligencia artificial."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+
+  - id: coerced_collection
+    label:
+      en: "Coerced collection"
+      es: "Recopilación bajo presión"
+    definition:
+      en: "Data are collected under pressure or the threat of losing a service or benefit, or without a real alternative to refusing."
+      es: "Los datos se recopilan bajo presión o bajo la amenaza de perder un servicio o un beneficio, o sin una alternativa real a negarse."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

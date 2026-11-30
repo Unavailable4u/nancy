@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: consent_quality
+label:
+  en: "Consent quality"
+  es: "Calidad del consentimiento"
+description:
+  en: "How consent was asked for and given, as the sources describe it. This records the circumstances, not whether consent was legally valid."
+  es: "Cómo se pidió y se otorgó el consentimiento, según lo describen las fuentes. Registra las circunstancias, no si el consentimiento fue jurídicamente válido."
+es_review: pending
+terms:
+  - id: none
+    label:
+      en: "None"
+      es: "Ninguno"
+    definition:
+      en: "The sources describe no consent being asked for or given."
+      es: "Las fuentes no describen que se haya pedido ni otorgado consentimiento alguno."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: bundled_in_terms
+    label:
+      en: "Bundled in terms"
+      es: "Incluido en los términos"
+    definition:
+      en: "Consent is given by accepting general terms of service or a privacy policy as a whole, with no separate choice about the data."
+      es: "El consentimiento se da al aceptar en bloque los términos del servicio o la política de privacidad, sin una opción separada sobre los datos."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+      - "https://perseus-strategies.com/wp-content/uploads/FINAL_Consumer_Neurotechnology_Report_Neurorights_Foundation_April-1-3.pdf"
+
+  - id: conditioned_on_service
+    label:
+      en: "Conditioned on service"
+      es: "Condicionado al servicio"
+    definition:
+      en: "The person cannot use the product or service, or cannot use it fully, unless they agree to the data collection."
+      es: "La persona no puede usar el producto o servicio, o no puede usarlo plenamente, si no acepta la recopilación de datos."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: specific_purpose
+    label:
+      en: "Specific purpose"
+      es: "Finalidad específica"
+    definition:
+      en: "Consent was asked for a stated, specific purpose rather than for open-ended use."
+      es: "Se pidió el consentimiento para una finalidad concreta e indicada, y no para un uso abierto."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: withdrawable
+    label:
+      en: "Withdrawable"
+      es: "Revocable"
+    definition:
+      en: "The terms or the practice let the person withdraw consent later."
+      es: "Los términos o la práctica permiten a la persona retirar su consentimiento más adelante."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://perseus-strategies.com/wp-content/uploads/FINAL_Consumer_Neurotechnology_Report_Neurorights_Foundation_April-1-3.pdf"
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: guardian_consent_missing
+    label:
+      en: "Guardian consent missing"
+      es: "Falta el consentimiento del tutor"
+    definition:
+      en: "The person is a minor and no consent from a parent or legal representative is documented."
+      es: "La persona es menor de edad y no consta el consentimiento de un padre, una madre o un representante legal."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.ciperchile.cl/2025/01/08/corte-suprema-falla-contra-empresa-que-escaneo-iris-de-menor-de-edad-sin-consentimiento-de-sus-padres-y-la-obliga-a-borrar-sus-datos/"
+
+  - id: unclear
+    label:
+      en: "Unclear"
+      es: "No está claro"
+    definition:
+      en: "The sources do not allow the quality of consent to be judged."
+      es: "Las fuentes no permiten juzgar la calidad del consentimiento."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: regime
+label:
+  en: "Legal instrument cited"
+  es: "Instrumento jurídico citado"
+description:
+  en: "Legal or regulatory instruments the case record cites. Citing an instrument says nothing about whether it applies, was in force, or was breached."
+  es: "Instrumentos jurídicos o regulatorios que cita el registro del caso. Que se cite un instrumento no dice nada sobre si se aplica, si estaba vigente o si se infringió."
+es_review: pending
+terms:
+  - id: const_art19_n1
+    label:
+      en: "Constitution, art. 19 no. 1"
+      es: "Constitución, art. 19 n.º 1"
+    definition:
+      en: "The case record cites article 19 no. 1 of Chile's Constitution on physical and psychological integrity, including its text on brain activity and the information derived from it."
+      es: "El registro del caso cita el artículo 19 n.º 1 de la Constitución de Chile, sobre la integridad física y psíquica, incluido su texto sobre la actividad cerebral y la información proveniente de ella."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+      - "https://law.stanford.edu/2026/04/27/even-chiles-neurorights-leave-inferred-mental-data-in-a-gray-zone/"
+
+  - id: law_19628
+    label:
+      en: "Law 19.628 (private life and personal data)"
+      es: "Ley 19.628 (vida privada y datos personales)"
+    definition:
+      en: "The case record cites Law 19.628 of 1999 on the protection of private life, Chile's general personal-data statute."
+      es: "El registro del caso cita la Ley 19.628, de 1999, sobre protección de la vida privada, la ley general de datos personales de Chile (TODO(es-legal): confirmar cómo nombrar la ley frente a la Ley 21.719)."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: law_21719
+    label:
+      en: "Law 21.719 (data protection reform)"
+      es: "Ley 21.719 (reforma de protección de datos)"
+    definition:
+      en: "The case record cites Law 21.719, which reforms Law 19.628 and sets up a new personal-data protection regime and agency."
+      es: "El registro del caso cita la Ley 21.719, que modifica la Ley 19.628 y establece un nuevo régimen y una nueva agencia de protección de datos personales (TODO(es-legal): confirmar la denominación oficial)."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+
+  - id: consumer_law_19496
+    label:
+      en: "Consumer Protection Law 19.496"
+      es: "Ley 19.496 de protección del consumidor"
+    definition:
+      en: "The case record cites Law 19.496 on the protection of consumer rights."
+      es: "El registro del caso cita la Ley 19.496, sobre protección de los derechos de los consumidores."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: health_authority_rules
+    label:
+      en: "Health-authority rules"
+      es: "Normas de la autoridad sanitaria"
+    definition:
+      en: "The case record cites rules the health authority applies to the product, such as sanitary control or medical-device registration."
+      es: "El registro del caso cita normas que la autoridad sanitaria aplica al producto, como el control sanitario o el registro de dispositivos médicos."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+      - "https://law.stanford.edu/2026/04/27/even-chiles-neurorights-leave-inferred-mental-data-in-a-gray-zone/"
+
+  - id: neurorights_bill_13828
+    label:
+      en: "Neurorights bill (Boletín 13.828-19)"
+      es: "Proyecto de ley de neuroderechos (Boletín 13.828-19)"
+    definition:
+      en: "The case record cites the neurorights bill, Boletín 13.828-19. A bill is not law, and citing it does not mean it applies."
+      es: "El registro del caso cita el proyecto de ley de neuroderechos, Boletín 13.828-19. Un proyecto no es ley, y citarlo no significa que se aplique (TODO(es-legal): confirmar el título oficial del proyecto)."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmID=14385&prmBOLETIN=13828-19"
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: foreign_law
+    label:
+      en: "Foreign law"
+      es: "Derecho extranjero"
+    definition:
+      en: "The case record cites law from outside Chile, such as the EU's GDPR or a US state statute."
+      es: "El registro del caso cita derecho de fuera de Chile, como el RGPD de la Unión Europea o una ley de un estado de Estados Unidos."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: none_applicable
+    label:
+      en: "None cited"
+      es: "Ninguno citado"
+    definition:
+      en: "No legal instrument is cited in the case record. This does not mean that none applies."
+      es: "El registro del caso no cita ningún instrumento jurídico. Esto no significa que ninguno se aplique."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

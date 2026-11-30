@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: harm_status
+label:
+  en: "Harm status"
+  es: "Estado del daño"
+description:
+  en: "Whether the harm has already happened. Kept apart from remedy status: this records what happened, not what was asked or decided."
+  es: "Si el daño ya ocurrió. Se mantiene separado del estado de la reparación: registra lo que ocurrió, no lo que se pidió ni lo que se decidió."
+es_review: pending
+terms:
+  - id: realized
+    label:
+      en: "Realized"
+      es: "Materializado"
+    definition:
+      en: "According to the sources, the harm described has already happened."
+      es: "Según las fuentes, el daño descrito ya ocurrió."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://oecd.org/sti/defining-ai-incidents-and-related-terms-d1a8d965-en.htm"
+
+  - id: potential
+    label:
+      en: "Potential"
+      es: "Potencial"
+    definition:
+      en: "The harm could plausibly happen but has not been shown to have happened."
+      es: "El daño podría ocurrir de forma plausible, pero no se ha demostrado que haya ocurrido."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://oecd.org/sti/defining-ai-incidents-and-related-terms-d1a8d965-en.htm"
+
+  - id: unknown
+    label:
+      en: "Unknown"
+      es: "Desconocido"
+    definition:
+      en: "The sources do not allow the status of the harm to be judged."
+      es: "Las fuentes no permiten juzgar el estado del daño."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

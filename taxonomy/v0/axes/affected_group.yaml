@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: affected_group
+label:
+  en: "Affected group"
+  es: "Grupo afectado"
+description:
+  en: "Who the incident affected, in the capacity in which they were affected."
+  es: "A quién afectó el incidente, en la calidad en que fue afectado."
+es_review: pending
+terms:
+  - id: adult_consumer
+    label:
+      en: "Adult consumer"
+      es: "Persona adulta consumidora"
+    definition:
+      en: "An adult who bought or used the product or service as a consumer."
+      es: "Una persona adulta que compró o usó el producto o servicio como consumidora."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: worker
+    label:
+      en: "Worker"
+      es: "Persona trabajadora"
+    definition:
+      en: "A person affected in their capacity as an employee or contractor."
+      es: "Una persona afectada en su calidad de empleada o contratista."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: minor
+    label:
+      en: "Minor"
+      es: "Persona menor de edad"
+    definition:
+      en: "A person under 18 at the time of collection."
+      es: "Una persona menor de 18 años al momento de la recopilación (TODO(es-legal): confirmar con los abogados el umbral de edad que corresponde)."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.ciperchile.cl/2025/01/08/corte-suprema-falla-contra-empresa-que-escaneo-iris-de-menor-de-edad-sin-consentimiento-de-sus-padres-y-la-obliga-a-borrar-sus-datos/"
+      - "https://www.t13.cl/noticia/nacional/corte-suprema-admisible-recurso-roblox-recopilacion-datos-faciales-menores-24-11-2026"
+
+  - id: person_with_condition
+    label:
+      en: "Person with a health condition"
+      es: "Persona con una condición de salud"
+    definition:
+      en: "A person whose data relate to, or are used because of, a medical, neurological or mental-health condition or a disability."
+      es: "Una persona cuyos datos se relacionan con una condición médica, neurológica, de salud mental o una discapacidad, o se usan a causa de ella."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: other
+    label:
+      en: "Other group"
+      es: "Otro grupo"
+    definition:
+      en: "Any other affected group. Use it sparingly and propose a new term if it recurs."
+      es: "Cualquier otro grupo afectado. Úselo con moderación y proponga un término nuevo si se repite."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

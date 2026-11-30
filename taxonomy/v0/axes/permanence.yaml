@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: permanence
+label:
+  en: "Permanence of the data"
+  es: "Permanencia de los datos"
+description:
+  en: "Whether the data describe lasting features of a person's body or brain, or passing responses."
+  es: "Si los datos describen rasgos duraderos del cuerpo o del cerebro de una persona, o respuestas pasajeras."
+es_review: pending
+terms:
+  - id: structural
+    label:
+      en: "Structural"
+      es: "Estructural"
+    definition:
+      en: "Data about relatively lasting features of the body or brain, such as the shape of the iris or brain anatomy."
+      es: "Datos sobre rasgos relativamente duraderos del cuerpo o del cerebro, como la forma del iris o la anatomía cerebral."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: functional
+    label:
+      en: "Functional"
+      es: "Funcional"
+    definition:
+      en: "Data about episodic responses, such as brain activity during a task or in reaction to a stimulus."
+      es: "Datos sobre respuestas episódicas, como la actividad cerebral durante una tarea o en reacción a un estímulo."
+    status: draft
+    es_review: pending
+    sources:
+      - "doi:10.3389/fpsyg.2024.1330439"
+
+  - id: unknown
+    label:
+      en: "Unknown"
+      es: "Desconocida"
+    definition:
+      en: "The record does not say, or the data cannot be classified from the information available."
+      es: "El registro no lo indica, o los datos no se pueden clasificar con la información disponible."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

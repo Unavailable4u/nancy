@@ -2,7 +2,7 @@
 name = "nancy"
 version = "0.0.1"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.89"
 description = "Accountability layer for mental and biometric privacy cases: from report to verified remedy."
 readme = "README.md"
 license = "AGPL-3.0-or-later"  # ADR-0001. Taxonomy and docs: CC-BY-4.0 (see LICENSE-CONTENT).
@@ -18,9 +18,18 @@ path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-# Added by later patches (see docs/decisions/ADR-0003-rust.md for the crate map):
-# serde, serde_json, a maintained YAML crate, jsonschema, sha2, aes-gcm,
-# ed25519-dalek, zeroize, thiserror, anyhow
+serde = { version = "1", features = ["derive"] }
+# Taxonomy YAML. serde_yaml and serde_yml are deprecated; see docs/decisions/ADR-0006-yaml-crate.md.
+# Only the deserializer is needed (no serializer, no comment capture, no include support).
+serde-saphyr = { version = "2.2", default-features = false, features = ["deserialize"] }
+# Added by later patches (see docs/decisions/ADR-0005-rust.md for the crate map):
+# serde_json, jsonschema, sha2, aes-gcm, ed25519-dalek, zeroize, anyhow
+
+[dev-dependencies]
+# Keeps taxonomy/schema/axis.schema.json and the Rust validator from drifting apart.
+jsonschema = { version = "0.63", default-features = false }
+serde_json = "1"
+tempfile = "3"
 
 [lints.rust]
 unsafe_code = "forbid"

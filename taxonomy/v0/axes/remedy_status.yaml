@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: CC-BY-4.0
+id: remedy_status
+label:
+  en: "Remedy status"
+  es: "Estado de la reparación"
+description:
+  en: "Where the effort to obtain a remedy stands. Kept apart from harm: this records what was asked and decided, not what happened."
+  es: "En qué punto está el esfuerzo por obtener una reparación. Se mantiene separado del daño: registra lo que se pidió y se decidió, no lo que ocurrió."
+es_review: pending
+terms:
+  - id: none_sought
+    label:
+      en: "None sought"
+      es: "Ninguna solicitada"
+    definition:
+      en: "No remedy has been requested from the company, an authority or a court."
+      es: "No se ha solicitado ninguna reparación a la empresa, a una autoridad ni a un tribunal."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: request_sent
+    label:
+      en: "Request sent"
+      es: "Solicitud enviada"
+    definition:
+      en: "A request, such as for access or deletion, has been sent to the company or an authority."
+      es: "Se envió una solicitud, por ejemplo de acceso o de eliminación, a la empresa o a una autoridad."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: no_response
+    label:
+      en: "No response"
+      es: "Sin respuesta"
+    definition:
+      en: "A request was sent and no reply was received within the period that applied to it."
+      es: "Se envió una solicitud y no se recibió respuesta dentro del plazo que le correspondía."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: response_received
+    label:
+      en: "Response received"
+      es: "Respuesta recibida"
+    definition:
+      en: "The company or authority replied to a request, whatever the content of the reply."
+      es: "La empresa o la autoridad respondió a una solicitud, cualquiera sea el contenido de la respuesta."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: litigation_filed
+    label:
+      en: "Litigation filed"
+      es: "Acción judicial presentada"
+    definition:
+      en: "A case has been filed with a court or tribunal."
+      es: "Se presentó un caso ante un tribunal."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: order_issued
+    label:
+      en: "Order issued"
+      es: "Orden dictada"
+    definition:
+      en: "A court or authority has ordered a remedy, such as deleting data."
+      es: "Un tribunal o una autoridad ordenó una reparación, por ejemplo la eliminación de datos."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/96951"
+
+  - id: attestation_received
+    label:
+      en: "Attestation received"
+      es: "Declaración de cumplimiento recibida"
+    definition:
+      en: "The company has given a statement of what it did to comply, such as a deletion certificate."
+      es: "La empresa entregó una declaración de lo que hizo para cumplir, como un certificado de eliminación."
+    status: draft
+    es_review: pending
+    sources:
+      - "https://www.diarioconstitucional.cl/2025/01/09/escaneo-de-iris-de-menor-de-edad-a-cambio-de-criptomonedas-vulnero-sus-derechos-fundamentales-se-ordeno-eliminar-los-datos-biometricos-obtenidos/"
+
+  - id: challenge_passed
+    label:
+      en: "Challenge passed"
+      es: "Verificación superada"
+    definition:
+      en: "A lawful check of the company's attestation, such as a new access request after claimed deletion, found nothing that contradicts it."
+      es: "Una verificación lícita de la declaración de la empresa, como una nueva solicitud de acceso tras una supuesta eliminación, no encontró nada que la contradiga."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: challenge_failed
+    label:
+      en: "Challenge failed"
+      es: "Verificación fallida"
+    definition:
+      en: "A lawful check of the company's attestation found something that contradicts it."
+      es: "Una verificación lícita de la declaración de la empresa encontró algo que la contradice."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"
+
+  - id: closed
+    label:
+      en: "Closed"
+      es: "Cerrada"
+    definition:
+      en: "Nancy's tracking of this remedy has ended. This records a tracking decision, not a legal outcome."
+      es: "Terminó el seguimiento de esta reparación en Nancy. Registra una decisión de seguimiento, no un resultado jurídico."
+    status: draft
+    es_review: pending
+    sources:
+      - "authors' judgement"

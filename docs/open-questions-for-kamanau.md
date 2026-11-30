@@ -35,3 +35,11 @@ These are not ours to decide. Collect answers in a shared note and record outcom
 20. What breach-notification duties apply to Kamanau and to the Nancy layer, before and after 15 October 2027, and to whom?
 21. How can a reporter ask for their promoted record to be removed when Nancy cannot identify them? Is a random withdrawal token passed through the intake tool acceptable?
 22. If analysts copy promoted records into a tool such as Uwazi, who is responsible for deleting them there, and does Kamanau accept that those copies fall outside Nancy's shredding?
+
+## Taxonomy v0 (added in Patch 03)
+23. Should an incident carry one value per axis, or several? The Emotiv action alleges six harm types at once, and `consent_quality` and `right_affected` look the same. Patches 04 and 05 currently assume one value per axis, so this needs an answer before the record schema is generated.
+24. Is `identity_linked` a data layer, or a flag that can apply to any layer? As written it overlaps the other five.
+25. Which Spanish terms do the lawyers use for the neurorights (`mental_integrity`, `cognitive_liberty`, `identity_continuity`), for the age threshold of `minor`, and for naming Law 19.628 next to Law 21.719? Seven `TODO(es-legal)` markers in `taxonomy/v0/axes/` list the exact places (extends question 14).
+26. Worldcoin's iris scans were offered in exchange for cryptocurrency, and the courts treated consent differently in different cases. Should `consent_quality` have a term for consent given in exchange for an incentive? Is there a specific case behind `coerced_collection`, which currently has no source?
+27. `unauthorized_reuse` and `purpose_creep` overlap in the Emotiv action's wording. Keep both, or merge after the three public cases are re-coded in Patch 04?
+
