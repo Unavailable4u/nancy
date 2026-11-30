@@ -7,6 +7,7 @@ use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
 
+use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::taxonomy::{self, validate};
 use crate::VERSION;
 
@@ -30,6 +31,37 @@ pub enum Command {
     Doctor,
     /// Work with the incident taxonomy.
     Taxonomy(TaxonomyArgs),
+    /// Work with the public case seed set.
+    Cases(CasesArgs),
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct CasesArgs {
+    #[command(subcommand)]
+    pub command: CasesCommand,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum CasesCommand {
+    /// Check the case files against the schema rules and the taxonomy. Exits with code 1 and
+    /// lists every problem if any rule fails.
+    Validate {
+        /// Directory with the case files (`*.yaml`).
+        #[arg(long, default_value = cases::DEFAULT_PATH)]
+        path: PathBuf,
+        /// Taxonomy directory the coded values are checked against.
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+    },
+    /// Print counts by axis value. Validates first and refuses to count an invalid set.
+    Summary {
+        /// Directory with the case files (`*.yaml`).
+        #[arg(long, default_value = cases::DEFAULT_PATH)]
+        path: PathBuf,
+        /// Taxonomy directory the coded values are checked against.
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+    },
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -80,7 +112,74 @@ where
         Command::Taxonomy(args) => match args.command {
             TaxonomyCommand::Validate { path } => run_taxonomy_validate(&path),
         },
+        Command::Cases(args) => match args.command {
+            CasesCommand::Validate { path, taxonomy } => run_cases_validate(&path, &taxonomy),
+            CasesCommand::Summary { path, taxonomy } => run_cases_summary(&path, &taxonomy),
+        },
     }
+}
+
+/// Print the problems of a case report to stderr, one per line, then a count.
+fn print_case_problems(report: &case_validate::Report, path: &std::path::Path) {
+    for issue in &report.issues {
+        eprintln!("error: {issue}");
+    }
+    let count = report.issues.len();
+    eprintln!(
+        "{count} problem{} found in {}",
+        if count == 1 { "" } else { "s" },
+        path.display()
+    );
+}
+
+fn run_cases_validate(path: &std::path::Path, taxonomy: &std::path::Path) -> ExitCode {
+    let report = case_validate::validate_path(path, taxonomy);
+    if !report.is_ok() {
+        print_case_problems(&report, path);
+        return ExitCode::from(1);
+    }
+    println!(
+        "{} cases at {}: no problems found",
+        report.cases.len(),
+        path.display()
+    );
+    for note in &report.notes {
+        println!("note: {note}");
+    }
+    ExitCode::SUCCESS
+}
+
+fn run_cases_summary(path: &std::path::Path, taxonomy: &std::path::Path) -> ExitCode {
+    let report = case_validate::validate_path(path, taxonomy);
+    if !report.is_ok() {
+        print_case_problems(&report, path);
+        eprintln!("not counting an invalid case set: fix the problems above first");
+        return ExitCode::from(1);
+    }
+    let summary = case_summary::summarize(&report.cases, &report.taxonomy);
+    println!(
+        "{} cases ({} with limited public information), {} source entries",
+        summary.cases, summary.limited_information, summary.sources
+    );
+    for axis in &summary.axes {
+        let mut parts: Vec<String> = axis
+            .values
+            .iter()
+            .map(|(value, count)| format!("{value} {count}"))
+            .collect();
+        if axis.not_stated > 0 {
+            parts.push(format!("(record silent) {}", axis.not_stated));
+        }
+        if parts.is_empty() {
+            parts.push("(nothing coded)".to_string());
+        }
+        println!("{}: {}", axis.axis, parts.join(", "));
+    }
+    println!(
+        "A case counts once per value it codes, so an axis can total more than the number of \
+         cases. These are counts of a hand-picked seed set, not of how common anything is."
+    );
+    ExitCode::SUCCESS
 }
 
 /// Print the validation result. Problems go to stderr, one per line, then a count.
@@ -161,6 +260,48 @@ mod tests {
                 }
             })
         );
+    }
+
+    #[test]
+    fn parses_cases_validate_with_default_paths() {
+        let cli = Cli::try_parse_from(["nancy", "cases", "validate"]).unwrap();
+        assert_eq!(
+            cli.command,
+            Command::Cases(CasesArgs {
+                command: CasesCommand::Validate {
+                    path: PathBuf::from("cases/public"),
+                    taxonomy: PathBuf::from("taxonomy/v0"),
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn parses_cases_summary_with_paths() {
+        let cli = Cli::try_parse_from([
+            "nancy",
+            "cases",
+            "summary",
+            "--path",
+            "/tmp/c",
+            "--taxonomy",
+            "/tmp/t",
+        ])
+        .unwrap();
+        assert_eq!(
+            cli.command,
+            Command::Cases(CasesArgs {
+                command: CasesCommand::Summary {
+                    path: PathBuf::from("/tmp/c"),
+                    taxonomy: PathBuf::from("/tmp/t"),
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn cases_without_subcommand_is_an_error() {
+        assert!(Cli::try_parse_from(["nancy", "cases"]).is_err());
     }
 
     #[test]

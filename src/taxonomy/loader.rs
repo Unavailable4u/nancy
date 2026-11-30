@@ -43,7 +43,8 @@ pub fn parse_axis(yaml: &str) -> Result<Axis, ParseError> {
 }
 
 /// The parser renders a multi-line snippet; keep only the first line (`line N column M: ...`).
-fn short_message(rendered: &str) -> String {
+/// Also used by the case loader.
+pub(crate) fn short_message(rendered: &str) -> String {
     let first = rendered.lines().next().unwrap_or("").trim();
     first.strip_prefix("error: ").unwrap_or(first).to_string()
 }

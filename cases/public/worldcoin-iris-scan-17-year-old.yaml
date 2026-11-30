@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Public case record. Read cases/public/README.md before editing: no private persons or minors,
+# no copies of articles or judgments, coded from the cited sources only.
+#
+# LIMITED PUBLIC INFORMATION: no rol is confirmed from a court page, and both sources are news
+# reports. Nothing here is coded from a primary document.
+slug: worldcoin-iris-scan-17-year-old
+title: "Worldcoin iris scan of a 17-year-old: Supreme Court ruling of 6 Jan 2025 (limited public information)"
+jurisdiction: CL
+court_or_body: "Corte Suprema de Chile"
+information_level: limited
+
+identifiers: []
+
+dates:
+  filed: unknown
+  decided: "2025-01-06"
+  other:
+    - label: company_deletion_certificate
+      date: "2024-05"
+      source: ciper-2025-01-08
+
+parties:
+  - name: Worldcoin
+    role: respondent
+
+coding:
+  data_layer:
+    values: [biometric_template, identity_linked]
+    confidence: low
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Paragraphs on the order (World ID and all records of the biometric data)"
+      - source: diario-constitucional-2025-01-09
+        location: "Headline (iris scan; biometric data to be deleted)"
+    note: "The sources say 'biometric data' and 'World ID' without saying whether raw images or templates are kept. Coded from the iris scan and the World ID named in the order."
+  permanence:
+    values: [structural]
+    confidence: high
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Opening paragraphs (iris scanned)"
+      - source: diario-constitucional-2025-01-09
+        location: "Headline (iris scan)"
+  context:
+    values: [identity_verification]
+    confidence: medium
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Opening paragraphs (scan given in exchange for cryptocurrency and access to an app)"
+      - source: diario-constitucional-2025-01-09
+        location: "Headline (iris scan in exchange for cryptocurrency)"
+    note: "The taxonomy definition names an iris scan for a digital identity. The sources do not describe the purpose in those words."
+  affected_group:
+    values: [minor]
+    confidence: high
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Opening paragraphs (17-year-old)"
+      - source: diario-constitucional-2025-01-09
+        location: "Headline (menor de edad)"
+  right_affected:
+    values: [data_protection, other]
+    confidence: medium
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Paragraphs on the court's reasoning (integrity and privacy guarantees, including personal data)"
+      - source: diario-constitucional-2025-01-09
+        location: "Headline (fundamental rights)"
+    note: "`other` stands for physical and psychological integrity and privacy as the court names them. The taxonomy has no term for these outside the mental and neural setting (see CODING-NOTES.md)."
+  harm_type:
+    values: []
+    note: "The sources describe collection of a minor's biometric data without a guardian's consent and a deletion certificate the court found insufficient. They name no harm of the kinds on this axis, and the axis has no `unknown` or `other` term (see CODING-NOTES.md)."
+  harm_status:
+    values: [realized]
+    confidence: medium
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Paragraphs on the order (rights violated; scan took place)"
+      - source: diario-constitucional-2025-01-09
+        location: "Headline (rights violated)"
+    note: "The harm coded is the collection itself, as the court found it. No onward misuse is described."
+  consent_quality:
+    values: [guardian_consent_missing]
+    confidence: high
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Opening paragraphs (scanned without parental consent)"
+    single_source: true
+  regime:
+    values: [const_art19_n1]
+    confidence: low
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Paragraphs on the court's reasoning (guarantees of physical and psychological integrity)"
+    single_source: true
+    note: "The article number is not given in the source. Matched by the right named. Law 19.628 is not cited in the sources read."
+  remedy_status:
+    values: [order_issued, attestation_received]
+    confidence: medium
+    evidence:
+      - source: ciper-2025-01-08
+        location: "Paragraphs on the order and on the deletion certificate"
+      - source: diario-constitucional-2025-01-09
+        location: "Headline (deletion ordered)"
+    note: "The company's certificate predates the order and the court found it insufficient. See remedy_outcome."
+
+remedy_sought: "A protection action (recurso de protección) brought by a parent of the minor, per the reporting. The sources read do not list the requests in full. The order granted covers deletion of the minor's World ID and all records of the minor's biometric data."
+remedy_outcome: "Per CIPER: the Court of Appeals of Santiago rejected the action. On 6 Jan 2025 the Supreme Court reversed that ruling and ordered the company to delete the minor's World ID and all records, storage and processing of the minor's biometric data in the Worldcoin and World App databases, and to report compliance to the Court of Appeals of Santiago within 30 calendar days. The company had presented a deletion certificate dated May 2024, issued by a service provider. The Court required reliable documentation guaranteeing effective deletion."
+
+open_questions:
+  - "Rol numbers: none is confirmed from a court page. The Patch 01 notes list Supreme Court Rol 18566/2024 and Court of Appeals of Santiago Rol 1978/2024 from a Diario Constitucional page, but the page text read for this record did not show them."
+  - "A Kamanau page describes a Valparaiso proceeding (Rol 1474-2024) and a Supreme Court ruling dated 7 Jan 2025 (Rol 35.760-2024) with the same kind of 30-day deletion order. Whether that is this case, another case or a mix-up of numbers is unresolved, as is whether the further ruling reported in Feb 2025 is a separate case. The pjud.cl case search would settle it."
+  - "Was the deletion order complied with within 30 days, and was the documentation accepted? Not found."
+  - "The Supreme Court chamber is not stated in the sources read."
+  - "The ruling date is 6 Jan 2025 per CIPER. The Patch 01 notes mention a legal-news commentary that gives 06/02/2025, which looks like a day and month mix-up. Not confirmed from the court."
+
+sources:
+  - id: ciper-2025-01-08
+    title: "CIPER Chile report on the Supreme Court ruling (8 Jan 2025)"
+    kind: news
+    url: "https://www.ciperchile.cl/2025/01/08/corte-suprema-falla-contra-empresa-que-escaneo-iris-de-menor-de-edad-sin-consentimiento-de-sus-padres-y-la-obliga-a-borrar-sus-datos/"
+    retrieved: "2026-11-30"
+    sha256: null
+    archive_url: null
+  - id: diario-constitucional-2025-01-09
+    title: "Diario Constitucional note on the ruling (9 Jan 2025)"
+    kind: news
+    url: "https://www.diarioconstitucional.cl/2025/01/09/escaneo-de-iris-de-menor-de-edad-a-cambio-de-criptomonedas-vulnero-sus-derechos-fundamentales-se-ordeno-eliminar-los-datos-biometricos-obtenidos/"
+    retrieved: "2026-11-30"
+    sha256: null
+    archive_url: null

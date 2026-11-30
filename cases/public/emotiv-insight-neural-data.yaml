@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Public case record. Read cases/public/README.md before editing: no private persons or minors,
+# no copies of articles or judgments, coded from the cited sources only.
+slug: emotiv-insight-neural-data
+title: "Girardi v. Emotiv Inc.: brain data from a consumer EEG headset (Supreme Court, 9 Aug 2023)"
+jurisdiction: CL
+court_or_body: "Corte Suprema de Chile, Tercera Sala"
+information_level: adequate
+
+identifiers:
+  - type: rol
+    value: "105.065-2023"
+    source: pjud-news-96951
+
+dates:
+  filed: unknown
+  decided: "2023-08-09"
+  other:
+    - label: appealed_judgment
+      date: "2023-05-24"
+      source: pjud-news-96951
+    - label: court_of_appeals_news_published
+      date: "2023-05-25"
+      source: pjud-news-93100
+    - label: supreme_court_news_published
+      date: "2023-08-11"
+      source: pjud-news-96951
+
+parties:
+  - name: Emotiv Inc.
+    role: respondent
+  - name: Instituto de Salud Pública (ISP)
+    role: authority
+  - name: Customs authority (Aduanas)
+    role: authority
+
+coding:
+  data_layer:
+    values: [raw_signal, identity_linked]
+    confidence: high
+    evidence:
+      - source: judgment-text
+        location: "Considerando Primero (what the headset records; recordings saved to the claimant's cloud account)"
+      - source: pjud-news-93100
+        location: "Opening paragraph (EEG records stored by the company)"
+  permanence:
+    values: [functional]
+    confidence: medium
+    evidence:
+      - source: judgment-text
+        location: "Considerando Primero (brain activity, reaction times and gestures recorded)"
+    note: "Our application of the taxonomy term. The court does not classify the data."
+  context:
+    values: [consumer_recreational, research]
+    confidence: medium
+    evidence:
+      - source: judgment-text
+        location: "Considerando Tercero (ISP and Ministry of Health: no sanitary authorization required for the device)"
+      - source: judgment-text
+        location: "Considerando Primero (claimant alleges retention for scientific and historical research)"
+    note: "The research use is the claimant's allegation. Consumer use follows from the device being sold to individuals without a sanitary registration."
+  affected_group:
+    values: [adult_consumer]
+    confidence: medium
+    evidence:
+      - source: judgment-text
+        location: "Considerando Primero (claimant used the device with a free licence)"
+    note: "Adult status is inferred, not stated in the sources read."
+  right_affected:
+    values: [mental_privacy, mental_integrity, data_protection]
+    confidence: medium
+    evidence:
+      - source: judgment-text
+        location: "Considerando Noveno (art. 19 nos. 1 and 4 of the Constitution)"
+      - source: judgment-text
+        location: "Considerando Primero (Law 19.628 arts. 11 and 13 invoked)"
+      - source: pjud-news-96951
+        location: "Quoted passage of the Third Chamber, sixth body paragraph"
+    note: "Mapping the court's constitutional guarantees to taxonomy terms is ours. It is not a legal conclusion."
+  harm_type:
+    values:
+      - reidentification
+      - breach_or_hacking
+      - unauthorized_reuse
+      - commercialization
+      - surveillance
+      - purpose_creep
+    confidence: high
+    evidence:
+      - source: judgment-text
+        location: "Considerando Primero (list of harms the claimant alleged)"
+    note: "Alleged by the claimant. The ruling's finding rests on the sale without the required authorizations, not on proof of these harms."
+  harm_status:
+    values: [potential]
+    confidence: medium
+    evidence:
+      - source: pjud-news-93100
+        location: "Middle of the article (Court of Appeals: no harm shown, even as a threat)"
+      - source: judgment-text
+        location: "Considerando Noveno (violation found for sale without authorizations)"
+    note: "The Supreme Court found a violation linked to the sale without authorizations. None of the alleged data harms is described as having happened."
+  consent_quality:
+    values: [bundled_in_terms]
+    confidence: medium
+    evidence:
+      - source: judgment-text
+        location: "Considerando Primero (terms accepted to create the account and to link the device)"
+      - source: judgment-text
+        location: "Considerando Séptimo (consent not presumed from other consents given at purchase)"
+      - source: pjud-news-93100
+        location: "Middle of the article (Court of Appeals treated the user as having consented to storage)"
+    note: "The Court of Appeals treated acceptance of the terms as consent to storage. The Supreme Court said consent for research use cannot be presumed from other consents."
+  regime:
+    values: [const_art19_n1, law_19628, health_authority_rules]
+    confidence: high
+    evidence:
+      - source: judgment-text
+        location: "Considerando Noveno (Constitution art. 19 nos. 1 and 4)"
+      - source: judgment-text
+        location: "Considerando Primero (Law 19.628 arts. 11 and 13)"
+      - source: judgment-text
+        location: "Considerando Tercero (Health Code art. 111; D.S. 895/98 art. 22)"
+    note: "Law 20.120 art. 11 (consent for research) is also cited; the taxonomy has no term for it yet."
+  remedy_status:
+    values: [order_issued]
+    confidence: high
+    evidence:
+      - source: pjud-news-96951
+        location: "Final 'Por tanto' paragraph (deletion order)"
+        phrase: "sin más trámite"
+      - source: judgment-text
+        location: "Resolutive section (Por tanto)"
+
+remedy_sought: "A protection action (recurso de protección) over the Insight headset and the storage of the claimant's brain recordings in the company's cloud. The judgment text refers to broader relief that was requested and not granted, including a ban on sales and changes to the privacy policy. The complete list of requests was not read."
+remedy_outcome: "The Court of Appeals of Santiago rejected the action (ruling of 24 May 2023). The Supreme Court revoked that ruling on 9 Aug 2023 and accepted the action only so that the health authority and the customs authority evaluate the device and take the steps needed for its sale, use and data handling to comply with the rules. It ordered Emotiv to delete, without further process, the information stored in its cloud or portals about the claimant's use of the device. The sales ban and privacy-policy changes were not ordered."
+
+open_questions:
+  - "Was the deletion order carried out? No public verification was found. The order covers the claimant's own data only."
+  - "Did the ISP and the customs authority act on the order, and what did they decide? Not found in the sources read."
+  - "The first-instance rol (49852-2022 in the Patch 01 notes) is not stated on either court news item read for this record. Confirm it on pjud.cl before adding it as an identifier."
+  - "Dates: 9 Aug 2023 is the date in the judgment text. The court's news item is dated 11 Aug 2023 and is a publication date. Another analysis gives a different rol; this record follows the court's own item."
+
+sources:
+  - id: pjud-news-96951
+    title: "Poder Judicial news item on Rol 105.065-2023, Supreme Court Third Chamber (11 Aug 2023)"
+    kind: court
+    url: "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/96951"
+    retrieved: "2026-11-30"
+    sha256: null
+    archive_url: null
+  - id: judgment-text
+    title: "Supreme Court judgment text, Rol 105065-2023 (copy hosted by UC Derecho, Ciencia y Tecnología)"
+    kind: court
+    url: "https://derechocienciaytecnologia.uc.cl/wp-content/uploads/2024/02/CS-105065-2023.pdf"
+    retrieved: "2026-11-30"
+    sha256: null
+    archive_url: null
+  - id: pjud-news-93100
+    title: "Poder Judicial news item on the Court of Appeals of Santiago ruling (25 May 2023)"
+    kind: court
+    url: "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/93100"
+    retrieved: "2026-11-30"
+    sha256: null
+    archive_url: null
