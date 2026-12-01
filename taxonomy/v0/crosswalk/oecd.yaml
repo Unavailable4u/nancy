@@ -1,0 +1,242 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Adapted from OECD material under CC BY 4.0. This is an adaptation of an original work by the
+# OECD. The opinions expressed and arguments employed in this adaptation should not be reported
+# as representing the official views of the OECD or of its Member countries.
+# Attribution and method: docs/crosswalks.md.
+#
+# `relation` describes the target compared with the Nancy item: `broader` means the target is
+# broader than ours, `narrower` that each listed target is narrower than ours.
+target: oecd
+title: "Nancy to the OECD common AI incident reporting framework"
+state: mapped
+status: draft
+mappings:
+  - from: case.title
+    relation: partial
+    to: [c01]
+    note: "Nancy case titles follow the court record and name parties; an OECD title describes the incident."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: case.dates
+    relation: none
+    to: []
+    note: "The case record holds filing and decision dates, not the date of first known occurrence."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: case.jurisdiction
+    relation: partial
+    to: [c06]
+    note: "The jurisdiction that handles the case is not necessarily the country where the incident occurred."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: case.sources
+    relation: partial
+    to: [c07]
+    note: "Nancy lists the sources a case was coded from; they can serve as supporting material."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: case.parties
+    relation: partial
+    to: [c09]
+    note: "Parties include authorities and others; only a respondent that developed or deployed the system belongs here."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: case.remedy_outcome
+    relation: partial
+    to: [c27]
+    note: "Free text on what was ordered or done. Picking an OECD action value needs a human reading."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_status.realized
+    relation: narrower
+    to: [c10/incident, c10/serious_incident, c10/disaster]
+    note: "OECD severity also grades seriousness, which Nancy does not record."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_status.potential
+    relation: narrower
+    to: [c10/hazard, c10/serious_hazard]
+    note: "OECD severity also grades seriousness, which Nancy does not record."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_status.unknown
+    relation: none
+    to: []
+    note: "No severity value read means 'cannot be judged'."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.reidentification
+    relation: partial
+    to: [c11/human_or_fundamental_rights]
+    note: "Nancy names the data practice; the OECD value names the kind of harm. They overlap where the practice affects privacy rights."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.breach_or_hacking
+    relation: partial
+    to: [c11/human_or_fundamental_rights]
+    note: "As above. A breach can also cause economic, reputational or psychological harm."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.unauthorized_reuse
+    relation: partial
+    to: [c11/human_or_fundamental_rights]
+    note: "Nancy names the data practice; the OECD value names the kind of harm."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.commercialization
+    relation: none
+    to: []
+    note: "Selling or licensing data does not by itself say which kind of harm followed."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.surveillance
+    relation: partial
+    to: [c11/human_or_fundamental_rights]
+    note: "Nancy names the data practice; the OECD value names the kind of harm."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.purpose_creep
+    relation: partial
+    to: [c11/human_or_fundamental_rights]
+    note: "Nancy names the data practice; the OECD value names the kind of harm."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.model_training_use
+    relation: partial
+    to: [c21]
+    note: "Criterion 21 asks whether the incident is linked to training data. No harm-type value fits the practice itself."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: harm_type.coerced_collection
+    relation: partial
+    to: [c11/human_or_fundamental_rights]
+    note: "Nancy names the data practice; the OECD value names the kind of harm."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: affected_group.adult_consumer
+    relation: broader
+    to: [c14/consumer]
+    note: "The OECD value is not limited to adults, by its name."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: affected_group.worker
+    relation: partial
+    to: [c14/workers]
+    note: "Matched on the name only; the OECD definition was not read."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: affected_group.minor
+    relation: partial
+    to: [c14/children]
+    note: "Nancy's term is under 18 at collection; the OECD age limit was not read."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: affected_group.person_with_condition
+    relation: none
+    to: []
+    note: "No stakeholder value for health condition or disability; only 'other (specify)'."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: affected_group.other
+    relation: partial
+    to: [c14/other]
+    note: "Both are catch-alls over different lists."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.mental_privacy
+    relation: broader
+    to: [c15]
+    note: "Criterion 15 covers adverse impacts on any human or fundamental right and has no fixed value list. Whether a given right is legally recognised as one is not decided here."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.mental_integrity
+    relation: broader
+    to: [c15]
+    note: "Criterion 15 covers adverse impacts on any human or fundamental right and has no fixed value list. Whether a given right is legally recognised as one is not decided here."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.cognitive_liberty
+    relation: broader
+    to: [c15]
+    note: "Criterion 15 covers adverse impacts on any human or fundamental right and has no fixed value list. Whether a given right is legally recognised as one is not decided here."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.identity_continuity
+    relation: broader
+    to: [c15]
+    note: "Criterion 15 covers adverse impacts on any human or fundamental right and has no fixed value list. Whether a given right is legally recognised as one is not decided here."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.data_protection
+    relation: broader
+    to: [c15]
+    note: "Criterion 15 covers adverse impacts on any human or fundamental right and has no fixed value list. Whether a given right is legally recognised as one is not decided here."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.non_discrimination
+    relation: broader
+    to: [c15]
+    note: "Criterion 15 covers adverse impacts on any human or fundamental right and has no fixed value list. Whether a given right is legally recognised as one is not decided here."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.consumer_rights
+    relation: partial
+    to: [c15]
+    note: "Consumer rights are not always treated as human or fundamental rights."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: right_affected.other
+    relation: partial
+    to: [c15]
+    note: "Catch-all that may include interests that are not human or fundamental rights."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+  - from: context
+    relation: partial
+    to: [c17]
+    note: "Criterion 17 records industries; Nancy's axis records the setting of use. No term-level mapping: the OECD value list for this criterion was not read."
+    sources:
+      - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+      - "authors' judgement"
+# Nancy axes the target cannot express. They are Nancy's extension fields.
+extensions:
+  - field: data_layer
+    reason: "None of the 29 criteria records which form the data took (raw signal, inference, template, model-embedded)."
+  - field: permanence
+    reason: "No criterion separates structural from functional body or brain data."
+  - field: consent_quality
+    reason: "No criterion records how consent was asked for or given."
+  - field: regime
+    reason: "No criterion records which legal instruments a case cites."
+  - field: remedy_status
+    reason: "Criterion 27 records actions taken, not the remedy stages Nancy tracks (request, order, attestation, challenge)."

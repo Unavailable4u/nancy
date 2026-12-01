@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Clause tag ids used by the Science crosswalk. Provisional: Patch 15 writes the full
+# definitions, with examples, in English and Spanish.
+status: provisional
+tags:
+  - id: brain_data_mention
+    description: "A passage that names brain data or an equivalent term, such as EEG, brainwave or neural data."
+  - id: data_licence
+    description: "A passage that grants the company or others a licence over a person's data."
+  - id: sale_or_sharing
+    description: "A passage on selling, renting, trading or sharing data, including one that forbids it."
+  - id: deletion_rights
+    description: "A passage on whether and how a person can have data deleted."
+  - id: anonymisation_claim
+    description: "A passage that calls data anonymised, de-identified or aggregated."
+  - id: model_training
+    description: "A passage on using data to train or improve algorithms or AI models."
+  - id: law_enforcement_access
+    description: "A passage on access by police, courts, governments or other public authorities."
+  - id: corporate_transfer
+    description: "A passage on what happens to data in a merger, acquisition or sale of the business."

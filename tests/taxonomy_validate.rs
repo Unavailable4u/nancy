@@ -340,11 +340,15 @@ fn axis_without_terms_or_with_missing_fields_is_reported() {
 }
 
 #[test]
-fn crosswalk_placeholder_is_accepted_and_must_be_a_mapping() {
-    let ok = term("first") + "    crosswalk:\n      oecd: [anything]\n";
-    assert!(validate_axis_yaml(&axis_with(&[ok])).is_empty());
-    let bad = term("first") + "    crosswalk: 5\n";
-    assert!(!validate_axis_yaml(&axis_with(&[bad])).is_empty());
+fn mappings_inside_an_axis_file_are_rejected() {
+    // Crosswalks live in `crosswalk/*.yaml`, never inside the axis files (Patch 11).
+    let yaml = axis_with(&[term("first") + "    crosswalk:\n      oecd: [anything]\n"]);
+    let issues = validate_axis_yaml(&yaml);
+    assert!(
+        has(&issues, "input", "unknown field `crosswalk`"),
+        "{}",
+        show(&issues)
+    );
 }
 
 #[test]

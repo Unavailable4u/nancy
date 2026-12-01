@@ -11,10 +11,12 @@
 //! * [`validate`]: the rules that serde cannot express (ids, languages, sources, deprecation).
 //! * [`build`]: the compiler from the taxonomy to the incident schema, docs, Uwazi CSVs and the
 //!   GlobaLeaks questionnaire.
+//! * [`crosswalk`]: mappings from the taxonomy to external lists, and their offline check.
 
 use std::fmt;
 
 pub mod build;
+pub mod crosswalk;
 pub mod loader;
 pub mod model;
 pub mod validate;

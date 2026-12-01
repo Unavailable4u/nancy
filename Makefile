@@ -1,4 +1,4 @@
-.PHONY: setup lint fmt test guard check demo doctor clean
+.PHONY: setup lint fmt test guard crosswalk check demo doctor clean
 
 setup:
 	rustup toolchain install stable --profile minimal --component rustfmt --component clippy
@@ -22,7 +22,11 @@ guard:
 	@command -v cargo-deny >/dev/null || { echo "cargo-deny is not installed: cargo install cargo-deny --locked"; exit 1; }
 	cargo deny check
 
-check: lint test guard
+# Offline: every id a crosswalk refers to must exist (docs/crosswalks.md).
+crosswalk:
+	cargo run --locked --quiet -- taxonomy crosswalk-check
+
+check: lint test crosswalk guard
 
 # Every synthetic demo, built from this checkout. Fails if any of them stops working,
 # including if shredding stops working (Patch 07).

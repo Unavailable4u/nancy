@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Local copy of the criterion list of the OECD common AI incident reporting framework.
+#
+# This is an adaptation of an original work by the OECD. The opinions expressed and arguments
+# employed in this adaptation should not be reported as representing the official views of the
+# OECD or of its Member countries.
+#
+# Original: OECD (2025), Towards a common reporting framework for AI incidents,
+# https://doi.org/10.1787/f326d4ac-en (CC BY 4.0). Changes: only criterion names, mandatory flags
+# and some value lists are kept; the ids are Nancy's (c01 is criterion 1).
+id: oecd
+title: "OECD common reporting framework for AI incidents (29 criteria)"
+publisher: "OECD"
+licence: "CC-BY-4.0"
+retrieved: "2026-12-01"
+verification: secondary
+definitions_read: false
+sources:
+  - "https://doi.org/10.1787/f326d4ac-en"
+  - "https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf"
+note: "Criterion names, the 7 mandatory flags and the values for criteria 10, 11, 14 and 27 were read on 2026-12-01 from an OECD Secretariat slide deck (9 Feb 2026, published on the ETSI document server, headed 'Restricted Use'), not from Table 2.2 of the paper: the publisher's site refused the automated fetch. Check this list against Table 2.2 before relying on it. Value definitions were not read."
+elements:
+  - id: c01
+    name: "Title"
+    mandatory: true
+  - id: c02
+    name: "Description of the incident"
+    mandatory: true
+  - id: c03
+    name: "How is the AI system(s) related to the incident"
+    mandatory: true
+  - id: c04
+    name: "Submitter information (role, affiliation, etc.)"
+    mandatory: true
+  - id: c05
+    name: "Date of first known occurrence"
+    mandatory: false
+  - id: c06
+    name: "Country(ies) where incident occurred"
+    mandatory: false
+  - id: c07
+    name: "Supporting material(s) about the incident"
+    mandatory: true
+  - id: c08
+    name: "Name and version of the AI system(s)/ product(s)"
+    mandatory: false
+  - id: c09
+    name: "Organisation(s) that developed and/or deployed the AI system"
+    mandatory: false
+  - id: c10
+    name: "Severity"
+    mandatory: true
+    values:
+      - { id: hazard, name: "Hazard" }
+      - { id: serious_hazard, name: "Serious hazard" }
+      - { id: incident, name: "Incident" }
+      - { id: serious_incident, name: "Serious incident" }
+      - { id: disaster, name: "Disaster" }
+      - { id: other, name: "Other (specify)" }
+  - id: c11
+    name: "Harm type"
+    mandatory: true
+    values:
+      - { id: physical, name: "Physical" }
+      - { id: psychological, name: "Psychological" }
+      - { id: reputational, name: "Reputational" }
+      - { id: economic_property, name: "Economic/property" }
+      - { id: environmental, name: "Environmental" }
+      - { id: public_interest_critical_infrastructure, name: "Public interest/critical infrastructure" }
+      - { id: human_or_fundamental_rights, name: "Human or fundamental rights" }
+      - { id: other, name: "Other (specify)" }
+  - id: c12
+    name: "If applicable, quantification of harm"
+    mandatory: false
+  - id: c13
+    name: "Incident linked to use of AI system(s) in unintended/wrongful way (and how)"
+    mandatory: false
+  - id: c14
+    name: "Affected stakeholder(s)"
+    mandatory: false
+    values:
+      - { id: consumer, name: "Consumer" }
+      - { id: children, name: "Children" }
+      - { id: workers, name: "Workers" }
+      - { id: trade_unions, name: "Trade unions" }
+      - { id: business, name: "Business" }
+      - { id: government, name: "Government" }
+      - { id: civil_society, name: "Civil society" }
+      - { id: general_public, name: "General public" }
+      - { id: other, name: "Other (specify)" }
+  - id: c15
+    name: "Adverse impacts on human rights or fundamental rights"
+    mandatory: false
+  - id: c16
+    name: "Associated AI Principles"
+    mandatory: false
+  - id: c17
+    name: "Industry(ies)"
+    mandatory: false
+  - id: c18
+    name: "Business function(s) where the AI incident occurred"
+    mandatory: false
+  - id: c19
+    name: "Incident linked to the functioning of critical functions/infrastructure"
+    mandatory: false
+  - id: c20
+    name: "Breadth of deployment"
+    mandatory: false
+  - id: c21
+    name: "Incident linked to the training data of AI system(s) (and how)"
+    mandatory: false
+  - id: c22
+    name: "Incident linked to the AI model (and how)"
+    mandatory: false
+  - id: c23
+    name: "Usage rights"
+    mandatory: false
+  - id: c24
+    name: "Incident linked to interaction of multiple AI systems"
+    mandatory: false
+  - id: c25
+    name: "Task(s) of AI system(s)"
+    mandatory: false
+  - id: c26
+    name: "Maximum autonomy level of AI system(s)"
+    mandatory: false
+  - id: c27
+    name: "If applicable, action(s) taken"
+    mandatory: false
+    values:
+      - { id: prevention, name: "Prevention" }
+      - { id: mitigation, name: "Mitigation" }
+      - { id: ceasing, name: "Ceasing" }
+      - { id: remediation, name: "Remediation" }
+      - { id: other, name: "Other (specify)" }
+  - id: c28
+    name: "If applicable, steps to reproduce the incident"
+    mandatory: false
+  - id: c29
+    name: "Additional information"
+    mandatory: false

@@ -13,6 +13,21 @@ Rules that every release follows:
   meaning bumps the patch version.
 - Spanish text stays `es_review: pending` until a native reviewer signs it off.
 
+## Unreleased
+
+No term or axis changed, so the version stays 0.1.0 (Patch 11).
+
+### Added
+
+- `crosswalk/`: draft mappings to the OECD common AI incident reporting framework, the Science
+  policy-coding columns and the Externado instruments database, with local copies of the target ids.
+  ISO/IEC 25870 is recorded as pending.
+- `clause_tags.yaml`: eight provisional clause tag ids for Patch 15.
+
+### Removed
+
+- The unused `crosswalk` placeholder on terms. Mappings never go inside the axis files.
+
 ## [0.1.0] - 2026-11-30
 
 First draft, written for Patch 03. Not yet reviewed by Kamanau or a native Spanish reviewer.

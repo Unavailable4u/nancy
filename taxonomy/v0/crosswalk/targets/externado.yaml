@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Local list of instrument ids for the Externado database. Identifiers and links only: Nancy
+# links to the database and does not copy its summaries or status values.
+#
+# How to cite the database (its own suggested reference):
+# Red Iberoamericana de Neuroderecho y Neuroética. (2026). Instrumentos regulatorios
+# iberoamericanos sobre neurociencia y neurotecnología [Base de datos]. Universidad Externado
+# de Colombia.
+id: externado
+title: "Externado: Ibero-American regulatory instruments on neuroscience and neurotechnology"
+publisher: "Universidad Externado de Colombia, Red Iberoamericana de Neuroderecho y Neuroética"
+licence: "not stated"
+retrieved: "2026-12-01"
+verification: primary
+definitions_read: true
+sources:
+  - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+note: "All 4 result pages (33 records) were read on 2026-12-01; the page's metadata gave a last update of 19 Nov 2026. The database shows no record ids or per-record permalinks, so each id is the code at the start of the record's document file name (ADR-0007). Titles are shortened to the official identifier."
+elements:
+  - id: AR-01
+    name: "Argentina, Expediente 0339-D-2022"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/AR-01.-Argentina-0339-D-2022.pdf"
+  - id: AR-02
+    name: "Argentina (Misiones), Ley VI número 352"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/AR-02.-Argentina-Provincia-P61810.pdf"
+  - id: AR-03
+    name: "Argentina, Expediente S-2446/2023"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/AR-03.-Argentina-S2446_23PL.pdf"
+  - id: AR-04
+    name: "Argentina, Expediente 5517-D-2024"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/AR-04.-Argentina-5517-D-2024.pdf"
+  - id: AR-05
+    name: "Argentina, Expediente 2815-D-2025"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/AR-05.-Argentina-2815-D-2025.pdf"
+  - id: AR-06
+    name: "Argentina, Expediente 6880-D-2025"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/AR-06.-Argentina-6880-25.pdf"
+  - id: BR-01
+    name: "Brasil, Projeto de Lei 1.229 de 2021"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/BR-01.-Brasil-PL1229.pdf"
+    note: "The database page lists this record under Chile; its title, author and file name are Brazilian."
+  - id: BR-02
+    name: "Brasil, Projeto de Lei 522 de 2022"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/BR-02.-Brasil-PL-522-2022.pdf"
+  - id: BR-03
+    name: "Brasil, Projeto de Lei 2.174 de 2023"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/BR-03.-Brasil-2174.pdf"
+  - id: BR-04
+    name: "Brasil, Proposta de Emenda à Constituição 29 de 2023"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/BR-04.-Brasil-PC29.pdf"
+  - id: BR-05
+    name: "Brasil (Rio Grande do Sul), Emenda Constitucional 85 de 2023"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/BR-05.-Brasil-EC-89-85.pdf"
+  - id: BR-06
+    name: "Brasil, Projeto de Lei 4 de 2025"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/BR-06.-Brasil-LB-Modif.-10406.pdf"
+  - id: CL-01
+    name: "Chile, Boletín 13.828-19"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/CL-01.-Chile-13828-19-Oficio-de-Ley.pdf"
+  - id: CL-02
+    name: "Chile, Ley 21.383 de 2021 (reforma al artículo 19 número 1)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/CL-02.-Chile-Ley-21383_25-OCT-2021.pdf"
+  - id: CO-01
+    name: "Colombia, Proyecto de Ley Estatutaria 156 de 2023 Cámara"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/CO-01.-Colombia-proyecto-de-ley-estatutaria-nmero-156-de-2023-cmara-por-la-c_es-1.pdf"
+  - id: CO-02
+    name: "Colombia, Proyecto de Ley 395 de 2025 Senado"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/CO-02.-Colombia-proyecto-de-ley-nmero-395-de-2025-senado-por-la-cual-se-regu_es.pdf"
+  - id: CO-03
+    name: "Colombia, Proyecto de Ley 037 de 2025 Senado"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/CO-03.-Colombia-proyecto-de-ley-nmero-37-de-2025-senado-por-la-cual-se-regul_es.pdf"
+  - id: CR-01
+    name: "Costa Rica, Expediente 24.419"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/CR-01.-Costa-Rica-24419.pdf"
+  - id: EC-01
+    name: "Ecuador, Proyecto de Ley Orgánica de Neuroprotección y Aplicación Ética de las Neurotecnologías"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/EC-01.-Ecuador-pp-neurop-0027-jortiz-proyecto-de-ley.pdf"
+  - id: ES-01
+    name: "España, Carta de Derechos Digitales, epígrafe XXVI"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/ES-01.-Espana-Carta_Derechos_Digitales_RedEs-1.pdf"
+  - id: ES-02
+    name: "España (Cantabria), Anteproyecto de Ley de Salud Digital, artículo 29"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/ES-02.-Espana-anteproyecto-de-ley-salud-digital-cantabria.pdf"
+  - id: MX-01
+    name: "México, Iniciativa de reforma al artículo 4 de la Constitución (2023)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/MX-01.-Mexico-CF.pdf"
+  - id: MX-02
+    name: "México, Iniciativa de reforma al artículo 73, fracción XVII (2023)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/MX-02.-Mexico-Inic_PVEM_diversos_senadores_art_73_CPEUM.pdf"
+  - id: MX-03
+    name: "México, Iniciativa de reforma al artículo 4, Congreso de la Ciudad de México (2024)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/MX-03.-Mexico-CA.pdf"
+  - id: MX-04
+    name: "México, Iniciativa de Ley General de Neuroderechos y Neurotecnologías (2024)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/MX-04.-Mexico-Ini_PVEM_Sen_Alejandra_Lagunes_Neuroderechos_Neurotecnologias.pdf"
+  - id: MX-05
+    name: "México, Iniciativa constitucional sobre ciberseguridad, inteligencia artificial y neuroderechos (2025)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/MX-05.-Mexico-CA-Sen_Agustin_Dorantes_Ciberseguridad.pdf"
+  - id: MX-06
+    name: "México, Carta de Derechos de la Persona en el Entorno Digital"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/MX-06.-Mexico-carta-derechos-entorno-digital.pdf"
+  - id: OEA-01
+    name: "OEA, Declaración CJI/DEC. 01 (XCIX-O/21)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/OEA-01-OAS-O-21.pdf"
+  - id: OEA-02
+    name: "OEA, Declaración Interamericana de Principios, CJI/RES. 281 (CII-O/23)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/OEA-02.-OAS-O-23.pdf"
+  - id: PE-01
+    name: "Perú, Decreto Supremo 016-2024-JUS"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/PE-01.-Peru-Decree016-2024.pdf"
+  - id: PL-01
+    name: "Parlatino, Declaración sobre neuroderechos (2022)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/PL-01.-Parlatino-declaracion-neuroderechos.pdf"
+  - id: PL-02
+    name: "Parlatino, Ley Modelo de Neuroderechos para América Latina y el Caribe (2023)"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/PL-02.-Parlatino-leym-neuroderechos-7-3-2023.pdf"
+  - id: UY-01
+    name: "Uruguay, Expediente 4393 de 2024"
+    url: "https://www.uexternado.edu.co/wp-content/uploads/2026/11/UY-01.-Uruguay-R1152.pdf"

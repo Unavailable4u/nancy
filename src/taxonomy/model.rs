@@ -12,9 +12,6 @@
 //! The JSON Schema in `taxonomy/schema/axis.schema.json` describes the same shape. A test keeps
 //! the two in agreement.
 
-use std::collections::BTreeMap;
-
-use serde::de::IgnoredAny;
 use serde::Deserialize;
 
 /// Text in both project languages. Either side may be absent in the file; the validator
@@ -59,9 +56,6 @@ pub struct Term {
     #[serde(default)]
     pub deprecated: bool,
     pub replaced_by: Option<String>,
-    /// Placeholder for mappings to external standards, filled in by a later patch. The contents
-    /// are not interpreted yet.
-    pub crosswalk: Option<BTreeMap<String, IgnoredAny>>,
 }
 
 /// One axis of the taxonomy. One YAML file holds exactly one axis.

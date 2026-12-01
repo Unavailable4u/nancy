@@ -61,11 +61,7 @@
           "items": { "$ref": "#/$defs/source" }
         },
         "deprecated": { "type": "boolean" },
-        "replaced_by": { "$ref": "#/$defs/snake_id" },
-        "crosswalk": {
-          "$comment": "Placeholder for mappings to external standards. Contents are not interpreted yet.",
-          "type": "object"
-        }
+        "replaced_by": { "$ref": "#/$defs/snake_id" }
       },
       "allOf": [
         {

@@ -25,6 +25,10 @@ Links seen during research (30 Nov 2026). Archive pages you rely on (Wayback or 
 - ETSI TS 104 158-1, AI Common Incident Expression: https://etsi.org/deliver/etsi_ts/104100_104199/10415801/01.01.01_60/ts_10415801v010101p.pdf
 - CSET AI Harm Taxonomy on AIID: https://incidentdatabase.ai/taxonomy/csetv1/
 
+- OECD Secretariat slides, 9 Feb 2026 (criterion list, Patch 11): https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf
+- OECD terms and conditions (adaptation notice): https://www.oecd.org/termsandconditions/
+- Externado instruments database: https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/
+
 ## Company research
 - Neurorights Foundation, Safeguarding Brain Data (Apr 2024): https://perseus-strategies.com/wp-content/uploads/FINAL_Consumer_Neurotechnology_Report_Neurorights_Foundation_April-1-3.pdf
 - Science investigation write-up (Pulitzer Center): https://pulitzercenter.org/node/38219

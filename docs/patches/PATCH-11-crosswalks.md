@@ -19,10 +19,18 @@ Map each taxonomy term to OECD criteria, ISO/IEC 25870 elements (once the standa
 6. Document gaps in `docs/crosswalk-gaps.md`; they are candidate contributions back to OECD or ISO work.
 
 ## Acceptance checklist
-- [ ] Each mapped term has a relation type and a source
-- [ ] Unmapped Nancy fields are listed as extensions
-- [ ] The OECD attribution and adaptation notice are in the docs
-- [ ] `crosswalk-check` passes in CI
+- [x] Each mapped term has a relation type and a source
+- [x] Unmapped Nancy fields are listed as extensions
+- [x] The OECD attribution and adaptation notice are in the docs
+- [ ] `crosswalk-check` passes in CI (step added; tick after the first green run)
 
 ## Pitfalls
 Forcing a mapping that does not fit. `none` is a valid and useful answer.
+
+## Notes from doing the patch (2026-12-01)
+- Method and attribution: [`../crosswalks.md`](../crosswalks.md). Gaps: [`../crosswalk-gaps.md`](../crosswalk-gaps.md). Decisions: [ADR-0007](../decisions/ADR-0007-crosswalks.md).
+- **Step 1 is not checked against Table 2.2.** The publisher's site refused the automated fetch; the criteria were read from an OECD slide deck. Compare them with the paper before relying on the mapping.
+- Step 1 asks about date and actions taken. The case record has no date of first occurrence (`none`), and `remedy_status` stays an extension (step 2); only the free-text `remedy_outcome` maps to actions taken.
+- Step 2 found three mandatory OECD criteria with no Nancy source. Settle them before Patch 19.
+- Step 4: Externado ids are a local list (ADR-0007).
+- ISO/IEC 25870 is still unpublished, so nothing is mapped to it.

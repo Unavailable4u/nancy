@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Instrument ids are a local list (targets/externado.yaml, ADR-0007).
+# `relation` describes the target compared with the Nancy item (docs/crosswalks.md).
+target: externado
+title: "Nancy to the Externado instruments database"
+state: mapped
+status: draft
+mappings:
+  - from: regime.const_art19_n1
+    relation: partial
+    to: [CL-02]
+    note: "The record is the 2021 reform that amended article 19 no. 1; the term covers a case citing the article."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+  - from: regime.law_19628
+    relation: none
+    to: []
+    note: "No record for this instrument among the 33 read on 2026-12-01."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+  - from: regime.law_21719
+    relation: none
+    to: []
+    note: "No record for this instrument among the 33 read on 2026-12-01."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+  - from: regime.consumer_law_19496
+    relation: none
+    to: []
+    note: "No record for this instrument among the 33 read on 2026-12-01."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+  - from: regime.health_authority_rules
+    relation: none
+    to: []
+    note: "No record for this instrument among the 33 read on 2026-12-01."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+  - from: regime.neurorights_bill_13828
+    relation: exact
+    to: [CL-01]
+    note: "The record is this bill. Its status is not copied here (docs/research/verified-facts.md)."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+  - from: regime.foreign_law
+    relation: narrower
+    to: [BR-05, PE-01]
+    note: "Only the records from outside Chile that the database listed as approved and in force on 2026-12-01. Bills, soft law and the record with no official status are left out."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+  - from: regime.none_applicable
+    relation: none
+    to: []
+    note: "This value records that no instrument is cited."
+    sources:
+      - "https://www.uexternado.edu.co/red-iberoamericana-de-neuroderecho-y-neuroetica/base-de-datos-instrumentos-regulatorios-iberoamericanos-sobre-neurociencia-y-neurotecnologia/"
+      - "authors' judgement"
+# Nancy axes the target cannot express. They are Nancy's extension fields.
+extensions:
+  - field: data_layer
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: permanence
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: context
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: affected_group
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: right_affected
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: harm_type
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: harm_status
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: consent_quality
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."
+  - field: remedy_status
+    reason: "The database lists regulatory instruments; it has nothing to code this axis with."

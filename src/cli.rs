@@ -10,7 +10,7 @@ use clap::{Args, Parser, Subcommand};
 use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
 use crate::shred::{self, KeyStore, PayloadStore, RecordId, ShredError};
-use crate::taxonomy::{self, build, validate};
+use crate::taxonomy::{self, build, crosswalk, validate};
 use crate::VERSION;
 
 #[derive(Parser, Debug)]
@@ -273,6 +273,13 @@ pub enum TaxonomyCommand {
         #[arg(long, default_value = DEFAULT_BUILD_DIR)]
         out: PathBuf,
     },
+    /// Check the mappings in crosswalk/ against the taxonomy and the local copies of the target
+    /// lists. Offline. Exits with code 1 and lists every problem if any rule fails.
+    CrosswalkCheck {
+        /// Taxonomy directory (contains axes/, crosswalk/, VERSION and CHANGELOG.md).
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        path: PathBuf,
+    },
 }
 
 /// Where `nancy taxonomy build` writes by default. The folder is gitignored.
@@ -310,6 +317,7 @@ where
         Command::Taxonomy(args) => match args.command {
             TaxonomyCommand::Validate { path } => run_taxonomy_validate(&path),
             TaxonomyCommand::Build { path, out } => run_taxonomy_build(&path, &out),
+            TaxonomyCommand::CrosswalkCheck { path } => run_crosswalk_check(&path),
         },
         Command::Cases(args) => match args.command {
             CasesCommand::Validate { path, taxonomy } => run_cases_validate(&path, &taxonomy),
@@ -779,6 +787,72 @@ fn run_taxonomy_build(path: &std::path::Path, out: &std::path::Path) -> ExitCode
     }
 }
 
+/// Check the crosswalks and summarise each target. Problems go to stderr, one per line.
+fn run_crosswalk_check(path: &std::path::Path) -> ExitCode {
+    let report = crosswalk::check(path);
+    if !report.is_ok() {
+        for issue in &report.issues {
+            eprintln!("error: {issue}");
+        }
+        let count = report.issues.len();
+        eprintln!(
+            "{count} problem{} found in {}",
+            if count == 1 { "" } else { "s" },
+            path.display()
+        );
+        return ExitCode::from(1);
+    }
+    println!(
+        "crosswalks at {}: {} targets, no problems found",
+        path.display(),
+        report.targets.len()
+    );
+    for target in &report.targets {
+        if target.state == crosswalk::State::Pending {
+            println!(
+                "{}: pending, nothing mapped. {}",
+                target.target,
+                target.pending_reason.as_deref().unwrap_or_default()
+            );
+            continue;
+        }
+        let relations: Vec<String> = crosswalk::Relation::ALL
+            .iter()
+            .map(|relation| {
+                let count = target.relations.get(relation).copied().unwrap_or(0);
+                format!("{} {count}", relation.as_str())
+            })
+            .collect();
+        println!(
+            "{}: {} mappings ({}), {} extension axes, {} elements in the target list",
+            target.target,
+            target.mappings(),
+            relations.join(", "),
+            target.extensions.len(),
+            target.elements
+        );
+        if !target.mandatory_without_source.is_empty() {
+            println!(
+                "note: {}: mandatory elements with no Nancy source: {}",
+                target.target,
+                target.mandatory_without_source.join(", ")
+            );
+        }
+        if target.secondary_list {
+            println!(
+                "note: {}: the target list comes from a secondary source; check it against the \
+                 original",
+                target.target
+            );
+        }
+    }
+    println!(
+        "This checks ids against local copies. It does not show that a copy is current or that a \
+         mapping is right."
+    );
+    ExitCode::SUCCESS
+}
+
 /// Print the validation result. Problems go to stderr, one per line, then a count.
 fn run_taxonomy_validate(path: &std::path::Path) -> ExitCode {
     let report = validate::validate_path(path);
@@ -885,6 +959,19 @@ mod tests {
                 command: TaxonomyCommand::Build {
                     path: PathBuf::from("/tmp/t"),
                     out: PathBuf::from("/tmp/o"),
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn parses_taxonomy_crosswalk_check_with_default_path() {
+        let cli = Cli::try_parse_from(["nancy", "taxonomy", "crosswalk-check"]).unwrap();
+        assert_eq!(
+            cli.command,
+            Command::Taxonomy(TaxonomyArgs {
+                command: TaxonomyCommand::CrosswalkCheck {
+                    path: PathBuf::from("taxonomy/v0")
                 }
             })
         );

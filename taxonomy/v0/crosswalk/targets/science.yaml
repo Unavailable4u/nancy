@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Local copy of the column names of the data dictionary published with the Science investigation
+# into consumer neurotechnology privacy policies. Column names and allowed values only; the
+# coded dataset itself was not found and is not copied.
+id: science
+title: "Science investigation: privacy-policy coding columns (57 consumer neurotechnology companies)"
+publisher: "Pulitzer Center (write-up by the reporter, 16 Nov 2026)"
+licence: "not stated"
+retrieved: "2026-12-01"
+verification: primary
+definitions_read: true
+sources:
+  - "https://pulitzercenter.org/node/38219"
+note: "Read on 2026-12-01 from the data dictionary in the reporter's own write-up. Ids are Nancy's, made from the column names. No link to the spreadsheet was found on that page."
+elements:
+  - id: full_company_name
+    name: "Full company name"
+    note: "Registered company name. The published dictionary lists yes/no/not specified for this column, which looks like an error, so no values are recorded."
+  - id: manual_inspection
+    name: "Manual inspection"
+    values:
+      - { id: true, name: "TRUE" }
+      - { id: false, name: "FALSE" }
+  - id: brain_data_mention
+    name: "Brain data mention"
+    values:
+      - { id: yes, name: "yes" }
+      - { id: no, name: "no" }
+      - { id: not_specified, name: "not specified" }
+  - id: brain_data_specified
+    name: "Brain data specified"
+    note: "Free text: the wording the policy uses."
+  - id: sell_trade_rent_forbidden
+    name: "Sell/trade/rent forbidden"
+    values:
+      - { id: yes, name: "yes" }
+      - { id: no, name: "no" }
+      - { id: no_brain_data, name: "no (brain data)" }
+      - { id: not_specified, name: "not specified" }
+  - id: police_gov_access
+    name: "Police/gov access"
+    values:
+      - { id: yes, name: "yes" }
+      - { id: no, name: "no" }
+      - { id: not_specified, name: "not specified" }
+  - id: algorithm_mentioned
+    name: "Algorithm mentioned"
+    values:
+      - { id: yes, name: "yes" }
+      - { id: no, name: "no" }
+      - { id: not_specified, name: "not specified" }
+  - id: corporate_data_transfer
+    name: "Corporate data transfer"
+    values:
+      - { id: yes, name: "yes" }
+      - { id: no, name: "no" }
+      - { id: not_specified, name: "not specified" }
+  - id: website_heavy
+    name: "Website heavy"
+    values:
+      - { id: yes, name: "yes" }
+      - { id: no, name: "no" }

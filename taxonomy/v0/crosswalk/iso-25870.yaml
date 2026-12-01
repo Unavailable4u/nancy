@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: CC-BY-4.0
+target: iso-25870
+title: "Nancy to ISO/IEC 25870 (data elements for reporting AI system incidents)"
+state: pending
+status: draft
+pending_reason: "ISO/IEC 25870 is not published: ISO's page showed it under development at stage 20.00 on 2026-12-01. There is no published element list to copy or map, so nothing is mapped and no alignment is claimed."
+sources:
+  - "https://www.iso.org/standard/91804.html"

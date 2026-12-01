@@ -35,6 +35,11 @@ Update this file whenever you learn something. Details and consequences for late
 | OECD harm types are generic; no neural-data or remedy-compliance fields | ✅ | Same paper, Table 2.2 |
 | AIID taxonomies (CSETv1, GMF) | 🟡 | CSETv1 field descriptions on incidentdatabase.ai were read (sector, physical-object domain questions, harm distribution basis, tangible-harm assessment, autonomy level). **No neural, mental-privacy or deletion fields seen.** The full annotation-guide PDF was not read |
 | ISO/IEC 25870 is still a draft | ✅ | ISO's page shows "Approved Work Item", stage 20.00 (project registered 7 Jul 2025), under development; DIN lists the same. Not published |
+| ISO/IEC 25870 status re-checked | ✅ | **Patch 11 (1 Dec 2026):** ISO's page still shows it under development, stage 20.00 |
+| OECD framework: the 29 criterion names, which 7 are mandatory, values of criteria 10, 11, 14 and 27 | 🟡 | **Patch 11:** read from an OECD Secretariat slide deck of 9 Feb 2026 on the ETSI document server (headed "Restricted Use"), not from the paper's Table 2.2: the publisher's site refused the fetch. Value definitions not read |
+| OECD wording required on an adaptation of its CC BY 4.0 content | ✅ | **Patch 11:** OECD terms and conditions page, read 1 Dec 2026 |
+| Science data dictionary: nine columns, for 57 companies | ✅ | **Patch 11:** the reporter's write-up, pulitzercenter.org/node/38219. No dataset link or licence seen |
+| Externado database: 33 records over 4 pages, no record ids or permalinks, no licence seen | ✅ | **Patch 11:** read 1 Dec 2026; page metadata last updated 19 Nov 2026. It lists Boletín 13.828-19 as rejected in committee (2026), still unconfirmed from the Chamber |
 | ISO/IEC 25870: 36 data elements, backward compatible with OECD | 🟡 | NIST workshop slide only. The slide describes a working draft |
 | ETSI TS 104 158-1 V1.1.1 (Mar 2026), "AI Common Incident Expression (AICIE) Global Framework" exists | 🟡 | New find: ETSI PDF listed in search; its contents were not read. Candidate for the Patch 11 crosswalks |
 | Externado Red Iberoamericana database of neuro-regulatory instruments | ✅ | Public web page |

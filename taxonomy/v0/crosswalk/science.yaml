@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# `tag.<id>` items are the provisional clause tags in ../clause_tags.yaml, for Patch 15.
+# `relation` describes the target compared with the Nancy item (docs/crosswalks.md).
+target: science
+title: "Nancy to the Science investigation's policy-coding columns"
+state: mapped
+status: draft
+mappings:
+  - from: tag.brain_data_mention
+    relation: exact
+    to: [brain_data_mention]
+    note: "The tag marks the passage; the column records whether the policy has one."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.brain_data_mention
+    relation: partial
+    to: [brain_data_specified]
+    note: "The quoted passage holds the wording that this column records."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.data_licence
+    relation: none
+    to: []
+    note: "No column records licences over personal data."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.sale_or_sharing
+    relation: partial
+    to: [sell_trade_rent_forbidden]
+    note: "The column records only an explicit ban on selling, trading or otherwise monetising; the tag covers any passage on sale or sharing."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.deletion_rights
+    relation: none
+    to: []
+    note: "No column records deletion rights."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.anonymisation_claim
+    relation: none
+    to: []
+    note: "No column records claims that data are anonymised."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.model_training
+    relation: partial
+    to: [algorithm_mentioned]
+    note: "The column records any mention of AI or machine learning, which does not show that user data train a model."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.law_enforcement_access
+    relation: exact
+    to: [police_gov_access]
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: tag.corporate_transfer
+    relation: narrower
+    to: [corporate_data_transfer]
+    note: "The column covers sharing if the company is acquired; the tag also covers mergers and asset sales."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.reidentification
+    relation: none
+    to: []
+    note: "No column records this."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.breach_or_hacking
+    relation: none
+    to: []
+    note: "No column records this."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.unauthorized_reuse
+    relation: none
+    to: []
+    note: "No column records this."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.commercialization
+    relation: partial
+    to: [sell_trade_rent_forbidden]
+    note: "The column records what a policy forbids; the term records that a sale or exploitation is part of an incident."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.surveillance
+    relation: none
+    to: []
+    note: "Police or government access to data is not the same as monitoring a person over time."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.purpose_creep
+    relation: none
+    to: []
+    note: "No column records this."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.model_training_use
+    relation: partial
+    to: [algorithm_mentioned]
+    note: "Mentioning AI is weaker than using the data to train a model."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+  - from: harm_type.coerced_collection
+    relation: none
+    to: []
+    note: "No column records this."
+    sources:
+      - "https://pulitzercenter.org/node/38219"
+      - "authors' judgement"
+# Nancy axes the target cannot express. They are Nancy's extension fields.
+extensions:
+  - field: data_layer
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: permanence
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: context
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: affected_group
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: right_affected
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: harm_status
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: consent_quality
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: regime
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."
+  - field: remedy_status
+    reason: "The columns describe what a privacy policy says; they do not code incidents on this axis."

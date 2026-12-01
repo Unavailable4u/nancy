@@ -49,11 +49,12 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Taxonomy compiler: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire | [`src/taxonomy/build.rs`](src/taxonomy/build.rs), [`tests/golden/`](tests/golden/) | Exists (Patch 05) |
 | Tamper-evident case ledger, its verifier and a second, independent verifier | [`src/ledger/`](src/ledger/mod.rs), [`scripts/verify_ledger.py`](scripts/verify_ledger.py), [guarantees](docs/security/ledger-guarantees.md) | Exists (Patch 06) |
 | Crypto-shredding: per-record keys, key store, payload store | [`src/shred/`](src/shred/mod.rs), [limits](docs/security/shredding-limits.md) | Exists (Patch 07) |
+| Crosswalks to the OECD framework, Science policy columns and Externado instruments, with an id check | [`docs/crosswalks.md`](docs/crosswalks.md), [gaps](docs/crosswalk-gaps.md) | Draft (Patch 11), unreviewed. The OECD list still needs checking against the paper. ISO/IEC 25870: nothing mapped, unpublished |
 | Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
 | Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
 | One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
 
-Later work (Patches 11 to 20: crosswalks, case lifecycle, promotion gate, evidence receipts, clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
+Later work (Patches 12 to 20: case lifecycle, promotion gate, evidence receipts, clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
 
 ## What Nancy does not do
 
@@ -80,6 +81,7 @@ cargo run -- doctor              # or: cargo install --path . && nancy doctor
 cargo run -- taxonomy validate   # checks taxonomy/v0; exit code 1 and a list of problems on failure
 cargo run -- cases validate      # checks cases/public against the taxonomy and the case rules
 cargo run -- taxonomy build      # writes build/: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire
+cargo run -- taxonomy crosswalk-check  # checks the ids in taxonomy/v0/crosswalk against the taxonomy and local target lists
 bash examples/ledger_demo.sh     # builds a synthetic ledger, verifies it, tampers with it, shows verification failing
 bash examples/shred_demo.sh      # five synthetic records, shred one, show the ledger still verifies and the record is unreadable
 ```
