@@ -1,21 +1,70 @@
 # Nancy
 
-Open tooling for following mental and biometric privacy cases from first report to verified remedy.
+Nancy is open tooling for following mental and biometric privacy cases from first report to a recorded remedy, with a tamper-evident record of what was ordered, claimed and checked.
 
-**Status:** pre-alpha. Planning docs and the build guide live in [`docs/`](docs/00-START-HERE.md).
+**Status:** pre-alpha, built on synthetic data and public records only. Read what it does not do [below](#what-nancy-does-not-do) and the [threat model](docs/security/threat-model.md) before relying on any part of it. The build guide lives in [`docs/`](docs/00-START-HERE.md).
 
-## What this repo contains (planned)
+## Quick start (Ubuntu)
 
-| Area | Folder | Built in |
+One-time: a C linker, then Rust 1.89 or newer through [rustup](https://rustup.rs) (restart the shell afterwards).
+
+```bash
+sudo apt install -y build-essential curl
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Then three commands:
+
+```bash
+make setup                      # Rust components and dependencies
+make demo                       # builds, then runs every synthetic check and demo (about a minute the first time)
+cargo run -- cases summary      # counts across the public case seed set
+```
+
+`make demo` writes nothing to the repository and ends with a `PASS:` line, or exits non-zero at the first step that misbehaves. Real output:
+
+```text
+Nancy demo: synthetic data and public records only; nothing is written to the repository.
+
+[1/7] taxonomy validate    PASS     10 axes, 66 terms, no problems found; Spanish review: 66 pending, 0 done
+[2/7] cases validate       PASS     3 cases: no problems found; 10 notes
+[3/7] cases summary        PASS     3 cases (2 with limited public information), 7 source entries
+[4/7] taxonomy build       PASS     16 files; a second build is byte-identical
+[5/7] ledger demo          PASS     changed, deleted and reordered entries detected; truncation needs the anchored head
+[6/7] shred demo           PASS     shredded record unreadable, ledger still verifies (not legal deletion)
+[7/7] deletion evidence    SKIPPED  'nancy deletion' not found (Patch 08 not merged)
+
+PASS: 6 of 7 steps ran, 1 skipped (listed above), in 0s (budget 120s)
+```
+
+Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped until the deletion-evidence protocol (Patch 08) is merged; `NANCY_DEMO_STRICT=1` turns a skipped step into a failure. Numbers and the commands that produce them: [`docs/loi/evidence.md`](docs/loi/evidence.md).
+
+## What exists now, and what is planned
+
+| Area | Where | Status |
 |---|---|---|
-| Incident taxonomy (Spanish and English) and its validator | [`taxonomy/`](taxonomy/v0/CHANGELOG.md) | Patch 03 |
-| Public case seed set, case schema and validator | [`cases/public/`](cases/public/README.md), `schemas/`, `src/cases/` | Patch 04 |
-| Taxonomy compiler: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire | [`src/taxonomy/build.rs`](src/taxonomy/build.rs), [`tests/golden/`](tests/golden/) | Patch 05 |
-| Tamper-evident case ledger, its verifier and demo | [`src/ledger/`](src/ledger/mod.rs), [`docs/security/ledger-guarantees.md`](docs/security/ledger-guarantees.md), [`examples/`](examples/ledger_demo.sh) | Patch 06 |
-| Crypto-shredding: per-record keys, key store, payload store, demo | [`src/shred/`](src/shred/mod.rs), [`docs/security/shredding-limits.md`](docs/security/shredding-limits.md), [`examples/shred_demo.sh`](examples/shred_demo.sh) | Patch 07 |
-| Deletion-evidence protocol | `src/deletion/` | Patch 08 |
-| Neurotech and biometric terms collection | `terms/` | Patch 09 |
-| Threat model, data-protection design, red lines | [`docs/security/`](docs/security/README.md) | Patch 02 |
+| Threat model, data-protection design, red lines | [`docs/security/`](docs/security/README.md) | Drafted (Patch 02). No external review yet ([review log](docs/security/review-log.md)) |
+| Incident taxonomy, English and Spanish, with a validator | [`taxonomy/`](taxonomy/v0/CHANGELOG.md) | Exists (Patch 03): draft v0.1.0. Spanish text awaits a native reviewer |
+| Public case seed set, case schema and validator | [`cases/public/`](cases/public/README.md), `schemas/`, `src/cases/` | Exists (Patch 04): three cases coded from public sources |
+| Taxonomy compiler: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire | [`src/taxonomy/build.rs`](src/taxonomy/build.rs), [`tests/golden/`](tests/golden/) | Exists (Patch 05) |
+| Tamper-evident case ledger, its verifier and a second, independent verifier | [`src/ledger/`](src/ledger/mod.rs), [`scripts/verify_ledger.py`](scripts/verify_ledger.py), [guarantees](docs/security/ledger-guarantees.md) | Exists (Patch 06) |
+| Crypto-shredding: per-record keys, key store, payload store | [`src/shred/`](src/shred/mod.rs), [limits](docs/security/shredding-limits.md) | Exists (Patch 07) |
+| Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
+| Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
+| One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
+
+Later work (Patches 11 to 20: crosswalks, case lifecycle, promotion gate, evidence receipts, clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
+
+## What Nancy does not do
+
+- It does not take reports. Confidential intake is GlobaLeaks; Nancy never sees identities or raw reports ([architecture](docs/02-architecture.md)).
+- It does not prove that data was deleted. An attestation is a company's statement, never a verification ([red line 7](docs/security/red-lines.md#7-claim-that-deletion-is-proven-when-only-an-attestation-was-received); the protocol itself is Patch 08, not built).
+- It does not make a small dataset anonymous ([data-protection design, section 7](docs/security/data-protection-design.md#7-what-this-design-does-not-do)).
+- The ledger detects tampering, but not entries cut off the end unless someone kept the head ([ledger guarantees](docs/security/ledger-guarantees.md#what-it-does-not-show)).
+- Crypto-shredding is not claimed to be legal deletion; that is a question for lawyers ([shredding limits](docs/security/shredding-limits.md#it-is-not-legal-deletion), [open question 7](docs/open-questions-for-kamanau.md)).
+- It has not been reviewed: the Spanish text awaits a native reader ([taxonomy changelog](taxonomy/v0/CHANGELOG.md)) and no outside person has read the security documents ([review log](docs/security/review-log.md)).
+- There is no real reporter data in this repo, and there must never be ([red line 6](docs/security/red-lines.md#6-include-real-personal-data-in-the-repo-ci-demos-screenshots-or-issue-reports)).
+- Nothing here is legal advice. Legal content comes from Kamanau's lawyers ([working agreements](docs/03-working-agreements.md#legal-boundaries)).
 
 ## Ground rules
 
@@ -23,21 +72,16 @@ Open tooling for following mental and biometric privacy cases from first report 
 2. Nancy does not replace a confidential intake tool. Intake is configured in GlobaLeaks; Nancy adds the taxonomy, integrity and remedy layers.
 3. Nothing here is legal advice. Legal content comes from Kamanau's lawyers.
 
-## Quick start (Ubuntu)
+## More commands
 
 ```bash
-# one-time: a C linker, then Rust via rustup (https://rustup.rs)
-sudo apt install -y build-essential curl
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # then restart the shell
-
-make setup
-make check
-cargo run -- doctor          # or: cargo install --path . && nancy doctor
+make check                       # fmt, clippy, tests and the guard checks (needs cargo-deny: cargo install cargo-deny --locked)
+cargo run -- doctor              # or: cargo install --path . && nancy doctor
 cargo run -- taxonomy validate   # checks taxonomy/v0; exit code 1 and a list of problems on failure
 cargo run -- cases validate      # checks cases/public against the taxonomy and the case rules
-cargo run -- cases summary       # counts by axis value across the cases
 cargo run -- taxonomy build      # writes build/: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire
 bash examples/ledger_demo.sh     # builds a synthetic ledger, verifies it, tampers with it, shows verification failing
+bash examples/shred_demo.sh      # five synthetic records, shred one, show the ledger still verifies and the record is unreadable
 ```
 
 Ledger commands (ledger files stay out of git; the demo writes to a temporary directory):
@@ -53,6 +97,8 @@ To check a Nancy ledger without trusting our code: `python3 scripts/verify_ledge
 
 Building needs Rust 1.89 or newer (see [ADR-0006](docs/decisions/ADR-0006-yaml-crate.md)); `rustup` installs it.
 
+Building needs Rust 1.89 or newer (see [ADR-0006](docs/decisions/ADR-0006-yaml-crate.md)); `rustup` installs it.
+
 ## License
 
 See [ADR-0001](docs/decisions/ADR-0001-licensing.md).
@@ -60,3 +106,11 @@ See [ADR-0001](docs/decisions/ADR-0001-licensing.md).
 - Code: [AGPL-3.0-or-later](LICENSE)
 - Taxonomy, terms collection and docs: [CC BY 4.0](LICENSE-CONTENT)
 - Dependency licences: [`docs/research/third-party-licenses.md`](docs/research/third-party-licenses.md)
+
+## Resumen en español (traducción automática; pendiente de revisión por una persona hablante nativa)
+
+Nancy es una herramienta abierta para seguir casos de privacidad mental y biométrica, desde el primer aviso hasta un resultado registrado.
+Incluye una taxonomía de incidentes en español e inglés, tres casos públicos codificados y un registro que muestra si alguien lo alteró.
+Estado: prototipo inicial. Solo usa datos sintéticos o registros públicos.
+Límites: no recibe reportes, no demuestra que unos datos se hayan borrado y no da consejo legal.
+El registro no detecta que le quiten entradas del final si nadie guardó su última referencia.
