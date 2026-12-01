@@ -174,8 +174,8 @@ impl Ledger {
         actor_role: ActorRole,
         payload_commitment: Hex32,
     ) -> Result<Entry, StoreError> {
-        self.append_inner(None, case_id, event_type, actor_role, |_| {
-            Ok::<Hex32, Infallible>(payload_commitment)
+        self.append_inner(None, case_id, event_type, actor_role, |_, _| {
+            Ok::<Hex32, CommitError<Infallible>>(payload_commitment)
         })
         .map_err(store_error_of)
     }
@@ -190,8 +190,8 @@ impl Ledger {
         actor_role: ActorRole,
         payload_commitment: Hex32,
     ) -> Result<Entry, StoreError> {
-        self.append_inner(Some(ts), case_id, event_type, actor_role, |_| {
-            Ok::<Hex32, Infallible>(payload_commitment)
+        self.append_inner(Some(ts), case_id, event_type, actor_role, |_, _| {
+            Ok::<Hex32, CommitError<Infallible>>(payload_commitment)
         })
         .map_err(store_error_of)
     }
@@ -216,16 +216,40 @@ impl Ledger {
         actor_role: ActorRole,
         commit: impl FnOnce(u64) -> Result<Hex32, E>,
     ) -> Result<Entry, CommitError<E>> {
-        self.append_inner(None, case_id, event_type, actor_role, commit)
+        self.append_inner(None, case_id, event_type, actor_role, |seq, _| {
+            commit(seq).map_err(CommitError::Commit)
+        })
     }
 
+    /// [`Ledger::append_committing`] that also hands `commit` every entry already in the ledger
+    /// (Patch 12).
+    ///
+    /// The entries are the ones that were verified under the exclusive lock, so what `commit`
+    /// reads is exactly what the new entry will follow. That makes "look at this case's history,
+    /// decide whether the next step is allowed, then append" one atomic action: two writers
+    /// cannot both be allowed by the same history. If `commit` fails, nothing is appended.
+    pub fn append_committing_with_history<E>(
+        &self,
+        case_id: CaseId,
+        event_type: EventType,
+        actor_role: ActorRole,
+        commit: impl FnOnce(u64, &[Entry]) -> Result<Hex32, E>,
+    ) -> Result<Entry, CommitError<E>> {
+        self.append_inner(None, case_id, event_type, actor_role, |seq, raw| {
+            let history = parse_verified(raw).map_err(CommitError::Store)?;
+            commit(seq, &history).map_err(CommitError::Commit)
+        })
+    }
+
+    /// `commit` receives the `seq` the entry is about to get and the verified bytes of the whole
+    /// ledger as they are under the lock.
     fn append_inner<E>(
         &self,
         ts: Option<Timestamp>,
         case_id: CaseId,
         event_type: EventType,
         actor_role: ActorRole,
-        commit: impl FnOnce(u64) -> Result<Hex32, E>,
+        commit: impl FnOnce(u64, &[u8]) -> Result<Hex32, CommitError<E>>,
     ) -> Result<Entry, CommitError<E>> {
         if event_type == EventType::LedgerInitialised {
             return Err(CommitError::Store(EntryError::ReservedEvent.into()));
@@ -266,7 +290,7 @@ impl Ledger {
         }
 
         let seq = head.seq + 1;
-        let payload_commitment = commit(seq).map_err(CommitError::Commit)?;
+        let payload_commitment = commit(seq, &raw)?;
         let entry = Entry::new(
             seq,
             ts,
@@ -319,16 +343,7 @@ impl Ledger {
         if let Some(err) = report.error {
             return Err(StoreError::Invalid(err));
         }
-        // Verified, so the file is non-empty, ends with one newline and every line parses.
-        let body = &raw[..raw.len().saturating_sub(1)];
-        // A parse failure cannot happen after `verify_bytes`; it is an error, not a panic, anyway.
-        body.split(|&b| b == b'\n')
-            .map(|line| {
-                let value: serde_json::Value =
-                    serde_json::from_slice(line).map_err(|_| EntryError::WrongFields)?;
-                Entry::from_value(&value).map_err(StoreError::from)
-            })
-            .collect()
+        parse_verified(&raw)
     }
 
     /// Read the file under a shared lock, so a read never sees half of an append.
@@ -351,6 +366,20 @@ impl Ledger {
             .map_err(io_err("read the ledger"))?;
         Ok(raw)
     }
+}
+
+/// The entries of ledger bytes that have already passed [`verify_bytes`]: the file is non-empty,
+/// ends with one newline and every line parses. A parse failure cannot happen after
+/// verification; it is an error, not a panic, anyway.
+fn parse_verified(raw: &[u8]) -> Result<Vec<Entry>, StoreError> {
+    let body = &raw[..raw.len().saturating_sub(1)];
+    body.split(|&b| b == b'\n')
+        .map(|line| {
+            let value: serde_json::Value =
+                serde_json::from_slice(line).map_err(|_| EntryError::WrongFields)?;
+            Entry::from_value(&value).map_err(StoreError::from)
+        })
+        .collect()
 }
 
 /// Make the new file's directory entry durable. Best effort: not every platform allows it.

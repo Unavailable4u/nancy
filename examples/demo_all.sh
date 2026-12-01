@@ -8,7 +8,7 @@
 #   NANCY="cargo run --quiet --" bash examples/demo_all.sh
 #
 # Steps: taxonomy validation, case validation and summary, taxonomy build (twice, compared),
-# ledger demo with tamper detection, shred demo, deletion-evidence examples.
+# ledger demo with tamper detection, shred demo, deletion-evidence examples, lifecycle demo.
 #
 # Settings (environment):
 #   NANCY_DEMO_VERBOSE=1       show the full output of every step
@@ -48,7 +48,7 @@ del_complete=$deletion_dir/attestation.complete.json
 del_incomplete=$deletion_dir/attestation.incomplete.json
 del_forged=$deletion_dir/attestation.forged.json
 
-total=7
+total=8
 step=0
 skipped=0
 label=""
@@ -140,6 +140,12 @@ else
   : > "$log"
   pass "complete order and attestation accepted; incomplete and forged ones rejected"
 fi
+
+# 8. Lifecycle demo (Patch 12): illegal steps refused, drift against a status export detected.
+begin "lifecycle demo"
+bash "$here/lifecycle_demo.sh" > "$log" 2>&1 || fail "the lifecycle demo failed"
+case "$(tail -n 1 "$log")" in PASS:*) ;; *) fail "the lifecycle demo did not end with a PASS line" ;; esac
+pass "illegal steps refused, drift detected, entries that skip the state machine caught"
 
 elapsed=$SECONDS
 echo

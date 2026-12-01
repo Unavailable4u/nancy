@@ -7,6 +7,7 @@
 pub mod cases;
 pub mod cli;
 pub mod ledger;
+pub mod lifecycle;
 pub mod shred;
 pub mod taxonomy;
 

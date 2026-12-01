@@ -15,6 +15,10 @@
 //! * **Reading** believes the ledger over the key store: if the ledger says a record was
 //!   shredded, a key that is still on disk (a restored backup) is not used.
 
+use std::borrow::Borrow;
+use std::convert::Infallible;
+use std::fmt;
+
 use serde_json::Value;
 use zeroize::Zeroizing;
 
@@ -80,25 +84,80 @@ pub fn append_with_payload(
     role: ActorRole,
     payload: &Value,
 ) -> Result<Appended, ShredError> {
-    if event == EventType::RecordShredded {
-        return Err(ShredError::ReservedEvent);
+    append_with_payload_guarded(ledger, keystore, payloads, case_id, event, role, |_| {
+        Ok::<&Value, Infallible>(payload)
+    })
+    .map_err(|err| match err {
+        GuardedError::Shred(err) => err,
+        GuardedError::Refused(never) => match never {},
+    })
+}
+
+/// Why [`append_with_payload_guarded`] failed.
+#[derive(Debug)]
+pub enum GuardedError<G> {
+    /// The caller's check refused the step. Nothing was stored and nothing was appended.
+    Refused(G),
+    /// The step was not refused, but adding the record failed.
+    Shred(ShredError),
+}
+
+impl<G: fmt::Display> fmt::Display for GuardedError<G> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            GuardedError::Refused(err) => err.fmt(f),
+            GuardedError::Shred(err) => err.fmt(f),
+        }
     }
-    let plaintext = Zeroizing::new(canonical(payload)?);
-    if plaintext.len() > MAX_PLAINTEXT_LEN {
-        return Err(CryptoError::TooLarge.into());
+}
+
+impl<G: fmt::Debug + fmt::Display> std::error::Error for GuardedError<G> {}
+
+/// [`append_with_payload`] where the payload is made, and the step approved, **under the
+/// ledger's lock** (Patch 12).
+///
+/// `prepare` runs after the ledger has been verified, with every entry already in it. It returns
+/// the payload to store, or an error that refuses the step. Because the lock is held, the entries
+/// `prepare` saw are exactly the ones the new entry follows: a check made there cannot be undone
+/// by another writer before the append. Nothing is stored before `prepare` succeeds, so a refusal
+/// leaves the ledger, the key store and the payload store as they were.
+///
+/// `prepare` runs while other writers wait, so keep it quick.
+pub fn append_with_payload_guarded<G, V: Borrow<Value>>(
+    ledger: &Ledger,
+    keystore: &KeyStore,
+    payloads: &PayloadStore,
+    case_id: CaseId,
+    event: EventType,
+    role: ActorRole,
+    prepare: impl FnOnce(&[Entry]) -> Result<V, G>,
+) -> Result<Appended, GuardedError<G>> {
+    if event == EventType::RecordShredded {
+        return Err(GuardedError::Shred(ShredError::ReservedEvent));
     }
 
     let mut keys_made: Option<RecordId> = None;
     let mut ciphertext_put: Option<RecordId> = None;
-    let outcome = ledger.append_committing(case_id, event, role, |seq| {
-        let id = RecordId::new(case_id, seq);
-        let keys = keystore.new_record_keys(case_id, seq)?;
-        keys_made = Some(id);
-        let commitment = payload_commitment(keys.salt().expose(), payload)?;
-        let sealed = seal(keys.key(), &record_aad(&id), &plaintext)?;
-        payloads.put(&id, &sealed)?;
-        ciphertext_put = Some(id);
-        Ok::<Hex32, ShredError>(commitment)
+    let outcome = ledger.append_committing_with_history(case_id, event, role, |seq, history| {
+        let payload = prepare(history).map_err(GuardedError::Refused)?;
+        let payload: &Value = payload.borrow();
+        let mut store = || -> Result<Hex32, ShredError> {
+            // A payload that cannot be written in canonical form fails here, before anything is
+            // stored.
+            let plaintext = Zeroizing::new(canonical(payload)?);
+            if plaintext.len() > MAX_PLAINTEXT_LEN {
+                return Err(CryptoError::TooLarge.into());
+            }
+            let id = RecordId::new(case_id, seq);
+            let keys = keystore.new_record_keys(case_id, seq)?;
+            keys_made = Some(id);
+            let commitment = payload_commitment(keys.salt().expose(), payload)?;
+            let sealed = seal(keys.key(), &record_aad(&id), &plaintext)?;
+            payloads.put(&id, &sealed)?;
+            ciphertext_put = Some(id);
+            Ok(commitment)
+        };
+        store().map_err(GuardedError::Shred)
     });
     match outcome {
         Ok(entry) => Ok(Appended {
@@ -114,7 +173,7 @@ pub fn append_with_payload(
                 let _ = keystore.discard_unused(&id);
             }
             Err(match err {
-                CommitError::Store(err) => ShredError::Ledger(err),
+                CommitError::Store(err) => GuardedError::Shred(ShredError::Ledger(err)),
                 CommitError::Commit(err) => err,
             })
         }

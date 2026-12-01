@@ -9,6 +9,7 @@ use clap::{Args, Parser, Subcommand};
 
 use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
+use crate::lifecycle::{self, intake as lifecycle_intake};
 use crate::shred::{self, KeyStore, PayloadStore, RecordId, ShredError};
 use crate::taxonomy::{self, build, crosswalk, validate};
 use crate::VERSION;
@@ -39,6 +40,55 @@ pub enum Command {
     Ledger(LedgerArgs),
     /// Work with crypto-shredding: per-record keys, encrypted payloads, shredding.
     Shred(ShredArgs),
+    /// Work with the case lifecycle: record a step, show states, check drift from the intake tool.
+    Lifecycle(LifecycleArgs),
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct LifecycleArgs {
+    #[command(subcommand)]
+    pub command: LifecycleCommand,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum LifecycleCommand {
+    /// Record one step of a case. The state machine checks it first, under the ledger's lock; an
+    /// illegal step writes nothing. The step's transition record is sealed as the entry's payload.
+    Transition {
+        /// The ledger file.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+        /// The case, as an opaque random UUID version 4 (see `nancy ledger new-case-id`).
+        #[arg(long, value_parser = parse_case_id)]
+        case_id: CaseId,
+        /// The step: the lifecycle event the case moves into.
+        #[arg(long = "event", value_parser = parse_event)]
+        event: EventType,
+        /// Who acted, as a role and never a name.
+        #[arg(long = "role", value_parser = parse_role)]
+        role: ActorRole,
+    },
+    /// Print every case's state, and how many cases are in each state. Verifies the ledger first.
+    /// Exits with code 1 if an entry breaks the lifecycle rules.
+    Status {
+        /// The ledger file.
+        ledger: PathBuf,
+    },
+    /// Check a status configuration file (`deploy/globaleaks/`). Offline.
+    CheckConfig {
+        /// The configuration file.
+        path: PathBuf,
+    },
+    /// Compare the ledger with a status export from the intake tool, by counts. Exits with code 1
+    /// if anything has drifted. See docs/decisions/ADR-0008-case-lifecycle.md.
+    Drift {
+        /// The ledger file.
+        ledger: PathBuf,
+        /// The status export (`nancy-globaleaks-status-export`): counts per status, no report data.
+        #[arg(long)]
+        export: PathBuf,
+    },
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -325,6 +375,150 @@ where
         },
         Command::Ledger(args) => run_ledger(args.command),
         Command::Shred(args) => run_shred(args.command),
+        Command::Lifecycle(args) => run_lifecycle(args.command),
+    }
+}
+
+fn run_lifecycle(command: LifecycleCommand) -> ExitCode {
+    match command {
+        LifecycleCommand::Transition {
+            ledger,
+            stores,
+            case_id,
+            event,
+            role,
+        } => run_lifecycle_transition(&ledger, &stores, case_id, event, role),
+        LifecycleCommand::Status { ledger } => run_lifecycle_status(&ledger),
+        LifecycleCommand::CheckConfig { path } => run_lifecycle_check_config(&path),
+        LifecycleCommand::Drift { ledger, export } => run_lifecycle_drift(&ledger, &export),
+    }
+}
+
+fn run_lifecycle_transition(
+    ledger_path: &std::path::Path,
+    stores: &StoreArgs,
+    case_id: CaseId,
+    event: EventType,
+    role: ActorRole,
+) -> ExitCode {
+    let (keys, payloads) = match open_stores(stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    let ledger = Ledger::open(ledger_path);
+    match lifecycle::record_transition(&ledger, &keys, &payloads, case_id, event, role) {
+        Ok(done) => {
+            let entry = &done.appended.entry;
+            match done.from {
+                Some(from) => println!("case {case_id}: {from} -> {}", done.to),
+                None => println!("case {case_id}: begun, now {}", done.to),
+            }
+            println!(
+                "appended seq {} ({}) to {}",
+                entry.seq,
+                entry.event_type,
+                ledger_path.display()
+            );
+            println!("record id: {}", done.appended.record);
+            println!("head: seq {} entry_hash {}", entry.seq, entry.entry_hash);
+            ExitCode::SUCCESS
+        }
+        Err(lifecycle::LifecycleError::Refused(err)) => {
+            eprintln!("error: refused: {err}");
+            eprintln!("nothing was stored or appended");
+            ExitCode::from(1)
+        }
+        Err(err) => shred_failure(&err),
+    }
+}
+
+fn run_lifecycle_status(ledger_path: &std::path::Path) -> ExitCode {
+    // `entries` verifies the whole ledger and refuses one that does not verify.
+    let entries = match Ledger::open(ledger_path).entries() {
+        Ok(entries) => entries,
+        Err(err) => return ledger_failure(&err),
+    };
+    let replayed = lifecycle::replay(&entries);
+    println!("{:<38} {:<22} steps", "case", "state");
+    for case in &replayed.cases {
+        println!(
+            "{:<38} {:<22} {}",
+            case.case_id.to_string(),
+            case.state.name(),
+            case.steps
+        );
+    }
+    println!();
+    for (state, count) in replayed.counts() {
+        println!("{:<22} {count}", state.name());
+    }
+    if replayed.violations.is_empty() {
+        return ExitCode::SUCCESS;
+    }
+    eprintln!();
+    for violation in &replayed.violations {
+        eprintln!("error: seq {}: {}", violation.seq, violation.error);
+    }
+    eprintln!(
+        "{} ledger entries break the lifecycle rules and were not applied. They were written with \
+         `nancy ledger append`, which does not check them; use `nancy lifecycle transition`.",
+        replayed.violations.len()
+    );
+    ExitCode::from(1)
+}
+
+fn run_lifecycle_check_config(path: &std::path::Path) -> ExitCode {
+    let statuses = match lifecycle_intake::read_config(path) {
+        Ok(statuses) => statuses,
+        Err(err) => return shred_failure(&err),
+    };
+    let mut problems = Vec::new();
+    for status in lifecycle_intake::IntakeStatus::ALL {
+        if status == lifecycle_intake::IntakeStatus::Closed {
+            match lifecycle_intake::status_by_id(&statuses, lifecycle_intake::BUILT_IN_CLOSED_ID) {
+                None => problems.push("no status with the id `closed`".to_string()),
+                Some(closed) => {
+                    for (label, _) in lifecycle_intake::CLOSURE_LABELS {
+                        if lifecycle_intake::substatus_by_label_en(closed, label).is_none() {
+                            problems
+                                .push(format!("the closed status has no sub-status \"{label}\""));
+                        }
+                    }
+                }
+            }
+        } else if lifecycle_intake::status_by_label_en(&statuses, status.label_en()).is_none() {
+            problems.push(format!("no status labelled \"{}\"", status.label_en()));
+        }
+    }
+    if problems.is_empty() {
+        println!(
+            "{}: {} statuses, everything the lifecycle needs is configured",
+            path.display(),
+            statuses.len()
+        );
+        return ExitCode::SUCCESS;
+    }
+    for problem in &problems {
+        eprintln!("error: {problem}");
+    }
+    ExitCode::from(1)
+}
+
+fn run_lifecycle_drift(ledger_path: &std::path::Path, export_path: &std::path::Path) -> ExitCode {
+    let entries = match Ledger::open(ledger_path).entries() {
+        Ok(entries) => entries,
+        Err(err) => return ledger_failure(&err),
+    };
+    let export = match lifecycle_intake::read_export(export_path) {
+        Ok(export) => export,
+        Err(err) => return shred_failure(&err),
+    };
+    let report = lifecycle::drift_report(&entries, &export);
+    print!("{}", report.render());
+    if report.has_drift() {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
     }
 }
 

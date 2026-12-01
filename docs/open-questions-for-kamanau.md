@@ -43,3 +43,10 @@ These are not ours to decide. Collect answers in a shared note and record outcom
 26. Worldcoin's iris scans were offered in exchange for cryptocurrency, and the courts treated consent differently in different cases. Should `consent_quality` have a term for consent given in exchange for an incentive? Is there a specific case behind `coerced_collection`, which currently has no source?
 27. `unauthorized_reuse` and `purpose_creep` overlap in the Emotiv action's wording. Keep both, or merge after the three public cases are re-coded in Patch 04?
 
+
+## Case lifecycle (added in Patch 12; details in [ADR-0008](decisions/ADR-0008-case-lifecycle.md))
+28. Is the draft lifecycle table right? Which moves are allowed from each state, may `closed` be left from any state, must a case be `promoted` before a legal route is chosen, and can a closed case be reopened (today a new matter gets a new case id)?
+29. Which role may take which step (custodian, lawyer, system)? The ledger records the role as a label and nothing enforces it.
+30. How is a case that went to court marked (`litigation_filed`), and how is a missed deadline (`no_response`)? Neither is a ledger event yet.
+31. Closing reasons (withdrawn, out of scope, could not proceed) stay in the intake tool. Is that acceptable, or must the ledger record a reason?
+32. How long should the intake tool keep a report after it is closed (`tip_timetolive`)? This is a retention decision for the data controller (extends question 6).

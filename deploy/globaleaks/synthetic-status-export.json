@@ -1,0 +1,71 @@
+{
+  "format": "nancy-globaleaks-status-export",
+  "format_version": 1,
+  "as_of": "2999-01-01T00:00:00Z",
+  "statuses": [
+    {
+      "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0001",
+      "label": { "en": "Reported", "es": "Reportado" },
+      "order": 1
+    },
+    {
+      "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0002",
+      "label": { "en": "Triaged", "es": "Evaluado" },
+      "order": 2
+    },
+    {
+      "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0003",
+      "label": { "en": "Legal route chosen", "es": "Vía legal elegida" },
+      "order": 3
+    },
+    {
+      "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0004",
+      "label": { "en": "Request sent", "es": "Solicitud enviada" },
+      "order": 4
+    },
+    {
+      "id": "closed",
+      "label": { "en": "Closed", "es": "Cerrado" },
+      "order": 5,
+      "substatuses": [
+        {
+          "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0011",
+          "label": { "en": "Nancy: tracking complete", "es": "Nancy: seguimiento completo" },
+          "order": 1,
+          "tip_timetolive": 0
+        },
+        {
+          "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0012",
+          "label": {
+            "en": "Nancy: withdrawn by the reporter",
+            "es": "Nancy: retirado por quien reportó"
+          },
+          "order": 2,
+          "tip_timetolive": 0
+        },
+        {
+          "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0013",
+          "label": { "en": "Nancy: out of scope", "es": "Nancy: fuera de alcance" },
+          "order": 3,
+          "tip_timetolive": 0
+        },
+        {
+          "id": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0014",
+          "label": { "en": "Nancy: could not proceed", "es": "Nancy: no se pudo avanzar" },
+          "order": 4,
+          "tip_timetolive": 0
+        }
+      ]
+    }
+  ],
+  "counts": [
+    { "status": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0001", "reports": 1 },
+    { "status": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0002", "reports": 1 },
+    { "status": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0004", "reports": 1 },
+    {
+      "status": "closed",
+      "substatus": "6f1d6a5e-0c1b-4f0e-9a52-2d1c7b8e0011",
+      "reports": 1
+    }
+  ]
+}
