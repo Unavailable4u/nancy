@@ -18,6 +18,8 @@ jobs:
       # Add-on B: a second, independent ledger verifier must agree with the Rust one (ADR-0003).
       - run: cargo build --locked
       - run: python3 scripts/differential_check.py
+      # Patch 07, add-on D: the demos fail if the ledger or crypto-shredding stops working.
+      - run: make demo
   guard:
     runs-on: ubuntu-latest
     steps:

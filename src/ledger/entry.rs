@@ -276,7 +276,7 @@ impl FromStr for CaseId {
                 continue;
             }
             let value = lower_hex_value(ch).ok_or(EntryError::BadCaseId)?;
-            if nibbles % 2 == 0 {
+            if nibbles.is_multiple_of(2) {
                 bytes[nibbles / 2] = value << 4;
             } else {
                 bytes[nibbles / 2] |= value;

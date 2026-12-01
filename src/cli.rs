@@ -9,6 +9,7 @@ use clap::{Args, Parser, Subcommand};
 
 use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
+use crate::shred::{self, KeyStore, PayloadStore, RecordId, ShredError};
 use crate::taxonomy::{self, build, validate};
 use crate::VERSION;
 
@@ -36,6 +37,8 @@ pub enum Command {
     Cases(CasesArgs),
     /// Work with the tamper-evident case ledger.
     Ledger(LedgerArgs),
+    /// Work with crypto-shredding: per-record keys, encrypted payloads, shredding.
+    Shred(ShredArgs),
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -82,6 +85,97 @@ pub enum LedgerCommand {
     },
     /// Print a new random case id (UUID version 4) from the operating system's random source.
     NewCaseId,
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct ShredArgs {
+    #[command(subcommand)]
+    pub command: ShredCommand,
+}
+
+/// Where a shredding setup keeps its three secrets-bearing pieces. All are kept out of git
+/// (red line 16); the KEK is kept apart from every backup of the other two (red line 15).
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct StoreArgs {
+    /// The key store directory: each record's key and salt, wrapped by the KEK.
+    #[arg(long)]
+    pub keystore: PathBuf,
+    /// The payload store directory: ciphertext only.
+    #[arg(long)]
+    pub payloads: PathBuf,
+    /// The KEK file (32 bytes, mode 0600), kept apart from every backup of the key store.
+    #[arg(long)]
+    pub kek: PathBuf,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum ShredCommand {
+    /// Create a KEK file, a key store and a payload store. Refuses to overwrite any of them.
+    Init {
+        #[command(flatten)]
+        stores: StoreArgs,
+    },
+    /// Encrypt a JSON payload, store it, commit to it and append the ledger entry, in one step.
+    /// The payload is read from a file, or from standard input with `-`, never from an argument.
+    Add {
+        /// The ledger file.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+        /// The case, as an opaque random UUID version 4 (see `nancy ledger new-case-id`).
+        #[arg(long, value_parser = parse_case_id)]
+        case_id: CaseId,
+        /// What happened.
+        #[arg(long = "event", value_parser = parse_event)]
+        event: EventType,
+        /// Who acted, as a role and never a name.
+        #[arg(long = "role", value_parser = parse_role)]
+        role: ActorRole,
+        /// A file holding the payload as JSON (integers only, no floats), or `-` for standard input.
+        #[arg(long)]
+        payload_file: PathBuf,
+    },
+    /// Decrypt a record and check its commitment against the ledger. Prints the result, never
+    /// the content. Exits with code 1 if the record is shredded or does not check out.
+    Check {
+        /// The ledger file.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+        /// The record, as `<case-id>:<seq>` (printed by `nancy shred add`).
+        #[arg(long, value_parser = parse_record_id)]
+        record_id: RecordId,
+    },
+    /// Shred a record: destroy its key, salt and ciphertext, then append `record_shredded`.
+    /// Safe to repeat. This is not legal deletion; see docs/security/shredding-limits.md.
+    Record {
+        /// The ledger file.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+        /// The record, as `<case-id>:<seq>`.
+        #[arg(long, value_parser = parse_record_id)]
+        record_id: RecordId,
+        /// Who acts, as a role and never a name.
+        #[arg(long = "role", value_parser = parse_role, default_value = "custodian")]
+        role: ActorRole,
+    },
+    /// After restoring a key store or payload store from a backup, destroy again everything the
+    /// ledger says was shredded. Run it on every restore, before anything reads the stores.
+    Replay {
+        /// The ledger file.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+    },
+    /// Run a synthetic end-to-end demonstration in a temporary directory: five records, one
+    /// shredded, everything checked. Exits with code 1 if shredding stops working.
+    Demo,
+}
+
+fn parse_record_id(text: &str) -> Result<RecordId, String> {
+    text.parse()
+        .map_err(|err: shred::BadRecordId| err.to_string())
 }
 
 fn parse_case_id(text: &str) -> Result<CaseId, String> {
@@ -222,6 +316,7 @@ where
             CasesCommand::Summary { path, taxonomy } => run_cases_summary(&path, &taxonomy),
         },
         Command::Ledger(args) => run_ledger(args.command),
+        Command::Shred(args) => run_shred(args.command),
     }
 }
 
@@ -335,6 +430,260 @@ fn run_ledger_head(path: &std::path::Path) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(err) => ledger_failure(&err),
+    }
+}
+
+fn run_shred(command: ShredCommand) -> ExitCode {
+    match command {
+        ShredCommand::Init { stores } => run_shred_init(&stores),
+        ShredCommand::Add {
+            ledger,
+            stores,
+            case_id,
+            event,
+            role,
+            payload_file,
+        } => run_shred_add(&ledger, &stores, case_id, event, role, &payload_file),
+        ShredCommand::Check {
+            ledger,
+            stores,
+            record_id,
+        } => run_shred_check(&ledger, &stores, &record_id),
+        ShredCommand::Record {
+            ledger,
+            stores,
+            record_id,
+            role,
+        } => run_shred_record(&ledger, &stores, &record_id, role),
+        ShredCommand::Replay { ledger, stores } => run_shred_replay(&ledger, &stores),
+        ShredCommand::Demo => match shred::demo::run(&mut std::io::stdout()) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(err) => {
+                eprintln!("error: {err}");
+                ExitCode::from(1)
+            }
+        },
+    }
+}
+
+fn shred_failure(err: &dyn std::fmt::Display) -> ExitCode {
+    eprintln!("error: {err}");
+    ExitCode::from(1)
+}
+
+/// Open the key store (with its KEK) and the payload store.
+fn open_stores(stores: &StoreArgs) -> Result<(KeyStore, PayloadStore), ShredError> {
+    let kek = shred::Kek::load(&stores.kek).map_err(|err| {
+        ShredError::Keys(shred::KeyStoreError::Io {
+            action: "use the KEK file",
+            source: std::io::Error::other(err.to_string()),
+        })
+    })?;
+    let keys = KeyStore::open(&stores.keystore, kek)?;
+    let payloads = PayloadStore::open(&stores.payloads)?;
+    Ok((keys, payloads))
+}
+
+fn run_shred_init(stores: &StoreArgs) -> ExitCode {
+    for path in [&stores.kek, &stores.keystore, &stores.payloads] {
+        if path.exists() {
+            eprintln!(
+                "error: {} already exists; nothing was created or changed",
+                path.display()
+            );
+            return ExitCode::from(1);
+        }
+    }
+    // Name the problem, instead of the bare "No such file or directory" a later step would give.
+    for (what, path) in [
+        ("the KEK file", &stores.kek),
+        ("the key store", &stores.keystore),
+        ("the payload store", &stores.payloads),
+    ] {
+        let parent = path.parent().filter(|p| !p.as_os_str().is_empty());
+        if let Some(parent) = parent.filter(|parent| !parent.is_dir()) {
+            eprintln!(
+                "error: the directory for {what} does not exist: {}; create it first, \
+                 nothing was created or changed",
+                parent.display()
+            );
+            return ExitCode::from(1);
+        }
+    }
+    let kek = match shred::Kek::create(&stores.kek) {
+        Ok(kek) => kek,
+        Err(err) => return shred_failure(&err),
+    };
+    if let Err(err) = KeyStore::create(&stores.keystore, kek) {
+        return shred_failure(&err);
+    }
+    if let Err(err) = PayloadStore::create(&stores.payloads) {
+        return shred_failure(&err);
+    }
+    println!("KEK file:      {}", stores.kek.display());
+    println!("key store:     {}", stores.keystore.display());
+    println!("payload store: {}", stores.payloads.display());
+    println!(
+        "Keep the KEK file apart from every backup of the key store and the payload store, and \
+         back it up separately: without it every record is unreadable. Keep all three out of git."
+    );
+    ExitCode::SUCCESS
+}
+
+/// Read the payload from a file, or from standard input for `-`, refusing anything larger than a
+/// payload can be.
+fn read_payload_input(path: &std::path::Path) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+
+    let limit = (shred::crypto::MAX_PLAINTEXT_LEN as u64) + 1;
+    let mut raw = Vec::new();
+    let read = if path == std::path::Path::new("-") {
+        std::io::stdin().lock().take(limit).read_to_end(&mut raw)
+    } else {
+        std::fs::File::open(path).and_then(|file| file.take(limit).read_to_end(&mut raw))
+    };
+    read.map_err(|err| format!("cannot read the payload: {err}"))?;
+    if raw.len() as u64 >= limit {
+        return Err(format!(
+            "the payload is larger than {} bytes; Nancy stores small structured records, not files",
+            shred::crypto::MAX_PLAINTEXT_LEN
+        ));
+    }
+    Ok(raw)
+}
+
+fn run_shred_add(
+    ledger_path: &std::path::Path,
+    stores: &StoreArgs,
+    case_id: CaseId,
+    event: EventType,
+    role: ActorRole,
+    payload_file: &std::path::Path,
+) -> ExitCode {
+    let raw = match read_payload_input(payload_file) {
+        Ok(raw) => zeroize::Zeroizing::new(raw),
+        Err(message) => {
+            eprintln!("error: {message}");
+            return ExitCode::from(1);
+        }
+    };
+    // Say where the JSON is wrong, never what it says (red line 11).
+    let payload: serde_json::Value = match serde_json::from_slice(&raw) {
+        Ok(value) => value,
+        Err(err) => {
+            eprintln!(
+                "error: the payload is not valid JSON (line {}, column {})",
+                err.line(),
+                err.column()
+            );
+            return ExitCode::from(1);
+        }
+    };
+    let (keys, payloads) = match open_stores(stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    let ledger = Ledger::open(ledger_path);
+    match shred::append_with_payload(&ledger, &keys, &payloads, case_id, event, role, &payload) {
+        Ok(added) => {
+            println!(
+                "appended seq {} ({}) to {}",
+                added.entry.seq,
+                added.entry.event_type,
+                ledger_path.display()
+            );
+            println!("record id: {}", added.record);
+            println!(
+                "head: seq {} entry_hash {}",
+                added.entry.seq, added.entry.entry_hash
+            );
+            ExitCode::SUCCESS
+        }
+        Err(err) => shred_failure(&err),
+    }
+}
+
+fn run_shred_check(
+    ledger_path: &std::path::Path,
+    stores: &StoreArgs,
+    record_id: &RecordId,
+) -> ExitCode {
+    let (keys, payloads) = match open_stores(stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    match shred::read_payload(&Ledger::open(ledger_path), &keys, &payloads, record_id) {
+        Ok(payload) => {
+            println!(
+                "record {record_id}: decrypts, and its commitment matches the ledger ({} bytes; \
+                 the content is not printed)",
+                payload.as_bytes().len()
+            );
+            ExitCode::SUCCESS
+        }
+        Err(err) => shred_failure(&err),
+    }
+}
+
+fn run_shred_record(
+    ledger_path: &std::path::Path,
+    stores: &StoreArgs,
+    record_id: &RecordId,
+    role: ActorRole,
+) -> ExitCode {
+    let (keys, payloads) = match open_stores(stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    let ledger = Ledger::open(ledger_path);
+    match shred::shred_record(&ledger, &keys, &payloads, record_id, role) {
+        Ok(done) => {
+            match (&done.ledger_entry, done.destroyed_now) {
+                (Some(entry), true) => println!(
+                    "record {record_id} shredded: key, salt and ciphertext destroyed; \
+                     ledger seq {} (record_shredded) appended",
+                    entry.seq
+                ),
+                (Some(entry), false) => println!(
+                    "record {record_id} was already destroyed; the missing ledger entry was \
+                     appended (seq {}, record_shredded)",
+                    entry.seq
+                ),
+                (None, true) => println!(
+                    "record {record_id}: leftover key or ciphertext destroyed; the ledger \
+                     already recorded the shred at seq {}",
+                    done.recorded_at_seq
+                ),
+                (None, false) => println!(
+                    "record {record_id} was already shredded (ledger seq {}); nothing changed",
+                    done.recorded_at_seq
+                ),
+            }
+            println!(
+                "note: this is crypto-shredding, not legal deletion, and copies outside Nancy are \
+                 not touched. See docs/security/shredding-limits.md."
+            );
+            ExitCode::SUCCESS
+        }
+        Err(err) => shred_failure(&err),
+    }
+}
+
+fn run_shred_replay(ledger_path: &std::path::Path, stores: &StoreArgs) -> ExitCode {
+    let (keys, payloads) = match open_stores(stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    match shred::replay_shredded(&Ledger::open(ledger_path), &keys, &payloads) {
+        Ok(report) => {
+            println!(
+                "{} record_shredded events in the ledger: {} keys and {} ciphertexts that had \
+                 come back were destroyed again",
+                report.shred_events, report.keys_destroyed, report.ciphertexts_deleted
+            );
+            ExitCode::SUCCESS
+        }
+        Err(err) => shred_failure(&err),
     }
 }
 
@@ -591,5 +940,97 @@ mod tests {
     #[test]
     fn rejects_unknown_command() {
         assert!(Cli::try_parse_from(["nancy", "nope"]).is_err());
+    }
+    const CASE: &str = "9f2c1b7a-3d4e-4a5b-8c6d-7e8f9a0b1c2d";
+
+    #[test]
+    fn parses_shred_record_with_the_default_role() {
+        let cli = Cli::try_parse_from([
+            "nancy",
+            "shred",
+            "record",
+            "case.ledger.jsonl",
+            "--keystore",
+            "k",
+            "--payloads",
+            "p",
+            "--kek",
+            "kek",
+            "--record-id",
+            &format!("{CASE}:3"),
+        ])
+        .unwrap();
+        let Command::Shred(ShredArgs {
+            command: ShredCommand::Record {
+                record_id, role, ..
+            },
+        }) = cli.command
+        else {
+            panic!("not a shred record command");
+        };
+        assert_eq!(record_id.seq(), 3);
+        assert_eq!(role, ActorRole::Custodian);
+    }
+
+    #[test]
+    fn shred_commands_need_all_three_store_paths() {
+        assert!(Cli::try_parse_from([
+            "nancy",
+            "shred",
+            "init",
+            "--keystore",
+            "k",
+            "--payloads",
+            "p"
+        ])
+        .is_err());
+        assert!(Cli::try_parse_from([
+            "nancy",
+            "shred",
+            "init",
+            "--keystore",
+            "k",
+            "--payloads",
+            "p",
+            "--kek",
+            "kek"
+        ])
+        .is_ok());
+    }
+
+    #[test]
+    fn a_bad_record_id_is_refused_with_an_example() {
+        let err = Cli::try_parse_from([
+            "nancy",
+            "shred",
+            "check",
+            "l.jsonl",
+            "--keystore",
+            "k",
+            "--payloads",
+            "p",
+            "--kek",
+            "kek",
+            "--record-id",
+            "3",
+        ])
+        .unwrap_err();
+        assert!(err.to_string().contains("a record id is"));
+    }
+
+    #[test]
+    fn parses_shred_demo() {
+        let cli = Cli::try_parse_from(["nancy", "shred", "demo"]).unwrap();
+        assert_eq!(
+            cli.command,
+            Command::Shred(ShredArgs {
+                command: ShredCommand::Demo
+            })
+        );
+    }
+
+    #[test]
+    fn shred_without_subcommand_is_an_error() {
+        assert!(Cli::try_parse_from(["nancy", "shred"]).is_err());
     }
 }

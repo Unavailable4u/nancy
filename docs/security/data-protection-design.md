@@ -115,7 +115,7 @@ Enforcement: Planned test (Patch 13: risky synthetic records flagged or blocked;
 
 ## 5. Destruction
 
-**Shredding one record.** Destroy `K_r`, `S_r` and the ciphertext; overwrite where the filesystem allows (limited on SSDs and journaling filesystems; documented in Patch 07's `shredding-limits.md`); append `record_shredded`. The chain still verifies because entries never contained content. Without `S_r`, the commitment cannot be brute-forced.
+**Shredding one record.** Destroy `K_r`, `S_r` and the ciphertext; overwrite where the filesystem allows (limited on SSDs and journaling filesystems; documented in [`shredding-limits.md`](shredding-limits.md)); append `record_shredded`. The chain still verifies because entries never contained content. Without `S_r`, the commitment cannot be brute-forced.
 
 **After a restore.** Replay every `record_shredded` event in the ledger and destroy those records again. A backup must never bring back what the ledger says is gone.
 

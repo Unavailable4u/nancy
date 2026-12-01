@@ -10,6 +10,7 @@
 //! (the verifier) responsible for deciding what a good ledger is. If ledgers ever grow large, a
 //! fast path that checks only the tail can be added without changing the file format.
 
+use std::convert::Infallible;
 use std::fmt;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Write};
@@ -63,6 +64,34 @@ impl std::error::Error for StoreError {}
 impl From<EntryError> for StoreError {
     fn from(err: EntryError) -> Self {
         StoreError::Entry(err)
+    }
+}
+
+/// Why [`Ledger::append_committing`] failed: the ledger refused, or the caller's step did.
+#[derive(Debug)]
+pub enum CommitError<E> {
+    /// The ledger refused or could not write. Nothing was appended.
+    Store(StoreError),
+    /// The caller's closure returned an error. Nothing was appended.
+    Commit(E),
+}
+
+impl<E: fmt::Display> fmt::Display for CommitError<E> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            CommitError::Store(err) => err.fmt(f),
+            CommitError::Commit(err) => err.fmt(f),
+        }
+    }
+}
+
+impl<E: fmt::Debug + fmt::Display> std::error::Error for CommitError<E> {}
+
+/// For callers whose closure cannot fail.
+fn store_error_of(err: CommitError<Infallible>) -> StoreError {
+    match err {
+        CommitError::Store(err) => err,
+        CommitError::Commit(never) => match never {},
     }
 }
 
@@ -145,7 +174,10 @@ impl Ledger {
         actor_role: ActorRole,
         payload_commitment: Hex32,
     ) -> Result<Entry, StoreError> {
-        self.append_inner(None, case_id, event_type, actor_role, payload_commitment)
+        self.append_inner(None, case_id, event_type, actor_role, |_| {
+            Ok::<Hex32, Infallible>(payload_commitment)
+        })
+        .map_err(store_error_of)
     }
 
     /// [`Ledger::append`] with the time given, for tests and imports. The time must not be
@@ -158,73 +190,104 @@ impl Ledger {
         actor_role: ActorRole,
         payload_commitment: Hex32,
     ) -> Result<Entry, StoreError> {
-        self.append_inner(
-            Some(ts),
-            case_id,
-            event_type,
-            actor_role,
-            payload_commitment,
-        )
+        self.append_inner(Some(ts), case_id, event_type, actor_role, |_| {
+            Ok::<Hex32, Infallible>(payload_commitment)
+        })
+        .map_err(store_error_of)
     }
 
-    fn append_inner(
+    /// Append one entry whose commitment is made **after** its `seq` is known (Patch 07).
+    ///
+    /// `commit` runs under the exclusive lock, after the ledger has been verified and the clock
+    /// checked, and receives the `seq` the entry is about to get. Because the lock is held, that
+    /// `seq` is certain: no other writer can take it. This is what lets a record's encryption bind
+    /// itself to `case_id || seq` (ADR-0004) without a race between reading the head and
+    /// appending.
+    ///
+    /// If `commit` fails, nothing is appended. If it succeeds and the write then fails, the result
+    /// is [`CommitError::Store`] and the caller must undo whatever `commit` stored.
+    ///
+    /// `commit` runs while other writers wait, so it should be quick: a few small files, not a
+    /// network call.
+    pub fn append_committing<E>(
+        &self,
+        case_id: CaseId,
+        event_type: EventType,
+        actor_role: ActorRole,
+        commit: impl FnOnce(u64) -> Result<Hex32, E>,
+    ) -> Result<Entry, CommitError<E>> {
+        self.append_inner(None, case_id, event_type, actor_role, commit)
+    }
+
+    fn append_inner<E>(
         &self,
         ts: Option<Timestamp>,
         case_id: CaseId,
         event_type: EventType,
         actor_role: ActorRole,
-        payload_commitment: Hex32,
-    ) -> Result<Entry, StoreError> {
+        commit: impl FnOnce(u64) -> Result<Hex32, E>,
+    ) -> Result<Entry, CommitError<E>> {
         if event_type == EventType::LedgerInitialised {
-            return Err(EntryError::ReservedEvent.into());
+            return Err(CommitError::Store(EntryError::ReservedEvent.into()));
         }
+        let store = CommitError::Store;
         let mut file = OpenOptions::new()
             .read(true)
             .append(true)
             .open(&self.path)
-            .map_err(io_err("open the ledger"))?;
-        file.lock().map_err(io_err("lock the ledger"))?; // released when `file` is dropped
+            .map_err(io_err("open the ledger"))
+            .map_err(store)?;
+        file.lock()
+            .map_err(io_err("lock the ledger")) // released when `file` is dropped
+            .map_err(store)?;
 
         let mut raw = Vec::new();
         file.read_to_end(&mut raw)
-            .map_err(io_err("read the ledger"))?;
+            .map_err(io_err("read the ledger"))
+            .map_err(store)?;
         let report = verify_bytes(&raw);
         if let Some(err) = report.error {
-            return Err(StoreError::Invalid(err));
+            return Err(store(StoreError::Invalid(err)));
         }
-        let head = report.head.ok_or_else(empty_ledger)?;
+        let head = report.head.ok_or_else(empty_ledger).map_err(store)?;
 
         // Under the lock, so stamps follow the order of the appends.
         let ts = match ts {
             Some(ts) => ts,
-            None => Timestamp::now().map_err(|_| StoreError::ClockUnusable)?,
+            None => Timestamp::now()
+                .map_err(|_| StoreError::ClockUnusable)
+                .map_err(store)?,
         };
         if ts < head.ts {
-            return Err(StoreError::ClockBehind {
+            return Err(store(StoreError::ClockBehind {
                 head: head.ts,
                 now: ts,
-            });
+            }));
         }
 
+        let seq = head.seq + 1;
+        let payload_commitment = commit(seq).map_err(CommitError::Commit)?;
         let entry = Entry::new(
-            head.seq + 1,
+            seq,
             ts,
             case_id,
             event_type,
             actor_role,
             payload_commitment,
             head.entry_hash,
-        )?;
-        let line = entry.to_line()?;
+        )
+        .map_err(StoreError::from)
+        .map_err(store)?;
+        let line = entry.to_line().map_err(StoreError::from).map_err(store)?;
         let original_len = raw.len() as u64;
         if let Err(source) = file.write_all(&line).and_then(|()| file.sync_all()) {
             // A half-written line would make the whole ledger fail verification. Cut it off.
             let _ = file.set_len(original_len);
             let _ = file.sync_all();
-            return Err(StoreError::Io {
+            return Err(store(StoreError::Io {
                 action: "write the entry",
                 source,
-            });
+            }));
         }
         Ok(entry)
     }
@@ -245,6 +308,27 @@ impl Ledger {
             (None, Some(head)) => Ok(head),
             (None, None) => Err(empty_ledger()),
         }
+    }
+
+    /// Every entry, in order, after verifying all of it. Refuses a ledger that does not verify,
+    /// for the same reason [`Ledger::head`] does: what is read from a broken ledger cannot be
+    /// trusted. Used to find the entry a record belongs to (Patch 07).
+    pub fn entries(&self) -> Result<Vec<Entry>, StoreError> {
+        let raw = self.read_shared()?;
+        let report = verify_bytes(&raw);
+        if let Some(err) = report.error {
+            return Err(StoreError::Invalid(err));
+        }
+        // Verified, so the file is non-empty, ends with one newline and every line parses.
+        let body = &raw[..raw.len().saturating_sub(1)];
+        // A parse failure cannot happen after `verify_bytes`; it is an error, not a panic, anyway.
+        body.split(|&b| b == b'\n')
+            .map(|line| {
+                let value: serde_json::Value =
+                    serde_json::from_slice(line).map_err(|_| EntryError::WrongFields)?;
+                Entry::from_value(&value).map_err(StoreError::from)
+            })
+            .collect()
     }
 
     /// Read the file under a shared lock, so a read never sees half of an append.

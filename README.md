@@ -12,7 +12,7 @@ Open tooling for following mental and biometric privacy cases from first report 
 | Public case seed set, case schema and validator | [`cases/public/`](cases/public/README.md), `schemas/`, `src/cases/` | Patch 04 |
 | Taxonomy compiler: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire | [`src/taxonomy/build.rs`](src/taxonomy/build.rs), [`tests/golden/`](tests/golden/) | Patch 05 |
 | Tamper-evident case ledger, its verifier and demo | [`src/ledger/`](src/ledger/mod.rs), [`docs/security/ledger-guarantees.md`](docs/security/ledger-guarantees.md), [`examples/`](examples/ledger_demo.sh) | Patch 06 |
-| Crypto-shredding | `src/shred/` | Patch 07 |
+| Crypto-shredding: per-record keys, key store, payload store, demo | [`src/shred/`](src/shred/mod.rs), [`docs/security/shredding-limits.md`](docs/security/shredding-limits.md), [`examples/shred_demo.sh`](examples/shred_demo.sh) | Patch 07 |
 | Deletion-evidence protocol | `src/deletion/` | Patch 08 |
 | Neurotech and biometric terms collection | `terms/` | Patch 09 |
 | Threat model, data-protection design, red lines | [`docs/security/`](docs/security/README.md) | Patch 02 |

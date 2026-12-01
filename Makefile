@@ -1,4 +1,4 @@
-.PHONY: setup lint fmt test guard check doctor clean
+.PHONY: setup lint fmt test guard check demo doctor clean
 
 setup:
 	rustup toolchain install stable --profile minimal --component rustfmt --component clippy
@@ -23,6 +23,12 @@ guard:
 	cargo deny check
 
 check: lint test guard
+
+# Every synthetic demo, built from this checkout. Fails if any of them stops working,
+# including if shredding stops working (Patch 07).
+demo:
+	cargo build --locked --quiet
+	NANCY=./target/debug/nancy bash examples/demo_all.sh
 
 doctor:
 	cargo run --locked --quiet -- doctor

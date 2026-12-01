@@ -6,7 +6,7 @@
 
 ## Read this first
 
-**State of the code.** Today the repo is a CLI scaffold (`nancy version`, `nancy doctor`). The ledger, shredding, deletion protocol and promotion gate are designs in `docs/patches/`, not code. Every "enforcement" note below uses the status words in the table at the end of this section, and "planned" means the check does not exist yet.
+**State of the code.** Today the repo has a CLI, a hash-chained ledger and crypto-shredding (`nancy shred`). The deletion protocol and promotion gate are designs in `docs/patches/`, not code. Every "enforcement" note below uses the status words in the table at the end of this section, and "planned" means the check does not exist yet.
 
 **The six things a reviewer should know:**
 
@@ -194,12 +194,12 @@ Format: **ID, threat** (who) · impact · likelihood. Then mitigation, residual 
 **I5. Key and plaintext leakage** (logs, error text, crash dumps, swap, test output, commits, backups) · H · M
 - *Mitigation:* `zeroize` key types, no `Debug` or `Display` on key and payload types, redacted errors, KEK in a mode-0600 file outside the repo, key-material patterns in `.gitignore`, a `detect-private-key` hook.
 - *Residual:* the v0 KEK is a plain file, so anyone who gets the host and the file reads everything not yet shredded. Memory wiping reduces exposure; it does not remove it.
-- *Enforcement:* Active (partial: `.gitignore` patterns; the hook runs only on machines where `pre-commit` is installed and not in CI); Planned test (Patch 07: debug and error output contain no key bytes); Review.
+- *Enforcement:* Active (partial: `.gitignore` patterns and the tracked-file check, which since Patch 07 also cover `*.kek`, `*.enc`, `*.shredded`, `keystore.meta`, `payloads.meta` and `payloads/`; the hook runs only on machines where `pre-commit` is installed and not in CI; key types have no `Debug` or `Display`; tests check that errors and CLI output contain no key bytes); Review.
 
 **I6. Backups and copies defeat shredding** (backup operator, attacker, restore mistakes) · H · M
 - *Mitigation:* key store backups are short-lived and purged; the KEK is never in the same backup set as the ciphertext or key store; payload backups are unreadable without keys. **After any restore, replay every `record_shredded` event from the ledger and destroy those records again**: the ledger doubles as the shred log.
 - *Residual:* medium. SSD wear-levelling, journaling filesystems, exports and screenshots are not covered.
-- *Enforcement:* Planned test (Patch 07 limits doc; a restore-then-reshred test is proposed); Review (Patch 20 restore drill).
+- *Enforcement:* Active (partial: `read_payload` refuses a record the ledger says was shredded and `nancy shred replay` destroys again what a restore put back, both tested in `tests/shred_lifecycle.rs`; limits are in `docs/security/shredding-limits.md`; nothing reaches a backup that nobody restores); Review (Patch 20 restore drill).
 
 **I7. Insider misuse or coercion of a custodian** · H · M
 - *Mitigation:* role separation, two-person rule for promotion, no standing maintainer access to payloads or keys (target state), access logged.

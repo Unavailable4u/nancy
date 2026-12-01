@@ -9,7 +9,7 @@
 //!
 //! * [`canonical`]: canonical JSON v1, the bytes every hash is taken over.
 //! * [`entry`]: the fixed fields as validated types, and the two hash constructions.
-//! * [`store`]: create, append (locked, verified, synced) and read the head.
+//! * [`store`]: create, append (locked, verified, synced), read the head and the entries.
 //! * [`verify`]: the one verifier every command uses.
 
 pub mod canonical;
@@ -20,5 +20,5 @@ pub mod verify;
 pub use entry::{
     payload_commitment, ActorRole, CaseId, Entry, EntryError, EventType, Hex32, Timestamp,
 };
-pub use store::{Ledger, StoreError};
+pub use store::{CommitError, Ledger, StoreError};
 pub use verify::{verify_bytes, ErrorKind, Head, Report, VerifyError};

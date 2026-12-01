@@ -65,7 +65,7 @@ Nancy must never:
 ## 11. Write key material, salts, plaintext payloads or tokens to logs, error messages, panic output, test output or crash reports
 
 - **Why:** this is how keys leak in practice. Threat I5.
-- **Enforcement:** Planned test (Patch 07: key and payload types have no `Debug` or `Display`; errors checked for key bytes). Active (partial: `.gitignore` key patterns; since Patch 06, canonicalisation errors name the rule and never a key or value, tested in `src/ledger/canonical.rs`). Review.
+- **Enforcement:** Active (partial: since Patch 07, `DataKey`, `Salt` and `Kek` have no `Debug` or `Display`, so printing one does not compile, and tests in `tests/shred_lifecycle.rs` and `tests/shred_cli.rs` plant marker strings and check that errors and CLI output never contain a key, salt, nonce, plaintext or ciphertext marker; it does not cover a new type someone adds without those derives left off, or output written by code outside the tests). Active (partial: `.gitignore` key patterns; since Patch 06, canonicalisation errors name the rule and never a key or value, tested in `src/ledger/canonical.rs`). Review.
 
 ## 12. Send reporter-derived data or case metadata to a third-party service
 
@@ -90,12 +90,12 @@ Nancy must never:
 ## 15. Keep the KEK in the same place, or the same backup set, as the data it protects
 
 - **Why:** otherwise one theft or one restore undoes the encryption. Threats I5, I6.
-- **Enforcement:** Review (Patch 20 operations manual and restore drill). Policy only until then.
+- **Enforcement:** Active (partial: `Kek::load` refuses a KEK file that group or others can access, and the demo and CLI help keep the KEK in its own directory; nothing stops someone placing the KEK in a backup set). Review (Patch 20 operations manual and restore drill). Policy only otherwise.
 
 ## 16. Commit key material, key stores, ledgers or payload stores to git
 
 - **Why:** git history is permanent. Threat I5.
-- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook now also runs in the `guard` CI job, and `scripts/check-no-forbidden-files.sh` checks the tracked file names; neither can see key material saved under an ordinary name or in a format the hook does not recognise). Review (PR template). Patch 06 added `*.ledger.jsonl` to `.gitignore` and to the tracked-file check; Patch 07 must do the same for the file names it chooses.
+- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook now also runs in the `guard` CI job, and `scripts/check-no-forbidden-files.sh` checks the tracked file names; neither can see key material saved under an ordinary name or in a format the hook does not recognise). Review (PR template). Patch 06 added `*.ledger.jsonl` to `.gitignore` and to the tracked-file check; Patch 07 did the same for the file names it chooses (`*.kek`, `*.enc`, `*.shredded`, `keystore.meta`, `payloads.meta`, `payloads/`).
 
 ## 17. Let a record the risk checklist flagged pass without a logged override
 

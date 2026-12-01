@@ -321,3 +321,151 @@ fn concurrent_appends_from_threads_keep_the_chain_intact() {
     assert!(report.is_ok(), "{:?}", report.error);
     assert_eq!(report.entries as usize, 1 + THREADS * PER_THREAD);
 }
+
+// ---- Patch 07 hooks: `append_committing` and `entries` ----
+
+#[test]
+fn append_committing_hands_over_the_seq_the_entry_will_get() {
+    let dir = scratch();
+    let ledger = Ledger::init(dir.path().join("c.ledger.jsonl")).unwrap();
+    append(&ledger, EventType::Reported, "first");
+    let mut seen = None;
+    let entry = ledger
+        .append_committing(
+            CaseId::random().unwrap(),
+            EventType::Promoted,
+            ActorRole::Custodian,
+            |seq| {
+                seen = Some(seq);
+                Ok::<_, std::convert::Infallible>(commitment("made after the seq was known"))
+            },
+        )
+        .unwrap();
+    assert_eq!(seen, Some(2));
+    assert_eq!(entry.seq, 2);
+    assert_eq!(
+        entry.payload_commitment,
+        commitment("made after the seq was known")
+    );
+    assert!(ledger.verify().unwrap().is_ok());
+}
+
+#[test]
+fn append_committing_appends_nothing_when_the_closure_fails() {
+    let dir = scratch();
+    let path = dir.path().join("c.ledger.jsonl");
+    let ledger = Ledger::init(&path).unwrap();
+    let before = fs::read(&path).unwrap();
+    let result = ledger.append_committing(
+        CaseId::random().unwrap(),
+        EventType::Promoted,
+        ActorRole::Custodian,
+        |_| Err::<nancy::ledger::Hex32, _>("the caller's step failed"),
+    );
+    assert!(matches!(
+        result,
+        Err(nancy::ledger::CommitError::Commit(
+            "the caller's step failed"
+        ))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), before);
+}
+
+#[test]
+fn append_committing_does_not_run_the_closure_on_a_broken_ledger() {
+    let dir = scratch();
+    let path = dir.path().join("c.ledger.jsonl");
+    let ledger = Ledger::init(&path).unwrap();
+    fs::write(&path, b"not a ledger\n").unwrap();
+    let mut ran = false;
+    let result = ledger.append_committing(
+        CaseId::random().unwrap(),
+        EventType::Promoted,
+        ActorRole::Custodian,
+        |_| {
+            ran = true;
+            Ok::<_, std::convert::Infallible>(commitment("x"))
+        },
+    );
+    assert!(matches!(result, Err(nancy::ledger::CommitError::Store(_))));
+    assert!(
+        !ran,
+        "the closure ran against a ledger that does not verify"
+    );
+}
+
+#[test]
+fn append_committing_refuses_the_genesis_event_without_running_the_closure() {
+    let dir = scratch();
+    let ledger = Ledger::init(dir.path().join("c.ledger.jsonl")).unwrap();
+    let mut ran = false;
+    let result = ledger.append_committing(
+        CaseId::random().unwrap(),
+        EventType::LedgerInitialised,
+        ActorRole::System,
+        |_| {
+            ran = true;
+            Ok::<_, std::convert::Infallible>(commitment("x"))
+        },
+    );
+    assert!(result.is_err());
+    assert!(!ran);
+}
+
+#[test]
+fn concurrent_committing_appends_each_see_a_distinct_seq() {
+    let dir = scratch();
+    let ledger = Arc::new(Ledger::init(dir.path().join("c.ledger.jsonl")).unwrap());
+    let handles: Vec<_> = (0..8)
+        .map(|_| {
+            let ledger = Arc::clone(&ledger);
+            thread::spawn(move || {
+                let mut seen = 0;
+                let entry = ledger
+                    .append_committing(
+                        CaseId::random().unwrap(),
+                        EventType::Promoted,
+                        ActorRole::Custodian,
+                        |seq| {
+                            seen = seq;
+                            Ok::<_, std::convert::Infallible>(commitment(&format!("c{seq}")))
+                        },
+                    )
+                    .unwrap();
+                assert_eq!(
+                    seen, entry.seq,
+                    "the seq handed over is not the seq written"
+                );
+                entry.seq
+            })
+        })
+        .collect();
+    let mut seqs: Vec<u64> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+    seqs.sort_unstable();
+    assert_eq!(seqs, (1..=8).collect::<Vec<_>>());
+    assert!(ledger.verify().unwrap().is_ok());
+}
+
+#[test]
+fn entries_returns_every_entry_in_order_and_refuses_a_broken_ledger() {
+    let dir = scratch();
+    let path = dir.path().join("e.ledger.jsonl");
+    let ledger = Ledger::init(&path).unwrap();
+    let a = append(&ledger, EventType::Reported, "a");
+    let b = append(&ledger, EventType::Triaged, "b");
+    let entries = ledger.entries().unwrap();
+    assert_eq!(entries.len(), 3);
+    assert_eq!(entries[0].event_type, EventType::LedgerInitialised);
+    assert_eq!(entries[1], a);
+    assert_eq!(entries[2], b);
+    assert_eq!(
+        entries.last().unwrap().entry_hash,
+        ledger.head().unwrap().entry_hash
+    );
+
+    let mut raw = fs::read(&path).unwrap();
+    let middle = raw.len() / 2;
+    raw[middle] ^= 1;
+    fs::write(&path, raw).unwrap();
+    assert!(ledger.entries().is_err());
+}
