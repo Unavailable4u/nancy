@@ -8,6 +8,7 @@ use std::process::ExitCode;
 use clap::{Args, Parser, Subcommand};
 
 use crate::cases::{self, summary as case_summary, validate as case_validate};
+use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
 use crate::taxonomy::{self, build, validate};
 use crate::VERSION;
 
@@ -33,6 +34,95 @@ pub enum Command {
     Taxonomy(TaxonomyArgs),
     /// Work with the public case seed set.
     Cases(CasesArgs),
+    /// Work with the tamper-evident case ledger.
+    Ledger(LedgerArgs),
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct LedgerArgs {
+    #[command(subcommand)]
+    pub command: LedgerCommand,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum LedgerCommand {
+    /// Create a new ledger file holding only its genesis entry. Refuses to overwrite a file.
+    Init {
+        /// Where to create the ledger (a `.jsonl` file, kept out of git).
+        path: PathBuf,
+    },
+    /// Append one entry. Verifies the whole ledger first and refuses if it does not verify.
+    Append {
+        /// The ledger file.
+        path: PathBuf,
+        /// The case, as an opaque random UUID version 4 (see `nancy ledger new-case-id`).
+        #[arg(long, value_parser = parse_case_id)]
+        case_id: CaseId,
+        /// What happened.
+        #[arg(long = "event", value_parser = parse_event)]
+        event: EventType,
+        /// Who acted, as a role and never a name.
+        #[arg(long = "role", value_parser = parse_role)]
+        role: ActorRole,
+        /// The payload commitment: 64 lowercase hex characters (SHA-256). Never the payload.
+        #[arg(long = "commitment", value_parser = parse_commitment)]
+        commitment: Hex32,
+    },
+    /// Check every rule of the format. Exits with code 1 and names the first bad entry if any
+    /// rule fails. Cannot see entries cut off the end; compare `head` with a copy kept elsewhere.
+    Verify {
+        /// The ledger file.
+        path: PathBuf,
+    },
+    /// Print the head (last entry): the `seq` and `entry_hash` to publish or anchor. Verifies the
+    /// whole ledger first and refuses if it does not verify.
+    Head {
+        /// The ledger file.
+        path: PathBuf,
+    },
+    /// Print a new random case id (UUID version 4) from the operating system's random source.
+    NewCaseId,
+}
+
+fn parse_case_id(text: &str) -> Result<CaseId, String> {
+    text.parse().map_err(|_| {
+        "a case id is a lowercase random UUID version 4, such as \
+         9f2c1b7a-3d4e-4a5b-8c6d-7e8f9a0b1c2d (make one with `nancy ledger new-case-id`; \
+         never derive it from a receipt or report id)"
+            .to_string()
+    })
+}
+
+fn parse_event(text: &str) -> Result<EventType, String> {
+    match text.parse::<EventType>() {
+        Ok(event) if event != EventType::LedgerInitialised => Ok(event),
+        _ => {
+            let names: Vec<&str> = EventType::ALL
+                .iter()
+                .filter(|event| **event != EventType::LedgerInitialised)
+                .map(|event| event.as_str())
+                .collect();
+            Err(format!(
+                "unknown event; expected one of: {}",
+                names.join(", ")
+            ))
+        }
+    }
+}
+
+fn parse_role(text: &str) -> Result<ActorRole, String> {
+    text.parse().map_err(|_| {
+        let names: Vec<&str> = ActorRole::ALL.iter().map(|role| role.as_str()).collect();
+        format!(
+            "unknown role; expected one of: {} (roles, not names)",
+            names.join(", ")
+        )
+    })
+}
+
+fn parse_commitment(text: &str) -> Result<Hex32, String> {
+    text.parse()
+        .map_err(|_| "a commitment is 64 lowercase hex characters (a SHA-256 value)".to_string())
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -131,6 +221,120 @@ where
             CasesCommand::Validate { path, taxonomy } => run_cases_validate(&path, &taxonomy),
             CasesCommand::Summary { path, taxonomy } => run_cases_summary(&path, &taxonomy),
         },
+        Command::Ledger(args) => run_ledger(args.command),
+    }
+}
+
+fn run_ledger(command: LedgerCommand) -> ExitCode {
+    match command {
+        LedgerCommand::Init { path } => run_ledger_init(&path),
+        LedgerCommand::Append {
+            path,
+            case_id,
+            event,
+            role,
+            commitment,
+        } => run_ledger_append(&path, case_id, event, role, commitment),
+        LedgerCommand::Verify { path } => run_ledger_verify(&path),
+        LedgerCommand::Head { path } => run_ledger_head(&path),
+        LedgerCommand::NewCaseId => match CaseId::random() {
+            Ok(id) => {
+                println!("{id}");
+                ExitCode::SUCCESS
+            }
+            Err(_) => ledger_failure(&StoreError::RandomUnavailable),
+        },
+    }
+}
+
+fn ledger_failure(err: &StoreError) -> ExitCode {
+    eprintln!("error: {err}");
+    ExitCode::from(1)
+}
+
+fn run_ledger_init(path: &std::path::Path) -> ExitCode {
+    let ledger = match Ledger::init(path) {
+        Ok(ledger) => ledger,
+        Err(err) => return ledger_failure(&err),
+    };
+    match ledger.head() {
+        Ok(head) => {
+            println!("ledger created at {}", path.display());
+            println!("head: seq {} entry_hash {}", head.seq, head.entry_hash);
+            ExitCode::SUCCESS
+        }
+        Err(err) => ledger_failure(&err),
+    }
+}
+
+fn run_ledger_append(
+    path: &std::path::Path,
+    case_id: CaseId,
+    event: EventType,
+    role: ActorRole,
+    commitment: Hex32,
+) -> ExitCode {
+    match Ledger::open(path).append(case_id, event, role, commitment) {
+        Ok(entry) => {
+            println!(
+                "appended seq {} ({}) to {}",
+                entry.seq,
+                entry.event_type,
+                path.display()
+            );
+            println!("head: seq {} entry_hash {}", entry.seq, entry.entry_hash);
+            ExitCode::SUCCESS
+        }
+        Err(err) => {
+            if matches!(err, StoreError::Invalid(_)) {
+                eprintln!("error: {err}");
+                eprintln!(
+                    "refusing to append to a ledger that does not verify; nothing was written"
+                );
+                return ExitCode::from(1);
+            }
+            ledger_failure(&err)
+        }
+    }
+}
+
+fn run_ledger_verify(path: &std::path::Path) -> ExitCode {
+    let report = match Ledger::open(path).verify() {
+        Ok(report) => report,
+        Err(err) => return ledger_failure(&err),
+    };
+    if let Some(err) = &report.error {
+        eprintln!("error: {err}");
+        eprintln!(
+            "ledger at {} does not verify ({} entries before the first problem)",
+            path.display(),
+            report.entries
+        );
+        return ExitCode::from(1);
+    }
+    println!(
+        "ledger at {}: {} entries, no problems found",
+        path.display(),
+        report.entries
+    );
+    if let Some(head) = report.head {
+        println!("head: seq {} entry_hash {}", head.seq, head.entry_hash);
+    }
+    println!(
+        "note: this check cannot see entries removed from the end. Compare the head above with \
+         one you published or anchored elsewhere."
+    );
+    ExitCode::SUCCESS
+}
+
+fn run_ledger_head(path: &std::path::Path) -> ExitCode {
+    match Ledger::open(path).head() {
+        Ok(head) => {
+            println!("seq: {}", head.seq);
+            println!("entry_hash: {}", head.entry_hash);
+            ExitCode::SUCCESS
+        }
+        Err(err) => ledger_failure(&err),
     }
 }
 

@@ -6,6 +6,7 @@
 
 pub mod cases;
 pub mod cli;
+pub mod ledger;
 pub mod taxonomy;
 
 /// The Nancy version, taken from `Cargo.toml`.

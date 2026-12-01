@@ -17,12 +17,12 @@ Nancy must never:
 ## 2. Store raw neural or biometric data, or any evidence file
 
 - **Why:** Nancy stores commitments and metadata only. Assets A2, A3; threat I9.
-- **Enforcement:** Planned test (Patch 06: ledger entries accept only the fixed fields; Patch 14: the `receipt hash` command streams a file and keeps only its hash). Review.
+- **Enforcement:** Active for the ledger (Patch 06: an entry has exactly nine fixed fields, and the verifier and the tests in `tests/ledger_verify.rs` reject any extra or missing field, so no content or free-text field fits). Planned test (Patch 14: the `receipt hash` command streams a file and keeps only its hash). Review.
 
 ## 3. Put a GlobaLeaks receipt, token or credential into the ledger or any log
 
 - **Why:** a receipt gives access to a report. Threats I4, I5.
-- **Enforcement:** Planned test (Patch 06: `case_id` and `actor_role` are validated types). Review (every patch touching logging). Policy only for free-form operator notes.
+- **Enforcement:** Active for the ledger (Patch 06: `case_id` is a UUID version 4, `actor_role` and `event_type` come from fixed lists, and a forged entry with a receipt-like `case_id` or a name as role fails verification; the ledger has no free-text field at all). Review (every patch touching logging). Policy only for free-form operator notes elsewhere.
 
 ## 4. Export anything from the intake tool without a named human approving that record
 
@@ -55,7 +55,7 @@ Nancy must never:
 
 - **What counts:** report id, receipt, tip id, user id, or a hash of any of them, and any table mapping between the two systems.
 - **Why:** it voids the intake tool's identity separation. Threats I3, I4. Patch 12's drift report must be designed without such a mapping.
-- **Enforcement:** Planned test (Patch 06: `case_id` can be constructed only from a random source). Review (Patch 12 design).
+- **Enforcement:** Active (partial: since Patch 06 the only way to create a `CaseId` is `CaseId::random()`, which uses operating-system randomness, and reading an existing id checks that it is a UUID version 4; a shape check cannot show that an id was not derived from a receipt, so that part is Review). Review (Patch 12 design; any code that parses a `case_id` from outside).
 
 ## 10. Accept free text from reporters into any Nancy record
 
@@ -65,7 +65,7 @@ Nancy must never:
 ## 11. Write key material, salts, plaintext payloads or tokens to logs, error messages, panic output, test output or crash reports
 
 - **Why:** this is how keys leak in practice. Threat I5.
-- **Enforcement:** Planned test (Patch 07: key and payload types have no `Debug` or `Display`; errors checked for key bytes). Active (partial: `.gitignore` key patterns). Review.
+- **Enforcement:** Planned test (Patch 07: key and payload types have no `Debug` or `Display`; errors checked for key bytes). Active (partial: `.gitignore` key patterns; since Patch 06, canonicalisation errors name the rule and never a key or value, tested in `src/ledger/canonical.rs`). Review.
 
 ## 12. Send reporter-derived data or case metadata to a third-party service
 
@@ -95,7 +95,7 @@ Nancy must never:
 ## 16. Commit key material, key stores, ledgers or payload stores to git
 
 - **Why:** git history is permanent. Threat I5.
-- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook now also runs in the `guard` CI job, and `scripts/check-no-forbidden-files.sh` checks the tracked file names; neither can see key material saved under an ordinary name or in a format the hook does not recognise). Review (PR template). Patches 06 and 07 must extend `.gitignore` to the file names they choose.
+- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook now also runs in the `guard` CI job, and `scripts/check-no-forbidden-files.sh` checks the tracked file names; neither can see key material saved under an ordinary name or in a format the hook does not recognise). Review (PR template). Patch 06 added `*.ledger.jsonl` to `.gitignore` and to the tracked-file check; Patch 07 must do the same for the file names it chooses.
 
 ## 17. Let a record the risk checklist flagged pass without a logged override
 

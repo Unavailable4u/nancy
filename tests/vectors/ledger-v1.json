@@ -1,0 +1,134 @@
+{
+  "format": "nancy-ledger-vectors",
+  "version": 1,
+  "about": "Shared test vectors for ADR-0003 (ledger format v1). 'canonical': parsing 'input' and writing canonical JSON must give 'expected' exactly. 'rejected': canonicalisation must fail (or the text must not parse). 'entry_hashes': SHA-256 of 'nancy:ledger:v1\\n' + canonical(body). 'commitments': SHA-256 of 'nancy:commit:v1\\n' + salt + canonical(payload). Synthetic data only; expected values were produced by scripts/verify_ledger.py and checked with jq -cS and sha256sum. 'jq' is false where jq's output differs from the canonical form on purpose (jq escapes U+007F).",
+  "canonical": [
+    {
+      "name": "keys-sorted-whitespace-dropped",
+      "input": "{ \"b\" : 2,\n  \"a\" : [ 1 , 2 ],  \"c\": { \"z\": null, \"y\": true } }",
+      "expected": "{\"a\":[1,2],\"b\":2,\"c\":{\"y\":true,\"z\":null}}",
+      "jq": true
+    },
+    {
+      "name": "strings-escapes-and-unicode",
+      "input": "{\"s\":\"line\\nbreak \\\"q\\\" back\\\\slash \\/ tab\\t ctrl\\u0001 caf\\u00e9 \\ud83d\\ude00\",\"e\":\"\"}",
+      "expected": "{\"e\":\"\",\"s\":\"line\\nbreak \\\"q\\\" back\\\\slash / tab\\t ctrl\\u0001 caf\u00e9 \ud83d\ude00\"}",
+      "jq": true
+    },
+    {
+      "name": "integers-bools-null-empties",
+      "input": "[0,-5,9007199254740991,-9007199254740991,true,false,null,{},[],\"\"]",
+      "expected": "[0,-5,9007199254740991,-9007199254740991,true,false,null,{},[],\"\"]",
+      "jq": true
+    },
+    {
+      "name": "key-order-is-code-point-order",
+      "input": "{\"\\ud83d\\ude00\":2,\"\\uffff\":1,\"a\":0}",
+      "expected": "{\"a\":0,\"\uffff\":1,\"\ud83d\ude00\":2}",
+      "jq": true
+    },
+    {
+      "name": "del-is-not-escaped",
+      "input": "{\"k\":\"a\\u007fb\"}",
+      "expected": "{\"k\":\"a\u007fb\"}",
+      "jq": false
+    },
+    {
+      "name": "nested",
+      "input": "{\"outer\":{\"b\":[{\"y\":1,\"x\":2}],\"a\":{}}}",
+      "expected": "{\"outer\":{\"a\":{},\"b\":[{\"x\":2,\"y\":1}]}}",
+      "jq": true
+    }
+  ],
+  "rejected": [
+    {
+      "name": "float-with-fraction",
+      "input": "{\"score\":0.5}",
+      "reason": "float"
+    },
+    {
+      "name": "whole-number-float",
+      "input": "1.0",
+      "reason": "float"
+    },
+    {
+      "name": "exponent",
+      "input": "1e2",
+      "reason": "float"
+    },
+    {
+      "name": "negative-zero",
+      "input": "-0",
+      "reason": "float"
+    },
+    {
+      "name": "integer-above-2^53-1",
+      "input": "9007199254740992",
+      "reason": "out of range"
+    },
+    {
+      "name": "integer-below-minus-(2^53-1)",
+      "input": "-9007199254740992",
+      "reason": "out of range"
+    },
+    {
+      "name": "nan",
+      "input": "NaN",
+      "reason": "not JSON"
+    }
+  ],
+  "entry_hashes": [
+    {
+      "name": "genesis",
+      "body": {
+        "v": 1,
+        "seq": 0,
+        "ts": "2026-01-01T00:00:00Z",
+        "case_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "event_type": "ledger_initialised",
+        "actor_role": "system",
+        "payload_commitment": "0000000000000000000000000000000000000000000000000000000000000000",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "entry_hash": "4d8bff4773163427e77bd514f58cf65d1cbab4217d5c4ea1b2f291d732d484c1"
+    },
+    {
+      "name": "second-entry-chained-to-genesis",
+      "body": {
+        "v": 1,
+        "seq": 1,
+        "ts": "2026-01-01T00:00:05Z",
+        "case_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+        "event_type": "reported",
+        "actor_role": "recipient",
+        "payload_commitment": "6e5481d4b52410a6e68340e9cdb3c773896b255ec684022019a60429563fccc8",
+        "prev_hash": "4d8bff4773163427e77bd514f58cf65d1cbab4217d5c4ea1b2f291d732d484c1"
+      },
+      "entry_hash": "ed08e2654c962dad55c7576572e6651eb37daccfd513b03f745110c92527f90b"
+    }
+  ],
+  "commitments": [
+    {
+      "name": "commitment-1",
+      "salt_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "payload": {
+        "decision": "route-a",
+        "n": 1
+      },
+      "commitment": "6e5481d4b52410a6e68340e9cdb3c773896b255ec684022019a60429563fccc8"
+    },
+    {
+      "name": "commitment-2",
+      "salt_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "payload": {
+        "outcome": "attested",
+        "parties": [
+          "recipient",
+          "custodian"
+        ],
+        "year": 2026
+      },
+      "commitment": "8bf81ab78a18b55b595b12dd299f9ff2d749ba0dfed5a69370ef582e6e007787"
+    }
+  ]
+}

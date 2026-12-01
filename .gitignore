@@ -10,6 +10,8 @@ data/private/
 .env*
 keystore/
 ledger.jsonl
+*.ledger.jsonl
 *.sqlite
 *.db
 *.patch
+__pycache__/

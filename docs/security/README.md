@@ -4,6 +4,7 @@ Written in Patch 02, expanded in Patch 20.
 
 - [`threat-model.md`](threat-model.md): assets, actors, trust boundaries, threats with mitigation and enforcement, legal compulsion, incident response, what we do not claim. Started from [`threat-model-outline.md`](threat-model-outline.md), which stays as the template.
 - [`data-protection-design.md`](data-protection-design.md): every stored item with purpose, class, location, retention, destruction and readers; small-count and rare-case rules.
+- [`ledger-guarantees.md`](ledger-guarantees.md): what the case ledger does and does not prove, including the truncation limit.
 - [`red-lines.md`](red-lines.md): things Nancy must never do, each with an enforcement note.
 - [`review-log.md`](review-log.md): the external reviewer's brief and comments log. No external review has happened yet.
 

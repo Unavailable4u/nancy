@@ -24,8 +24,13 @@ serde = { version = "1", features = ["derive"] }
 serde-saphyr = { version = "2.2", default-features = false, features = ["deserialize"] }
 # Generated JSON (schema, questionnaire). Promoted from a dev-dependency by Patch 05, as ADR-0006 planned.
 serde_json = "1"
+# Ledger hashing (Patch 06, ADR-0003).
+sha2 = "0.11"
+# Operating-system randomness. The only source of a ledger `case_id` (red line 9), so an id cannot be
+# derived from an intake receipt. Later patches (salts, keys) can reuse it.
+getrandom = "0.4"
 # Added by later patches (see docs/decisions/ADR-0005-rust.md for the crate map):
-# sha2, aes-gcm, ed25519-dalek, zeroize, anyhow
+# aes-gcm, ed25519-dalek, zeroize, anyhow
 
 [dev-dependencies]
 # Keeps taxonomy/schema/axis.schema.json and the Rust validator from drifting apart, and checks
