@@ -78,11 +78,12 @@ fn collect(root: &Path, dir: &Path, out: &mut Vec<(String, Vec<u8>)>) {
     }
 }
 
-/// The longest legal path: every state of the lifecycle, with the repeats that happen in the world.
+/// The longest legal path of plain steps: every state of the lifecycle except `promoted`, with the
+/// repeats that happen in the world. `promoted` is written only by the promotion gate (Patch 13),
+/// which has its own tests in `tests/promotion.rs`; a plain transition refuses it.
 const FULL_PATH: &[EventType] = &[
     EventType::Reported,
     EventType::Triaged,
-    EventType::Promoted,
     EventType::LegalRouteChosen,
     EventType::RequestSent,
     EventType::ResponseReceived,
@@ -279,8 +280,8 @@ fn shredding_a_transition_record_does_not_change_the_state() {
     .unwrap();
     // The shred event is not a lifecycle step: the case is still `triaged`, and can move on.
     assert_eq!(rig.state(case), Some(State::Triaged));
-    rig.step(case, EventType::Promoted).unwrap();
-    assert_eq!(rig.state(case), Some(State::Promoted));
+    rig.step(case, EventType::LegalRouteChosen).unwrap();
+    assert_eq!(rig.state(case), Some(State::LegalRouteChosen));
     assert!(replay(&rig.ledger.entries().unwrap()).violations.is_empty());
 }
 

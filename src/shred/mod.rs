@@ -38,8 +38,9 @@ pub use keystore::{Destroyed, KeyStore, KeyStoreError, RecordKeys};
 pub use payloads::{PayloadError, PayloadStore};
 pub use secret::{DataKey, Kek, KekError, Salt};
 pub use shred::{
-    append_with_payload, append_with_payload_guarded, read_payload, record_aad, replay_shredded,
-    shred_record, Appended, GuardedError, Payload, ReplayReport, Shredded,
+    append_with_payload, append_with_payload_guarded, is_shredded, read_payload, read_payload_from,
+    record_aad, replay_shredded, shred_record, Appended, GuardedError, Payload, ReplayReport,
+    Shredded,
 };
 
 /// Names one record: the ledger entry that carries its commitment, by case and position.

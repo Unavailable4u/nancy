@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Nancy: report-to-remedy accountability tooling for mental and biometric privacy cases.
 //!
-//! Each patch adds a module here (taxonomy, cases, ledger, shred, deletion, ...) and, where needed,
+//! Each patch adds a module here (taxonomy, cases, ledger, shred, lifecycle, promotion, ...) and, where needed,
 //! a sub-command group in [`cli`].
 
 pub mod cases;
 pub mod cli;
 pub mod ledger;
 pub mod lifecycle;
+pub mod promotion;
 pub mod shred;
 pub mod taxonomy;
 

@@ -26,16 +26,17 @@ cargo run -- cases summary      # counts across the public case seed set
 ```text
 Nancy demo: synthetic data and public records only; nothing is written to the repository.
 
-[1/8] taxonomy validate    PASS     10 axes, 66 terms, no problems found; Spanish review: 66 pending, 0 done
-[2/8] cases validate       PASS     3 cases: no problems found; 10 notes
-[3/8] cases summary        PASS     3 cases (2 with limited public information), 7 source entries
-[4/8] taxonomy build       PASS     16 files; a second build is byte-identical
-[5/8] ledger demo          PASS     changed, deleted and reordered entries detected; truncation needs the anchored head
-[6/8] shred demo           PASS     shredded record unreadable, ledger still verifies (not legal deletion)
-[7/8] deletion evidence    SKIPPED  'nancy deletion' not found (Patch 08 not merged)
-[8/8] lifecycle demo       PASS     illegal steps refused, drift detected, entries that skip the state machine caught
+[1/9] taxonomy validate    PASS     10 axes, 66 terms, no problems found; Spanish review: 66 pending, 0 done
+[2/9] cases validate       PASS     3 cases: no problems found; 10 notes
+[3/9] cases summary        PASS     3 cases (2 with limited public information), 7 source entries
+[4/9] taxonomy build       PASS     16 files; a second build is byte-identical
+[5/9] ledger demo          PASS     changed, deleted and reordered entries detected; truncation needs the anchored head
+[6/9] shred demo           PASS     shredded record unreadable, ledger still verifies (not legal deletion)
+[7/9] deletion evidence    SKIPPED  'nancy deletion' not found (Patch 08 not merged)
+[8/9] lifecycle demo       PASS     illegal steps refused, drift detected, entries that skip the state machine caught
+[9/9] promotion demo       PASS     risky records blocked without an override and a second approver, refusals write nothing
 
-PASS: 7 of 8 steps ran, 1 skipped (listed above), in 1s (budget 120s)
+PASS: 8 of 9 steps ran, 1 skipped (listed above), in 1s (budget 120s)
 ```
 
 Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped until the deletion-evidence protocol (Patch 08) is merged; `NANCY_DEMO_STRICT=1` turns a skipped step into a failure. Numbers and the commands that produce them: [`docs/loi/evidence.md`](docs/loi/evidence.md).
@@ -51,12 +52,13 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Tamper-evident case ledger, its verifier and a second, independent verifier | [`src/ledger/`](src/ledger/mod.rs), [`scripts/verify_ledger.py`](scripts/verify_ledger.py), [guarantees](docs/security/ledger-guarantees.md) | Exists (Patch 06) |
 | Crypto-shredding: per-record keys, key store, payload store | [`src/shred/`](src/shred/mod.rs), [limits](docs/security/shredding-limits.md) | Exists (Patch 07) |
 | Case lifecycle: state machine, a ledger event for every step, drift report against the intake tool's status counts | [`src/lifecycle/`](src/lifecycle/mod.rs), [`deploy/globaleaks/`](deploy/globaleaks/README.md), [ADR-0008](docs/decisions/ADR-0008-case-lifecycle.md) | Draft (Patch 12). The lifecycle awaits Kamanau's sign-off; the GlobaLeaks files are synthetic and were not loaded into a running instance |
+| Promotion gate: a form with no free text, a re-identification risk checklist, a recorded override and second approver for blocked records, an audit that finds promotions written around it | [`src/promotion/`](src/promotion/mod.rs), [ADR-0009](docs/decisions/ADR-0009-promotion-gate.md) | Draft (Patch 13). The severity table, *k* and the quasi-identifiers are placeholders awaiting Kamanau; roles are labels, so a second person is recorded, not proven; **no external security review yet, so not for real reports** |
 | Crosswalks to the OECD framework, Science policy columns and Externado instruments, with an id check | [`docs/crosswalks.md`](docs/crosswalks.md), [gaps](docs/crosswalk-gaps.md) | Draft (Patch 11), unreviewed. The OECD list still needs checking against the paper. ISO/IEC 25870: nothing mapped, unpublished |
 | Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
 | Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
 | One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
 
-Later work (Patches 13 to 20: promotion gate, evidence receipts, clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
+Later work (Patches 14 to 20: evidence receipts, clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
 
 ## What Nancy does not do
 

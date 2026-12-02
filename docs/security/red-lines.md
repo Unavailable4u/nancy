@@ -28,7 +28,7 @@ Nancy must never:
 
 - **Why:** no automatic export, no scheduled job, no API pull. Threat E1.
 - **Interpretation:** a specific accountable person decides. The ledger records that person by **role**, not name; the role-to-person list is kept by Kamanau, outside Nancy.
-- **Enforcement:** Planned test (Patch 13: no code path creates a promoted record without an approval input). Review. Patch 01 found no scripted access for recipients, so the design has no automated path to protect.
+- **Enforcement:** Active (partial: since Patch 13, `nancy lifecycle transition` refuses `promoted`, and `Gate::promote` is the one code path that writes a promotion with a record. It refuses `system`, and needs a form whose decision names a second approver or the recorded exception; tests in `tests/promotion.rs` and `tests/promotion_cli.rs`. `nancy ledger append` and `nancy shred add` can still write a `promoted` event, as they can write any event; `nancy promote audit` finds such an entry because no valid record of the gate is behind it. Roles are labels, so none of this shows that a named person decided). Review. Patch 01 found no scripted access for recipients, so the design has no automated path to protect.
 
 ## 5. Publish aggregates below the suppression threshold
 
@@ -60,7 +60,7 @@ Nancy must never:
 ## 10. Accept free text from reporters into any Nancy record
 
 - **Why:** free text is the easiest route to re-identification. Threat I1; Patch 05 leaves it out of the schema on purpose.
-- **Enforcement:** Planned test (Patch 05: no free-text property in the generated schema; Patch 13: output validated against it). Policy only for staff-written notes in challenge records, which must stay free of reporter detail.
+- **Enforcement:** Active for the promotion form (Patch 13: the form has no field that takes text, every value must be an active taxonomy term, the finished record is validated against the incident schema before it is sealed, and no error message quotes what was typed; tests in `tests/promotion.rs`). Planned test (Patch 05: no free-text property in the generated schema). Policy only for staff-written notes in challenge records, which must stay free of reporter detail.
 
 ## 11. Write key material, salts, plaintext payloads or tokens to logs, error messages, panic output, test output or crash reports
 
@@ -100,4 +100,4 @@ Nancy must never:
 ## 17. Let a record the risk checklist flagged pass without a logged override
 
 - **Why:** an unlogged exception is how a rare case gets published. Threats I1, E2.
-- **Enforcement:** Planned test (Patch 13: a blocked record cannot be promoted without an override; the override is a ledger event by role with a second approver). Review (overrides read at each release).
+- **Enforcement:** Active (partial: since Patch 13 a blocked record cannot be promoted without an override and a second approver in a human role other than the proposer's, and a flagged one needs a recorded confirmation per item; a refusal writes nothing; tests in `tests/promotion.rs`. The override and the roles are recorded in the sealed record that the `promoted` entry commits to, **not as a separate ledger event**, because a new event type changes the ledger format (ADR-0009, open question 37); they are lost if the record is shredded. The recipient's answers to the three checklist questions are taken as given). Review (overrides read at each release with `nancy promote audit`).

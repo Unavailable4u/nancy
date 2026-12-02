@@ -8,7 +8,8 @@
 #   NANCY="cargo run --quiet --" bash examples/demo_all.sh
 #
 # Steps: taxonomy validation, case validation and summary, taxonomy build (twice, compared),
-# ledger demo with tamper detection, shred demo, deletion-evidence examples, lifecycle demo.
+# ledger demo with tamper detection, shred demo, deletion-evidence examples, lifecycle demo,
+# promotion demo.
 #
 # Settings (environment):
 #   NANCY_DEMO_VERBOSE=1       show the full output of every step
@@ -48,7 +49,7 @@ del_complete=$deletion_dir/attestation.complete.json
 del_incomplete=$deletion_dir/attestation.incomplete.json
 del_forged=$deletion_dir/attestation.forged.json
 
-total=8
+total=9
 step=0
 skipped=0
 label=""
@@ -146,6 +147,13 @@ begin "lifecycle demo"
 bash "$here/lifecycle_demo.sh" > "$log" 2>&1 || fail "the lifecycle demo failed"
 case "$(tail -n 1 "$log")" in PASS:*) ;; *) fail "the lifecycle demo did not end with a PASS line" ;; esac
 pass "illegal steps refused, drift detected, entries that skip the state machine caught"
+
+# 9. Promotion demo (Patch 13): blocked records need an override and a second approver, refusals
+#    write nothing, a promotion written around the gate is found.
+begin "promotion demo"
+bash "$here/promotion_demo.sh" > "$log" 2>&1 || fail "the promotion demo failed"
+case "$(tail -n 1 "$log")" in PASS:*) ;; *) fail "the promotion demo did not end with a PASS line" ;; esac
+pass "risky records blocked without an override and a second approver, refusals write nothing"
 
 elapsed=$SECONDS
 echo

@@ -53,6 +53,9 @@ pub struct Recorded {
 pub enum LifecycleError {
     /// The state machine refused the step. Nothing was stored or appended.
     Refused(TransitionError),
+    /// `promoted` is not an ordinary step (Patch 13): it is written only by the promotion gate,
+    /// which records the risk checklist and who approved. Nothing was stored or appended.
+    PromotionNeedsGate,
     /// The step was allowed, but the ledger or a store failed.
     Shred(ShredError),
 }
@@ -61,6 +64,12 @@ impl fmt::Display for LifecycleError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             LifecycleError::Refused(err) => err.fmt(f),
+            LifecycleError::PromotionNeedsGate => write!(
+                f,
+                "`promoted` is not recorded as a plain step: it turns a confidential report into \
+                 a de-identified record, so it goes through the promotion gate, which checks the \
+                 risks and records who approved (`nancy promote add`)"
+            ),
             LifecycleError::Shred(err) => err.fmt(f),
         }
     }
@@ -77,6 +86,9 @@ impl std::error::Error for LifecycleError {}
 ///
 /// `role` is a label, not an authenticated identity (ADR-0003). Which role may take which step is
 /// not enforced here; it is an open question for Kamanau (ADR-0008).
+///
+/// `promoted` is the one step this function refuses (Patch 13, [`LifecycleError::PromotionNeedsGate`]):
+/// the promotion gate in [`crate::promotion`] writes it, with its own record.
 pub fn record_transition(
     ledger: &Ledger,
     keystore: &KeyStore,
@@ -89,6 +101,10 @@ pub fn record_transition(
     let to = State::from_event(event).ok_or(LifecycleError::Refused(
         TransitionError::NotALifecycleEvent(event),
     ))?;
+    // Red lines 4 and 17: no code path makes a promoted record without the gate's approval input.
+    if to == State::Promoted {
+        return Err(LifecycleError::PromotionNeedsGate);
+    }
     let mut from_state: Option<State> = None;
     let appended = append_with_payload_guarded(
         ledger,

@@ -10,6 +10,7 @@ use clap::{Args, Parser, Subcommand};
 use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
 use crate::lifecycle::{self, intake as lifecycle_intake};
+use crate::promotion::{self, Gate, PromotionError};
 use crate::shred::{self, KeyStore, PayloadStore, RecordId, ShredError};
 use crate::taxonomy::{self, build, crosswalk, validate};
 use crate::VERSION;
@@ -42,6 +43,76 @@ pub enum Command {
     Shred(ShredArgs),
     /// Work with the case lifecycle: record a step, show states, check drift from the intake tool.
     Lifecycle(LifecycleArgs),
+    /// Work with the promotion gate: turn a confidential report into a de-identified record, after
+    /// a risk checklist and a recorded decision.
+    Promote(PromoteArgs),
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct PromoteArgs {
+    #[command(subcommand)]
+    pub command: PromoteCommand,
+}
+
+/// What `promote check` and `promote add` share: the ledger, the stores, the case, who is acting,
+/// and the form. The form is read from a file or from standard input, never from an argument:
+/// an argument ends up in the shell history, and the form is the record before it is encrypted.
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct PromoteInput {
+    /// The ledger file.
+    pub ledger: PathBuf,
+    #[command(flatten)]
+    pub stores: StoreArgs,
+    /// The case, as an opaque random UUID version 4. It must be `triaged`.
+    #[arg(long, value_parser = parse_case_id)]
+    pub case_id: CaseId,
+    /// Who is promoting, as a role and never a name. `system` is refused: a person decides.
+    #[arg(long = "role", value_parser = parse_role, default_value = "recipient")]
+    pub role: ActorRole,
+    /// The filled-in form as JSON (see `nancy promote template`), or `-` for standard input.
+    /// Prefer `-`: a form saved as a file is a plaintext copy of the record on disk, which the
+    /// data-protection design says must not exist.
+    #[arg(long)]
+    pub form: PathBuf,
+    /// Taxonomy directory the form is read against.
+    #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+    pub taxonomy: PathBuf,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum PromoteCommand {
+    /// Print an empty form as JSON on standard output, and the allowed values of every field on
+    /// standard error. Every question is `null`, so a form left unfilled is refused.
+    Template {
+        /// Taxonomy directory the form is built from.
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+    },
+    /// A dry run of `add`: validate the form, run the risk checklist and say what the decision
+    /// still lacks. Writes nothing. Exits with code 1 if `add` would refuse.
+    Check {
+        #[command(flatten)]
+        input: PromoteInput,
+    },
+    /// Promote: check the form, the risks and the decision, then seal the de-identified record as
+    /// the payload of a `promoted` ledger entry. The check and the append are one atomic action.
+    /// A refusal writes nothing.
+    Add {
+        #[command(flatten)]
+        input: PromoteInput,
+    },
+    /// Check every `promoted` entry in the ledger is backed by a valid record of the gate, and list
+    /// the overrides to read at each release. Needs the KEK. Exits with code 1 if an entry is not
+    /// backed, which is how a promotion written around the gate shows up.
+    Audit {
+        /// The ledger file.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+        /// Taxonomy directory the records are checked against (the version they were made with).
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+    },
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -376,6 +447,7 @@ where
         Command::Ledger(args) => run_ledger(args.command),
         Command::Shred(args) => run_shred(args.command),
         Command::Lifecycle(args) => run_lifecycle(args.command),
+        Command::Promote(args) => run_promote(args.command),
     }
 }
 
@@ -423,7 +495,8 @@ fn run_lifecycle_transition(
             println!("head: seq {} entry_hash {}", entry.seq, entry.entry_hash);
             ExitCode::SUCCESS
         }
-        Err(lifecycle::LifecycleError::Refused(err)) => {
+        Err(err @ lifecycle::LifecycleError::Refused(_))
+        | Err(err @ lifecycle::LifecycleError::PromotionNeedsGate) => {
             eprintln!("error: refused: {err}");
             eprintln!("nothing was stored or appended");
             ExitCode::from(1)
@@ -465,6 +538,278 @@ fn run_lifecycle_status(ledger_path: &std::path::Path) -> ExitCode {
         replayed.violations.len()
     );
     ExitCode::from(1)
+}
+
+/// The largest form `promote` will read. A form is a few hundred bytes; anything near this size
+/// is not one.
+const MAX_FORM_LEN: u64 = 64 * 1024;
+
+fn run_promote(command: PromoteCommand) -> ExitCode {
+    match command {
+        PromoteCommand::Template { taxonomy } => run_promote_template(&taxonomy),
+        PromoteCommand::Check { input } => run_promote_gate(&input, false),
+        PromoteCommand::Add { input } => run_promote_gate(&input, true),
+        PromoteCommand::Audit {
+            ledger,
+            stores,
+            taxonomy,
+        } => run_promote_audit(&ledger, &stores, &taxonomy),
+    }
+}
+
+fn compile_taxonomy(path: &std::path::Path) -> Result<build::CompiledTaxonomy, ExitCode> {
+    build::compile(path).map_err(|err| {
+        for issue in err.issues() {
+            eprintln!("error: {issue}");
+        }
+        eprintln!("error: {err}");
+        ExitCode::from(1)
+    })
+}
+
+fn run_promote_template(taxonomy_path: &std::path::Path) -> ExitCode {
+    let taxonomy = match compile_taxonomy(taxonomy_path) {
+        Ok(taxonomy) => taxonomy,
+        Err(code) => return code,
+    };
+    println!("{:#}", promotion::template(&taxonomy));
+    eprintln!("Allowed values (taxonomy {}):", taxonomy.version);
+    eprintln!("  occurred_period: a year (2026) or a year and month (2026-03), never a day");
+    for (axis, terms) in promotion::allowed_values(&taxonomy) {
+        eprintln!("  {axis}: {}", terms.join(", "));
+    }
+    eprintln!(
+        "  checklist.*: \"yes\" or \"no\", every question answered ({})",
+        promotion::CHECKLIST_FIELDS.join(", ")
+    );
+    let flags: Vec<&str> = promotion::Flag::ALL
+        .iter()
+        .map(|flag| flag.code())
+        .collect();
+    eprintln!(
+        "  decision.acknowledged / decision.overrides: flag codes ({})",
+        flags.join(", ")
+    );
+    eprintln!(
+        "  decision.second_approval: {{\"role\": \"<role>\"}} or {{\"exception\": \"{}\"}}",
+        promotion::NO_SECOND_PERSON
+    );
+    eprintln!(
+        "There is no field for text. Fill the form in and pipe it to `nancy promote check ... \
+         --form -`; do not save a filled-in form to disk."
+    );
+    ExitCode::SUCCESS
+}
+
+/// Read the form from a file or standard input, refusing anything larger than a form can be.
+fn read_form_input(path: &std::path::Path) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+
+    let limit = MAX_FORM_LEN + 1;
+    let mut raw = Vec::new();
+    let read = if path == std::path::Path::new("-") {
+        std::io::stdin().lock().take(limit).read_to_end(&mut raw)
+    } else {
+        std::fs::File::open(path).and_then(|file| file.take(limit).read_to_end(&mut raw))
+    };
+    read.map_err(|err| format!("cannot read the form: {err}"))?;
+    if raw.len() as u64 >= limit {
+        return Err(format!(
+            "the form is larger than {MAX_FORM_LEN} bytes; it holds taxonomy values and nothing else"
+        ));
+    }
+    Ok(raw)
+}
+
+fn print_assessment(assessment: &promotion::Assessment) {
+    println!(
+        "risk checklist (k = {}, a placeholder until Patch 18 sets it with Kamanau):",
+        assessment.k
+    );
+    if assessment.flags.is_empty() {
+        println!("  no flag raised");
+    }
+    for flag in &assessment.flags {
+        println!(
+            "  {:<8} {:<17} ({}) {}",
+            flag.severity().to_string().to_uppercase(),
+            flag.code(),
+            flag.rule(),
+            flag.describe()
+        );
+    }
+    println!(
+        "  {} earlier promoted record(s) compared; with this one, {} share its combination of \
+         period, affected group, context and harm type",
+        assessment.compared, assessment.group_size
+    );
+    if assessment.unreadable > 0 {
+        println!(
+            "  {} earlier promoted entries could not be read or failed the audit checks and were \
+             not compared; that can only add flags. Run `nancy promote audit`.",
+            assessment.unreadable
+        );
+    }
+    println!(
+        "note: while few records exist every record is rare, so nothing is publishable at first \
+         (data-protection design, SC-3)."
+    );
+}
+
+fn run_promote_gate(input: &PromoteInput, write: bool) -> ExitCode {
+    let taxonomy = match compile_taxonomy(&input.taxonomy) {
+        Ok(taxonomy) => taxonomy,
+        Err(code) => return code,
+    };
+    let raw = match read_form_input(&input.form) {
+        Ok(raw) => zeroize::Zeroizing::new(raw),
+        Err(message) => {
+            eprintln!("error: {message}");
+            return ExitCode::from(1);
+        }
+    };
+    // Say where the JSON is wrong, never what it says (red line 11).
+    let value: serde_json::Value = match serde_json::from_slice(&raw) {
+        Ok(value) => value,
+        Err(err) => {
+            eprintln!(
+                "error: the form is not valid JSON (line {}, column {})",
+                err.line(),
+                err.column()
+            );
+            return ExitCode::from(1);
+        }
+    };
+    let form = match promotion::Form::parse(&taxonomy, &value) {
+        Ok(form) => form,
+        Err(err) => {
+            eprintln!("error: {err}");
+            eprintln!("nothing was stored or appended");
+            return ExitCode::from(1);
+        }
+    };
+    let (keys, payloads) = match open_stores(&input.stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    let ledger = Ledger::open(&input.ledger);
+    let gate = Gate::new(&ledger, &keys, &payloads, &taxonomy);
+
+    if !write {
+        return match gate.check(input.case_id, input.role, &form) {
+            Ok(evaluation) => {
+                print_assessment(&evaluation.assessment);
+                if evaluation.issues.is_empty() {
+                    println!("`nancy promote add` would accept this form. Nothing was written.");
+                    ExitCode::SUCCESS
+                } else {
+                    println!("`nancy promote add` would refuse this form. The decision lacks:");
+                    for issue in &evaluation.issues {
+                        println!("  {issue}");
+                    }
+                    println!("Nothing was written.");
+                    ExitCode::from(1)
+                }
+            }
+            Err(err) => promote_refusal(&err),
+        };
+    }
+
+    match gate.promote(input.case_id, input.role, &form) {
+        Ok(done) => {
+            let entry = &done.appended.entry;
+            match done.from {
+                Some(from) => println!("case {}: {from} -> promoted", input.case_id),
+                None => println!("case {}: promoted", input.case_id),
+            }
+            print_assessment(&done.assessment);
+            println!(
+                "appended seq {} ({}) to {}",
+                entry.seq,
+                entry.event_type,
+                input.ledger.display()
+            );
+            println!("record id: {}", done.appended.record);
+            println!("head: seq {} entry_hash {}", entry.seq, entry.entry_hash);
+            println!(
+                "The decision, and the roles of the two people, are in the sealed record. Roles \
+                 are labels: nothing here shows that two different people were involved."
+            );
+            ExitCode::SUCCESS
+        }
+        Err(err) => promote_refusal(&err),
+    }
+}
+
+fn promote_refusal(err: &PromotionError) -> ExitCode {
+    eprintln!("error: refused: {err}");
+    if matches!(err, PromotionError::Shred(_) | PromotionError::Internal(_)) {
+        return ExitCode::from(1);
+    }
+    eprintln!("nothing was stored or appended");
+    ExitCode::from(1)
+}
+
+fn run_promote_audit(
+    ledger_path: &std::path::Path,
+    stores: &StoreArgs,
+    taxonomy_path: &std::path::Path,
+) -> ExitCode {
+    let taxonomy = match compile_taxonomy(taxonomy_path) {
+        Ok(taxonomy) => taxonomy,
+        Err(code) => return code,
+    };
+    let (keys, payloads) = match open_stores(stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    let ledger = Ledger::open(ledger_path);
+    let report = match Gate::new(&ledger, &keys, &payloads, &taxonomy).audit() {
+        Ok(report) => report,
+        Err(err) => return shred_failure(&err),
+    };
+    let with_problem = report
+        .problems
+        .iter()
+        .map(|found| found.seq)
+        .collect::<std::collections::BTreeSet<_>>()
+        .len();
+    println!(
+        "promoted entries in the ledger: {}; backed by a valid record of the gate: {}; shredded: {}; \
+         with a problem: {with_problem}",
+        report.promoted, report.valid, report.shredded
+    );
+    if report.overrides.is_empty() {
+        println!("no override or exception recorded");
+    } else {
+        println!("overrides and exceptions, to read at each release (red line 17):");
+        for note in &report.overrides {
+            let flags: Vec<&str> = note.overridden.iter().map(|flag| flag.code()).collect();
+            let second = note
+                .second
+                .map_or("exception: no second person".to_string(), |role| {
+                    role.to_string()
+                });
+            println!(
+                "  seq {}: promoted by {}, second approver: {second}, overrode: {}",
+                note.seq,
+                note.proposer,
+                if flags.is_empty() {
+                    "nothing".to_string()
+                } else {
+                    flags.join(", ")
+                }
+            );
+        }
+    }
+    for found in &report.problems {
+        eprintln!("error: seq {}: {}", found.seq, found.problem);
+    }
+    if report.is_clean() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    }
 }
 
 fn run_lifecycle_check_config(path: &std::path::Path) -> ExitCode {

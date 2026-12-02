@@ -193,8 +193,24 @@ pub fn read_payload(
     id: &RecordId,
 ) -> Result<Payload, ShredError> {
     let entries = ledger.entries()?;
-    let entry = payload_entry(&entries, id)?;
-    if shred_event_for(&entries, entry).is_some() {
+    read_payload_from(&entries, keystore, payloads, id)
+}
+
+/// [`read_payload`] for a caller that already holds the verified entries (Patch 13).
+///
+/// `read_payload` takes a shared lock on the ledger file. A caller that is already inside
+/// [`append_with_payload_guarded`], which holds the exclusive lock, must not call it: the second
+/// lock would wait for the first and never get it. That caller has the verified entries (the
+/// history its closure is given) and passes them here instead. `entries` must come from a ledger
+/// that verified; nothing here re-checks the chain.
+pub fn read_payload_from(
+    entries: &[Entry],
+    keystore: &KeyStore,
+    payloads: &PayloadStore,
+    id: &RecordId,
+) -> Result<Payload, ShredError> {
+    let entry = payload_entry(entries, id)?;
+    if shred_event_for(entries, entry).is_some() {
         return Err(ShredError::Shredded(*id));
     }
     let keys = match keystore.get(id) {
@@ -338,6 +354,12 @@ pub fn replay_shredded(
         }
     }
     Ok(report)
+}
+
+/// Whether the ledger says `entry`'s record was shredded: a later `record_shredded` event of the
+/// same case carries the same commitment.
+pub fn is_shredded(entries: &[Entry], entry: &Entry) -> bool {
+    shred_event_for(entries, entry).is_some()
 }
 
 /// The ledger entry a record id names, if it is one that can carry a payload.

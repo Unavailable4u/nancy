@@ -25,6 +25,16 @@ kek="$kek_dir/demo.kek"
 stores=(--keystore "$keystore" --payloads "$payloads" --kek "$kek")
 
 say() { printf '\n== %s\n' "$*"; }
+promote() { # promote CASE: `promoted` goes through the promotion gate (Patch 13); a plain step is refused
+  nancy promote add "$ledger" "${stores[@]}" --taxonomy "$here/../taxonomy/v0" \
+    --case-id "$1" --role recipient --form - >/dev/null <<'JSON'
+{"occurred_period": "2026-03", "affected_group": ["adult_consumer"], "consent_quality": [],
+ "context": ["consumer_recreational"], "data_layer": [], "harm_status": [], "harm_type": ["surveillance"],
+ "permanence": [], "regime": [], "remedy_status": [], "right_affected": [],
+ "checklist": {"public_matter": "no", "small_employer": "no", "unique_public_timing": "no"},
+ "decision": {"overrides": ["rare_combination"], "second_approval": {"role": "custodian"}}}
+JSON
+}
 nancy() { $NANCY "$@"; }
 step() { # step CASE EVENT: record one lifecycle step, quietly
   nancy lifecycle transition "$ledger" "${stores[@]}" --case-id "$1" --event "$2" --role custodian >/dev/null
@@ -44,7 +54,7 @@ a=$(nancy ledger new-case-id); b=$(nancy ledger new-case-id)
 c=$(nancy ledger new-case-id); d=$(nancy ledger new-case-id)
 for case in "$a" "$b" "$c" "$d"; do step "$case" reported; done
 for case in "$b" "$c" "$d"; do step "$case" triaged; done
-step "$b" promoted                                   # not shown in the intake tool, on purpose
+promote "$b"                                          # not shown in the intake tool, on purpose
 for case in "$c" "$d"; do step "$case" legal_route_chosen; step "$case" request_sent; done
 step "$c" attestation_received                       # external: only the ledger can show these
 step "$c" challenge_run
