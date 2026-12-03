@@ -64,3 +64,8 @@ These are not ours to decide. Collect answers in a shared note and record outcom
 40. **Which time-stamp authority, if any, should the real ledger use?** A free one is cheap and makes no promise to exist next year; a paid or qualified one costs money and may weigh more in court. Also: does Kamanau object to a third party seeing the requester's internet address, and who should hold the off-site copy of the anchors (a lawyer, a partner organisation)?
 41. **The pending time-stamping bill.** The repository note ties Bill 18286 to a time-stamping rule in Law 19.799 (in committee in June 2026). A Cámara de Diputados headline of 24 November 2026 says the Chamber approved a modernisation of the electronic-signature system; the page would not load, so nothing is known about what it contains or whether it is the same bill. What is its status and text, and would it make some authorities, or some receipts, count for more?
 42. **Who reads the evidence-receipts guide as a non-technical reader, and who checks the Spanish?** The guide has had neither (Patch 14 acceptance box 3). Which of Kamanau's people, or which of the reporters' representatives, would be a fair test of it?
+
+## Claims-diff feed (added in Patch 16; details in [ADR-0012](decisions/ADR-0012-claims-diff-feed.md))
+43. The feed links a change only to a *public* case, never to a ledger case id. Is that right, or is there a case where linking to a ledger case would be safe and wanted?
+44. May the feed quote passages of company policies and name the company beside a class such as "softened"? Do lawyers want to review entries, the correction policy, or a company's chance to reply, before publication?
+45. Who receives error reports about the feed, at what address, and how soon should they answer?

@@ -56,12 +56,13 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Promotion gate: a form with no free text, a re-identification risk checklist, a recorded override and second approver for blocked records, an audit that finds promotions written around it | [`src/promotion/`](src/promotion/mod.rs), [ADR-0009](docs/decisions/ADR-0009-promotion-gate.md) | Draft (Patch 13). The severity table, *k* and the quasi-identifiers are placeholders awaiting Kamanau; roles are labels, so a second person is recorded, not proven; **no external security review yet, so not for real reports** |
 | Evidence receipts (a file's hash, time-stamped by an outside party) and ledger anchoring (catches entries cut off the end behind an anchored head) | [`src/receipt/`](src/receipt/mod.rs), [ADR-0010](docs/decisions/ADR-0010-evidence-receipts-and-anchoring.md), [receipts guide (EN/ES)](docs/guides/evidence-receipts.md), [anchoring guide](docs/guides/ledger-anchoring.md), [`examples/anchor_job.sh`](examples/anchor_job.sh) | Draft (Patch 14). Nancy sends nothing: a person or a job does the sending. Time-stamp signatures are checked through `openssl` only with `--ca-file`; OpenTimestamps proofs are read, not checked against Bitcoin. The guide has had no non-technical reader, the Spanish no native reader, and the legal question is open |
 | Clause tagging: a person runs a model, Nancy checks each quoted passage, a person decides every tag, and a tag stops applying when the policy text changes | [`src/tagging/`](src/tagging/mod.rs), [ADR-0011](docs/decisions/ADR-0011-clause-tagging.md), [guide](docs/guides/clause-tagging.md), [evaluation](docs/tagging-evaluation.md) | Draft (Patch 15). Tooling only: no gold set, no accuracy numbers, no native review of the Spanish definitions, and no products added to the collection yet. Nancy calls no model |
+| Claims-diff feed: tagged passages that changed between versions, classified and summarised by a person, as English and Spanish Atom feeds and a static site with a correction policy | [`src/claims/`](src/claims/mod.rs), [ADR-0012](docs/decisions/ADR-0012-claims-diff-feed.md), [guide](docs/guides/claims-diff.md), [correction policy](docs/claims/correction-policy.en.md), [`examples/claims_demo.sh`](examples/claims_demo.sh) | Draft (Patch 16). Tooling only: no real entry exists, nothing is hosted, and the Spanish has had no native reader |
 | Crosswalks to the OECD framework, Science policy columns and Externado instruments, with an id check | [`docs/crosswalks.md`](docs/crosswalks.md), [gaps](docs/crosswalk-gaps.md) | Draft (Patch 11), unreviewed. The OECD list still needs checking against the paper. ISO/IEC 25870: nothing mapped, unpublished |
 | Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
 | Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
 | One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
 
-Later work (Patches 15 to 20: clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
+Later work (Patches 17 to 20: the regime map and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
 
 ## What Nancy does not do
 
@@ -91,6 +92,7 @@ cargo run -- taxonomy build      # writes build/: incident schema, docs, Uwazi C
 cargo run -- taxonomy crosswalk-check  # checks the ids in taxonomy/v0/crosswalk against the taxonomy and local target lists
 bash examples/ledger_demo.sh     # builds a synthetic ledger, verifies it, tampers with it, shows verification failing
 bash examples/shred_demo.sh      # five synthetic records, shred one, show the ledger still verifies and the record is unreadable
+bash examples/claims_demo.sh     # an invented policy changes; review, publish and correct the claims feed
 ```
 
 Ledger commands (ledger files stay out of git; the demo writes to a temporary directory):

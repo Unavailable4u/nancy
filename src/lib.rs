@@ -5,6 +5,7 @@
 //! a sub-command group in [`cli`].
 
 pub mod cases;
+pub mod claims;
 pub mod cli;
 pub mod ledger;
 pub mod lifecycle;

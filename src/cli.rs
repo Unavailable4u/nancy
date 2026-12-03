@@ -8,6 +8,7 @@ use std::process::ExitCode;
 use clap::{Args, Parser, Subcommand};
 
 use crate::cases::{self, summary as case_summary, validate as case_validate};
+use crate::claims::commands as claims_commands;
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
 use crate::lifecycle::{self, intake as lifecycle_intake};
 use crate::promotion::{self, Gate, PromotionError};
@@ -54,6 +55,8 @@ pub enum Command {
     /// Work with clause tagging: tag the passages of policy texts with a model's help and a
     /// person's review, and measure how well it works.
     Tagging(TaggingArgs),
+    /// Work with the claims-diff feed: what changed in tagged clauses, confirmed by a person.
+    Claims(ClaimsArgs),
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -647,6 +650,198 @@ fn run_tagging(command: TaggingCommand) -> ExitCode {
     }
 }
 
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct ClaimsArgs {
+    #[command(subcommand)]
+    pub command: ClaimsCommand,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum ClaimsCommand {
+    /// List the recorded versions of a document: date, commit and text hash, newest first.
+    History {
+        /// A local clone of the versions repository. Nancy fetches nothing.
+        #[arg(long = "versions-repo")]
+        versions_repo: PathBuf,
+        /// The document, as a path in the repository without `.md`.
+        #[arg(long)]
+        doc: String,
+    },
+    /// Find the tagged passages that were added, removed or changed between two versions.
+    Draft {
+        #[arg(long = "versions-repo")]
+        versions_repo: PathBuf,
+        #[arg(long)]
+        doc: String,
+        /// The earlier version (a commit). Default: the one recorded before --to.
+        #[arg(long)]
+        from: Option<String>,
+        /// The later version (a commit).
+        #[arg(long, default_value = "HEAD")]
+        to: String,
+        /// A tags file from `nancy tagging publish`. Repeat it: one for each version.
+        #[arg(long)]
+        tags: Vec<PathBuf>,
+        /// You read this version and it has no tagged clause: `before` or `after`.
+        #[arg(long = "no-tags", value_parser = ["before", "after"])]
+        no_tags: Vec<String>,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        /// Folder the draft is kept in. Never overwrites.
+        #[arg(long)]
+        drafts: PathBuf,
+    },
+    /// Write the review CSV for every draft: one row per change, for a person to decide.
+    ReviewExport {
+        #[arg(long)]
+        drafts: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Turn the rows a person marked `publish` into entries, after checking them against the
+    /// versions repository. All rows must be sound or nothing is written.
+    Approve {
+        #[arg(long)]
+        review: PathBuf,
+        #[arg(long)]
+        drafts: PathBuf,
+        #[arg(long = "versions-repo")]
+        versions_repo: PathBuf,
+        /// The https address of the public versions repository, for links to exact versions.
+        #[arg(long = "versions-url")]
+        versions_url: String,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        /// The public cases a change may link to.
+        #[arg(long, default_value = cases::DEFAULT_PATH)]
+        cases: PathBuf,
+        /// Folder of published entries. Keep it in version control.
+        #[arg(long)]
+        entries: PathBuf,
+        /// Day of publication, YYYY-MM-DD. Default: today (UTC).
+        #[arg(long)]
+        date: Option<String>,
+    },
+    /// Correct or retract an entry in public. The entry itself is not edited.
+    Correct {
+        #[arg(long)]
+        entries: PathBuf,
+        #[arg(long)]
+        id: String,
+        /// Withdraw the entry.
+        #[arg(long)]
+        retract: bool,
+        /// What was wrong, in English.
+        #[arg(long = "note-en")]
+        note_en: String,
+        /// What was wrong, in Spanish.
+        #[arg(long = "note-es")]
+        note_es: String,
+        #[arg(long = "summary-en")]
+        summary_en: Option<String>,
+        #[arg(long = "summary-es")]
+        summary_es: Option<String>,
+        #[arg(long)]
+        class: Option<String>,
+        /// recipient, custodian, lawyer or maintainer.
+        #[arg(long)]
+        role: String,
+        #[arg(long)]
+        date: Option<String>,
+    },
+    /// Write the static site and Atom feeds, English and Spanish, from the entries.
+    Build {
+        #[arg(long)]
+        entries: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        /// The https address the site will be served from.
+        #[arg(long = "site-url")]
+        site_url: String,
+        /// Where errors are reported: an https or mailto address.
+        #[arg(long)]
+        contact: String,
+    },
+}
+
+fn run_claims(command: ClaimsCommand) -> ExitCode {
+    match command {
+        ClaimsCommand::History { versions_repo, doc } => {
+            claims_commands::history(&versions_repo, &doc)
+        }
+        ClaimsCommand::Draft {
+            versions_repo,
+            doc,
+            from,
+            to,
+            tags,
+            no_tags,
+            taxonomy,
+            drafts,
+        } => claims_commands::draft(&claims_commands::DraftArgs {
+            versions_repo: &versions_repo,
+            doc: &doc,
+            from: from.as_deref(),
+            to: &to,
+            tags: &tags,
+            no_tags: &no_tags,
+            taxonomy: &taxonomy,
+            drafts: &drafts,
+        }),
+        ClaimsCommand::ReviewExport { drafts, out } => {
+            claims_commands::review_export(&drafts, &out)
+        }
+        ClaimsCommand::Approve {
+            review,
+            drafts,
+            versions_repo,
+            versions_url,
+            taxonomy,
+            cases,
+            entries,
+            date,
+        } => claims_commands::approve(&claims_commands::ApproveArgs {
+            review: &review,
+            drafts: &drafts,
+            versions_repo: &versions_repo,
+            versions_url: &versions_url,
+            taxonomy: &taxonomy,
+            cases: &cases,
+            entries: &entries,
+            date: date.as_deref(),
+        }),
+        ClaimsCommand::Correct {
+            entries,
+            id,
+            retract,
+            note_en,
+            note_es,
+            summary_en,
+            summary_es,
+            class,
+            role,
+            date,
+        } => claims_commands::correct(&claims_commands::CorrectArgs {
+            entries: &entries,
+            id: &id,
+            retract,
+            note_en: &note_en,
+            note_es: &note_es,
+            summary_en: summary_en.as_deref(),
+            summary_es: summary_es.as_deref(),
+            class: class.as_deref(),
+            role: &role,
+            date: date.as_deref(),
+        }),
+        ClaimsCommand::Build {
+            entries,
+            out,
+            site_url,
+            contact,
+        } => claims_commands::build(&entries, &out, &site_url, &contact),
+    }
+}
+
 fn parse_commitment(text: &str) -> Result<Hex32, String> {
     text.parse()
         .map_err(|_| "a commitment is 64 lowercase hex characters (a SHA-256 value)".to_string())
@@ -762,6 +957,7 @@ where
         Command::Promote(args) => run_promote(args.command),
         Command::Receipt(args) => run_receipt(args.command),
         Command::Tagging(args) => run_tagging(args.command),
+        Command::Claims(args) => run_claims(args.command),
     }
 }
 
