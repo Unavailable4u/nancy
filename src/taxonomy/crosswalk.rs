@@ -197,6 +197,14 @@ pub struct TargetList {
 pub struct ClauseTag {
     pub id: Option<String>,
     pub description: Option<String>,
+    // Patch 15 wrote the full definitions into the same file. `crate::tagging::definitions` reads
+    // and checks them; the crosswalk needs only the ids, so these are accepted and ignored here.
+    pub label: Option<serde::de::IgnoredAny>,
+    pub definition: Option<serde::de::IgnoredAny>,
+    pub boundary: Option<serde::de::IgnoredAny>,
+    pub positive_examples: Option<serde::de::IgnoredAny>,
+    pub negative_examples: Option<serde::de::IgnoredAny>,
+    pub es_review: Option<serde::de::IgnoredAny>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

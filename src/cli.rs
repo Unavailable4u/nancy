@@ -14,6 +14,7 @@ use crate::promotion::{self, Gate, PromotionError};
 use crate::receipt::external::TsaTrust;
 use crate::receipt::{commands as receipt_commands, Method};
 use crate::shred::{self, KeyStore, PayloadStore, RecordId, ShredError};
+use crate::tagging::{self, commands as tagging_commands, proposal::Hosting, Language};
 use crate::taxonomy::{self, build, crosswalk, validate};
 use crate::VERSION;
 
@@ -50,6 +51,9 @@ pub enum Command {
     Promote(PromoteArgs),
     /// Work with evidence receipts: hash a file, get the hash time-stamped, check a receipt.
     Receipt(ReceiptArgs),
+    /// Work with clause tagging: tag the passages of policy texts with a model's help and a
+    /// person's review, and measure how well it works.
+    Tagging(TaggingArgs),
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -431,6 +435,218 @@ pub enum ReceiptCommand {
     },
 }
 
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct TaggingArgs {
+    #[command(subcommand)]
+    pub command: TaggingCommand,
+}
+
+fn parse_language(text: &str) -> Result<Language, String> {
+    text.parse()
+}
+
+fn parse_hosting(text: &str) -> Result<Hosting, String> {
+    text.parse()
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum TaggingCommand {
+    /// Check that every clause tag has a full definition in English and Spanish, with examples,
+    /// and say how many Spanish definitions still wait for a native reviewer.
+    CheckDefinitions {
+        /// Taxonomy directory (contains clause_tags.yaml).
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+    },
+    /// Print the prompt to give a model for one policy text. Nancy runs no model and sends
+    /// nothing: you give this text to the model you chose (a local open-weight one by preference).
+    Prompt {
+        /// The document, as a path under the versions folder without `.md`.
+        #[arg(long)]
+        doc: String,
+        /// The language of the policy text: `en` or `es`.
+        #[arg(long, value_parser = parse_language)]
+        language: Language,
+        /// Folder of version texts (an Open Terms Archive versions repository).
+        #[arg(long)]
+        versions: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        /// The prompt template.
+        #[arg(long, default_value = tagging::DEFAULT_PROMPT_TEMPLATE)]
+        template: PathBuf,
+    },
+    /// Read a model's answer, check each proposed tag against the text, and keep the run: model,
+    /// version, prompt and definitions are recorded. Entries whose quote is not in the text, or
+    /// not unique, or whose tag is unknown, are thrown away and counted.
+    Import {
+        #[arg(long)]
+        doc: String,
+        #[arg(long, value_parser = parse_language)]
+        language: Language,
+        #[arg(long)]
+        versions: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        /// The prompt template the model was given (its hash is recorded).
+        #[arg(long, default_value = tagging::DEFAULT_PROMPT_TEMPLATE)]
+        template: PathBuf,
+        /// The model's answer, as a file.
+        #[arg(long)]
+        output: PathBuf,
+        /// The model's name, as you call it.
+        #[arg(long)]
+        model: String,
+        /// Its version, build or quantisation.
+        #[arg(long = "model-version")]
+        model_version: String,
+        /// `local` (an open-weight model on your own machine) or `hosted`.
+        #[arg(long, value_parser = parse_hosting)]
+        hosting: Hosting,
+        /// Day of the run, YYYY-MM-DD. Default: today (UTC).
+        #[arg(long = "run-date")]
+        run_date: Option<String>,
+        /// Folder the run is kept in, one file per run. Never overwrites.
+        #[arg(long)]
+        proposals: PathBuf,
+    },
+    /// Write the review CSV for every run in the proposals folder: one row per proposed tag, to be
+    /// opened in a spreadsheet and decided by a person. Never overwrites.
+    ReviewExport {
+        #[arg(long)]
+        proposals: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Check a reviewed CSV: what would be published, what awaits a decision, which documents
+    /// changed since they were reviewed. Exits 1 on any problem; with --strict also when anything
+    /// is undecided or stale.
+    Status {
+        #[arg(long)]
+        review: PathBuf,
+        #[arg(long)]
+        proposals: PathBuf,
+        #[arg(long)]
+        versions: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        #[arg(long)]
+        strict: bool,
+    },
+    /// Write the published tags: only those a person accepted or corrected, on a text that has not
+    /// changed since. Never overwrites.
+    Publish {
+        #[arg(long)]
+        review: PathBuf,
+        #[arg(long)]
+        proposals: PathBuf,
+        #[arg(long)]
+        versions: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Compare the model's proposals with a hand-labelled gold set: precision and recall per tag,
+    /// per run setting and per language, failures included.
+    Evaluate {
+        #[arg(long)]
+        gold: PathBuf,
+        #[arg(long)]
+        proposals: PathBuf,
+        #[arg(long)]
+        versions: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        /// Write the report as Markdown here (never overwrites) instead of printing it.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Measure agreement between two gold files: the same labeller twice, or two labellers.
+    Agreement {
+        first: PathBuf,
+        second: PathBuf,
+        #[arg(long)]
+        versions: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+    },
+}
+
+fn run_tagging(command: TaggingCommand) -> ExitCode {
+    match command {
+        TaggingCommand::CheckDefinitions { taxonomy } => {
+            tagging_commands::check_definitions(&taxonomy)
+        }
+        TaggingCommand::Prompt {
+            doc,
+            language,
+            versions,
+            taxonomy,
+            template,
+        } => tagging_commands::prompt(&doc, language, &versions, &taxonomy, &template),
+        TaggingCommand::Import {
+            doc,
+            language,
+            versions,
+            taxonomy,
+            template,
+            output,
+            model,
+            model_version,
+            hosting,
+            run_date,
+            proposals,
+        } => tagging_commands::import(&tagging_commands::ImportArgs {
+            doc: &doc,
+            language,
+            versions: &versions,
+            taxonomy: &taxonomy,
+            template: &template,
+            output: &output,
+            model: &model,
+            model_version: &model_version,
+            hosting,
+            run_date: run_date.as_deref(),
+            proposals: &proposals,
+        }),
+        TaggingCommand::ReviewExport {
+            proposals,
+            taxonomy,
+            out,
+        } => tagging_commands::review_export(&proposals, &taxonomy, &out),
+        TaggingCommand::Status {
+            review,
+            proposals,
+            versions,
+            taxonomy,
+            strict,
+        } => tagging_commands::status(&review, &proposals, &versions, &taxonomy, strict),
+        TaggingCommand::Publish {
+            review,
+            proposals,
+            versions,
+            taxonomy,
+            out,
+        } => tagging_commands::publish(&review, &proposals, &versions, &taxonomy, &out),
+        TaggingCommand::Evaluate {
+            gold,
+            proposals,
+            versions,
+            taxonomy,
+            out,
+        } => tagging_commands::evaluate(&gold, &proposals, &versions, &taxonomy, out.as_deref()),
+        TaggingCommand::Agreement {
+            first,
+            second,
+            versions,
+            taxonomy,
+        } => tagging_commands::agreement(&first, &second, &versions, &taxonomy),
+    }
+}
+
 fn parse_commitment(text: &str) -> Result<Hex32, String> {
     text.parse()
         .map_err(|_| "a commitment is 64 lowercase hex characters (a SHA-256 value)".to_string())
@@ -545,6 +761,7 @@ where
         Command::Lifecycle(args) => run_lifecycle(args.command),
         Command::Promote(args) => run_promote(args.command),
         Command::Receipt(args) => run_receipt(args.command),
+        Command::Tagging(args) => run_tagging(args.command),
     }
 }
 

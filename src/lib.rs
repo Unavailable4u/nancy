@@ -11,6 +11,7 @@ pub mod lifecycle;
 pub mod promotion;
 pub mod receipt;
 pub mod shred;
+pub mod tagging;
 pub mod taxonomy;
 
 /// The Nancy version, taken from `Cargo.toml`.

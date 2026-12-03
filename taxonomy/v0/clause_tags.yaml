@@ -1,21 +1,205 @@
 # SPDX-License-Identifier: CC-BY-4.0
-# Clause tag ids used by the Science crosswalk. Provisional: Patch 15 writes the full
-# definitions, with examples, in English and Spanish.
+# Clause tags (Patch 15). The ids are the ones the Science crosswalk maps from (Patch 11).
+# `status` stays `provisional` until a native Spanish reviewer has signed off every `es_review: pending`
+# below and Kamanau has read the English definitions.
+#
+# How the fields are used:
+#   description        one line, English. Kept from Patch 11; the crosswalk check reads it.
+#   label, definition  what the tag means, in English and Spanish.
+#   boundary           where the tag ends: what to leave untagged, and which neighbouring tag
+#                      takes over. A reviewer reads this when two tags seem to fit.
+#   positive_examples  passages that carry the tag.
+#   negative_examples  passages that look close but do not carry it.
+#
+# Every example sentence is invented for this file. None is quoted from a real policy, so no
+# company is described and no text is copied. `nancy tagging check-definitions` checks that every
+# tag has all of the above, in both languages, with at least two examples of each kind.
+#
+# A tag marks a passage: the shortest run of whole sentences, or one list item, that carries the
+# statement. One passage may carry several tags. Tags record what a policy says, not whether it is
+# true or lawful (docs/guides/clause-tagging.md).
 status: provisional
 tags:
   - id: brain_data_mention
     description: "A passage that names brain data or an equivalent term, such as EEG, brainwave or neural data."
+    label:
+      en: "Brain data mention"
+      es: "Mención de datos cerebrales"
+    definition:
+      en: "A passage that names brain or nervous-system data, or an equivalent term, as something the product collects, uses or stores: for example EEG, brainwaves, neural signals, neural data, brain-computer interface data, or mental states read from the brain."
+      es: "Un pasaje que nombra datos del cerebro o del sistema nervioso, o un término equivalente, como algo que el producto recopila, usa o almacena: por ejemplo EEG, ondas cerebrales, señales neuronales, datos neuronales, datos de interfaces cerebro-computadora o estados mentales obtenidos del cerebro."
+    boundary:
+      en: "Tag the sentence that holds the term. A general word such as \"biometric\" or \"health data\" is not enough unless the passage also names the brain or neural data. Heart rate, skin conductance or eye movement alone are not brain data."
+      es: "Marca la oración que contiene el término. Una palabra general como \"biométrico\" o \"datos de salud\" no basta, salvo que el pasaje nombre también el cerebro o los datos neuronales. La frecuencia cardíaca, la conductancia de la piel o el movimiento de los ojos, por sí solos, no son datos cerebrales."
+    positive_examples:
+      - en: "The headset records EEG signals from your scalp while you use the app."
+        es: "La diadema registra señales de EEG de tu cuero cabelludo mientras usas la aplicación."
+      - en: "Neural data means information about the electrical activity of your brain."
+        es: "Los datos neuronales son información sobre la actividad eléctrica de tu cerebro."
+    negative_examples:
+      - en: "We collect your heart rate and step count."
+        es: "Recopilamos tu frecuencia cardíaca y tu número de pasos."
+      - en: "We process biometric data to confirm your identity."
+        es: "Tratamos datos biométricos para confirmar tu identidad."
+    es_review: pending
+
   - id: data_licence
     description: "A passage that grants the company or others a licence over a person's data."
+    label:
+      en: "Data licence"
+      es: "Licencia sobre los datos"
+    definition:
+      en: "A passage in which the person grants the company, or others, a licence or similar right over data the person provides or generates, such as a right to use, copy, modify, publish or sublicense it."
+      es: "Un pasaje en el que la persona otorga a la empresa, o a terceros, una licencia o un derecho similar sobre los datos que entrega o genera, como un derecho a usarlos, copiarlos, modificarlos, publicarlos o sublicenciarlos."
+    boundary:
+      en: "Tag the grant itself. A statement that the person keeps ownership of their data is not a grant; tag the licence sentence that follows it, if there is one. Permission to process data in order to provide the service is a purpose of use, not a licence, unless the wording grants rights over the data as an asset."
+      es: "Marca la concesión misma. Una frase que dice que la persona conserva la titularidad de sus datos no es una concesión; marca la frase de licencia que la siga, si la hay. El permiso para tratar datos con el fin de prestar el servicio es una finalidad de uso, no una licencia, salvo que la redacción otorgue derechos sobre los datos como un activo."
+    positive_examples:
+      - en: "By uploading content you give us a worldwide, royalty-free licence to use, copy and modify it."
+        es: "Al subir contenido, nos otorgas una licencia mundial y libre de regalías para usarlo, copiarlo y modificarlo."
+      - en: "You grant the company the right to sublicense your recordings to its partners."
+        es: "Otorgas a la empresa el derecho de sublicenciar tus grabaciones a sus socios."
+    negative_examples:
+      - en: "You own the data you create."
+        es: "Eres titular de los datos que creas."
+      - en: "We use your email address to send you receipts."
+        es: "Usamos tu correo electrónico para enviarte comprobantes."
+    es_review: pending
+
   - id: sale_or_sharing
     description: "A passage on selling, renting, trading or sharing data, including one that forbids it."
+    label:
+      en: "Sale or sharing"
+      es: "Venta o comunicación a terceros"
+    definition:
+      en: "A passage on selling, renting, trading, licensing out or otherwise sharing personal data with other organisations, including a passage that promises not to, or that says it only does so in stated cases."
+      es: "Un pasaje sobre vender, arrendar, intercambiar, ceder o de otro modo compartir datos personales con otras organizaciones, incluido un pasaje que promete no hacerlo o que dice que solo lo hace en casos determinados."
+    boundary:
+      en: "Tag sharing with other organisations: partners, advertisers, affiliates, data brokers. Do not tag sharing with the person themselves. Disclosure to public authorities belongs to law_enforcement_access and transfer in a merger or sale of the business belongs to corporate_transfer; when one passage does two of these things, give it both tags."
+      es: "Marca la comunicación a otras organizaciones: socios, anunciantes, empresas afiliadas, intermediarios de datos. No marques lo que se comparte con la propia persona. La entrega a autoridades públicas corresponde a law_enforcement_access, y la transferencia en una fusión o venta del negocio corresponde a corporate_transfer; cuando un mismo pasaje hace dos de estas cosas, dale ambas etiquetas."
+    positive_examples:
+      - en: "We may share your usage data with advertising partners."
+        es: "Podemos compartir tus datos de uso con socios publicitarios."
+      - en: "We do not sell your personal data."
+        es: "No vendemos tus datos personales."
+    negative_examples:
+      - en: "You can download a copy of your data at any time."
+        es: "Puedes descargar una copia de tus datos en cualquier momento."
+      - en: "Data is stored on servers in encrypted form."
+        es: "Los datos se almacenan cifrados en servidores."
+    es_review: pending
+
   - id: deletion_rights
     description: "A passage on whether and how a person can have data deleted."
+    label:
+      en: "Deletion rights"
+      es: "Eliminación de datos"
+    definition:
+      en: "A passage on whether and how a person can have their data deleted or erased, including the steps, the delay, the exceptions, any copy kept after deletion, and any statement that data are kept after an account is closed."
+      es: "Un pasaje sobre si una persona puede pedir que se eliminen o supriman sus datos y cómo, incluidos los pasos, el plazo, las excepciones, cualquier copia que se conserve tras la eliminación y cualquier indicación de que los datos se conservan después de cerrar la cuenta."
+    boundary:
+      en: "Tag the passage that describes deletion or erasure, retention after deletion, or the lack of a way to delete. A retention period that never mentions deletion is not tagged. Rights to access, correct or move data are not deletion rights unless the same passage also covers deletion."
+      es: "Marca el pasaje que describe la eliminación o supresión, la conservación posterior a la eliminación o la falta de una forma de eliminar. Un plazo de conservación que nunca menciona la eliminación no se marca. Los derechos de acceso, rectificación o portabilidad no son derechos de eliminación, salvo que el mismo pasaje trate también la eliminación."
+    positive_examples:
+      - en: "You can ask us to delete your account and the data linked to it by writing to the address below."
+        es: "Puedes pedirnos que eliminemos tu cuenta y los datos vinculados a ella escribiendo a la dirección indicada."
+      - en: "We may keep copies of deleted data in backups for up to 90 days."
+        es: "Podemos conservar copias de los datos eliminados en respaldos por hasta 90 días."
+    negative_examples:
+      - en: "You can correct your name and email address in your profile."
+        es: "Puedes corregir tu nombre y tu correo electrónico en tu perfil."
+      - en: "We keep logs of server requests."
+        es: "Conservamos registros de las solicitudes al servidor."
+    es_review: pending
+
   - id: anonymisation_claim
     description: "A passage that calls data anonymised, de-identified or aggregated."
+    label:
+      en: "Anonymisation claim"
+      es: "Afirmación de anonimización"
+    definition:
+      en: "A passage that says data are anonymised, de-identified, pseudonymised, aggregated or otherwise cannot be linked to a person, or that data are treated as non-personal for that reason."
+      es: "Un pasaje que afirma que los datos están anonimizados, disociados, seudonimizados, agregados o que de otro modo no pueden vincularse a una persona, o que los datos se tratan como no personales por ese motivo."
+    boundary:
+      en: "Tag the claim as the company words it, whether or not it is accurate: the tag records what the policy says, not whether it is true. A promise to encrypt data is not an anonymisation claim. A statement that the company will not try to re-identify people is tagged."
+      es: "Marca la afirmación tal como la formula la empresa, sea o no exacta: la etiqueta registra lo que dice la política, no si es verdad. Una promesa de cifrar los datos no es una afirmación de anonimización. Una declaración de que la empresa no intentará reidentificar a las personas sí se marca."
+    positive_examples:
+      - en: "We only share anonymised data with research partners."
+        es: "Solo compartimos datos anonimizados con socios de investigación."
+      - en: "Aggregated statistics cannot be traced back to you."
+        es: "Las estadísticas agregadas no pueden rastrearse hasta ti."
+    negative_examples:
+      - en: "Your data is encrypted in transit and at rest."
+        es: "Tus datos se cifran en tránsito y en reposo."
+      - en: "We collect your age range."
+        es: "Recopilamos tu rango de edad."
+    es_review: pending
+
   - id: model_training
     description: "A passage on using data to train or improve algorithms or AI models."
+    label:
+      en: "Model training"
+      es: "Entrenamiento de modelos"
+    definition:
+      en: "A passage on using data to train, test, tune or improve algorithms, machine-learning models or other AI systems, including a passage that says data are not used for that, or that offers a way to opt out."
+      es: "Un pasaje sobre el uso de datos para entrenar, probar, ajustar o mejorar algoritmos, modelos de aprendizaje automático u otros sistemas de IA, incluido un pasaje que dice que los datos no se usan para eso o que ofrece una forma de excluirse."
+    boundary:
+      en: "Tag the use of data to build or improve a model or algorithm. A passage that only says the product uses AI, with nothing about data used to train or improve it, is not tagged. Improving \"our services\" in general terms is tagged only if the passage names models, algorithms, machine learning or AI."
+      es: "Marca el uso de datos para construir o mejorar un modelo o algoritmo. Un pasaje que solo dice que el producto usa IA, sin nada sobre datos usados para entrenarla o mejorarla, no se marca. Mejorar \"nuestros servicios\" en términos generales se marca solo si el pasaje nombra modelos, algoritmos, aprendizaje automático o IA."
+    positive_examples:
+      - en: "We use recordings of your sessions to train and improve our machine-learning models."
+        es: "Usamos las grabaciones de tus sesiones para entrenar y mejorar nuestros modelos de aprendizaje automático."
+      - en: "Your content is not used to train third-party AI models."
+        es: "Tu contenido no se usa para entrenar modelos de IA de terceros."
+    negative_examples:
+      - en: "Our assistant is powered by artificial intelligence."
+        es: "Nuestro asistente funciona con inteligencia artificial."
+      - en: "We use your data to improve our services."
+        es: "Usamos tus datos para mejorar nuestros servicios."
+    es_review: pending
+
   - id: law_enforcement_access
     description: "A passage on access by police, courts, governments or other public authorities."
+    label:
+      en: "Law-enforcement access"
+      es: "Acceso de las autoridades"
+    definition:
+      en: "A passage on access to data, or its disclosure, to police, courts, regulators, governments or other public authorities, including passages on legal requests, warrants, subpoenas or national-security demands, and passages that promise to resist or announce them."
+      es: "Un pasaje sobre el acceso a los datos, o su entrega, a la policía, los tribunales, los reguladores, los gobiernos u otras autoridades públicas, incluidos los pasajes sobre solicitudes legales, órdenes judiciales, citaciones o requerimientos de seguridad nacional, y los que prometen resistirlos o informarlos."
+    boundary:
+      en: "Tag the passage that deals with disclosure to authorities. Disclosure \"as required by law\" is tagged when the passage names authorities, courts or legal process. Telling a regulator about a data breach is not tagged unless the passage also covers requests for data."
+      es: "Marca el pasaje que trata la entrega de datos a autoridades. La entrega \"según lo exija la ley\" se marca cuando el pasaje nombra autoridades, tribunales o un proceso legal. Informar a un regulador de una brecha de datos no se marca, salvo que el pasaje trate también las solicitudes de datos."
+    positive_examples:
+      - en: "We may disclose your data to the police if we receive a valid court order."
+        es: "Podemos entregar tus datos a la policía si recibimos una orden judicial válida."
+      - en: "We will tell you before handing your data to a government agency, unless the law forbids it."
+        es: "Te avisaremos antes de entregar tus datos a un organismo del Estado, salvo que la ley lo prohíba."
+    negative_examples:
+      - en: "We will notify the data protection authority of a breach within 72 hours."
+        es: "Notificaremos una brecha a la autoridad de protección de datos dentro de 72 horas."
+      - en: "We comply with applicable laws."
+        es: "Cumplimos las leyes aplicables."
+    es_review: pending
+
   - id: corporate_transfer
     description: "A passage on what happens to data in a merger, acquisition or sale of the business."
+    label:
+      en: "Corporate transfer"
+      es: "Transferencia empresarial"
+    definition:
+      en: "A passage on what happens to data if the company is merged, acquired or reorganised, goes bankrupt, or sells all or part of its business or assets."
+      es: "Un pasaje sobre lo que ocurre con los datos si la empresa se fusiona, es adquirida o se reorganiza, quiebra, o vende todo o parte de su negocio o de sus activos."
+    boundary:
+      en: "Tag the passage even when it promises protection, such as notice to the person. Sharing data with a subsidiary in the ordinary course of business is sale_or_sharing, not this tag."
+      es: "Marca el pasaje aunque prometa protección, por ejemplo un aviso a la persona. Compartir datos con una filial en el curso ordinario del negocio es sale_or_sharing, no esta etiqueta."
+    positive_examples:
+      - en: "If we are acquired, your data may be transferred to the new owner."
+        es: "Si somos adquiridos, tus datos podrán transferirse al nuevo propietario."
+      - en: "In a bankruptcy, personal data may be sold as a business asset."
+        es: "En caso de quiebra, los datos personales podrán venderse como un activo del negocio."
+    negative_examples:
+      - en: "We may share data with our subsidiaries to run the service."
+        es: "Podemos compartir datos con nuestras filiales para operar el servicio."
+      - en: "We update this policy from time to time."
+        es: "Actualizamos esta política de vez en cuando."
+    es_review: pending

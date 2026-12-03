@@ -23,6 +23,9 @@ No term or axis changed, so the version stays 0.1.0 (Patch 11).
   policy-coding columns and the Externado instruments database, with local copies of the target ids.
   ISO/IEC 25870 is recorded as pending.
 - `clause_tags.yaml`: eight provisional clause tag ids for Patch 15.
+- `clause_tags.yaml` (Patch 15): each clause tag now has a label, a definition, a boundary, and
+  invented positive and negative examples, in English and Spanish. All Spanish text is
+  `es_review: pending`. No term or axis changed, so the version stays 0.1.0.
 
 ### Removed
 
