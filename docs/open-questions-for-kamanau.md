@@ -69,3 +69,12 @@ These are not ours to decide. Collect answers in a shared note and record outcom
 43. The feed links a change only to a *public* case, never to a ledger case id. Is that right, or is there a case where linking to a ledger case would be safe and wanted?
 44. May the feed quote passages of company policies and name the company beside a class such as "softened"? Do lawyers want to review entries, the correction policy, or a company's chance to reply, before publication?
 45. Who receives error reports about the feed, at what address, and how soon should they answer?
+
+## Chile regime map (added in Patch 17; details in [ADR-0013](decisions/ADR-0013-regime-map.md))
+46. Law 21.855 (the postponement law, published 23 Nov 2026) has no term on the taxonomy's `regime` axis, so no case can cite it. Should the axis get one? That is a taxonomy change (and a new version), not a data edit.
+47. Which of Kamanau's lawyers review rows, and does one reviewer suffice? A review is recorded as the role `lawyer` and a date, with no name in the repository. Is that enough for your records, or do you keep the reviewer's identity elsewhere?
+48. How should an unreviewed draft reach the reviewers? The draft pages are local files with a banner. Is a file or a pull request the right form for your lawyers?
+49. How soon must a reviewed row be checked again? Law 21.855 moved the entry into force ten days before the map was drafted. Options: re-review after a fixed time, or whenever a bill or law named in the map moves. Who watches?
+50. Which instruments are missing? The map has no labour law (monitoring at work), criminal procedure (state use), health-data law (the Emotiv record also cites Law 20.120, research consent, which the taxonomy has no term for), or the Sanitary Code. Which belong, and in what order?
+51. Where should the published map live, and is the Spanish text to be read by a native legal reader before publication or after? The pages are static files and nothing is hosted.
+52. The neurorights bill (Boletín 13.828-19): who reads its status on the Chamber's site, and how often? The site blocks automated access, so the drafter could not verify it.

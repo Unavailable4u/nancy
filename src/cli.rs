@@ -14,6 +14,7 @@ use crate::lifecycle::{self, intake as lifecycle_intake};
 use crate::promotion::{self, Gate, PromotionError};
 use crate::receipt::external::TsaTrust;
 use crate::receipt::{commands as receipt_commands, Method};
+use crate::regime::{self, commands as regime_commands};
 use crate::shred::{self, KeyStore, PayloadStore, RecordId, ShredError};
 use crate::tagging::{self, commands as tagging_commands, proposal::Hosting, Language};
 use crate::taxonomy::{self, build, crosswalk, validate};
@@ -57,6 +58,9 @@ pub enum Command {
     Tagging(TaggingArgs),
     /// Work with the claims-diff feed: what changed in tagged clauses, confirmed by a person.
     Claims(ClaimsArgs),
+    /// Work with the Chile regime map: which Chilean rules may cover which incidents, dated and
+    /// sourced, published only after lawyers have reviewed each row.
+    Regime(RegimeArgs),
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -651,6 +655,39 @@ fn run_tagging(command: TaggingCommand) -> ExitCode {
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
+pub struct RegimeArgs {
+    #[command(subcommand)]
+    pub command: RegimeCommand,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum RegimeCommand {
+    /// Check the regime files: ids against the taxonomy, sources, dates, review records and wording.
+    /// Exit code 1 and a list of problems on failure.
+    Validate {
+        /// Folder with instruments.yaml, timeline.yaml and coverage.yaml.
+        #[arg(long, default_value = regime::DEFAULT_PATH)]
+        path: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+    },
+    /// Write the machine-readable file and the English and Spanish pages. Only rows a lawyer has
+    /// reviewed are included. Writes nothing if the files do not validate.
+    Build {
+        #[arg(long, default_value = regime::DEFAULT_PATH)]
+        path: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        #[arg(long, default_value = "build/regime")]
+        out: PathBuf,
+        /// Make a DRAFT with every row, reviewed or not, under other file names and with a banner.
+        /// A draft is not for publication.
+        #[arg(long)]
+        include_unreviewed: bool,
+    },
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
 pub struct ClaimsArgs {
     #[command(subcommand)]
     pub command: ClaimsCommand,
@@ -958,6 +995,17 @@ where
         Command::Receipt(args) => run_receipt(args.command),
         Command::Tagging(args) => run_tagging(args.command),
         Command::Claims(args) => run_claims(args.command),
+        Command::Regime(args) => match args.command {
+            RegimeCommand::Validate { path, taxonomy } => {
+                regime_commands::validate(&path, &taxonomy)
+            }
+            RegimeCommand::Build {
+                path,
+                taxonomy,
+                out,
+                include_unreviewed,
+            } => regime_commands::build(&path, &taxonomy, &out, include_unreviewed),
+        },
     }
 }
 

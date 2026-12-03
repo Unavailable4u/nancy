@@ -1,0 +1,231 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Patch 17: the instruments the Chile regime map refers to. See docs/guides/regime-map.md.
+#
+# Every row says when it was last checked (`as_of`), where the text comes from (`sources`) and
+# whether Kamanau's lawyers have reviewed it (`review`). Only reviewed rows are published.
+# `open_items` are notes for the maintainers: what is still missing before a lawyer can review the
+# row. They are never published.
+#
+# Source kinds: `primary` (the law, the gazette, the decision, the legislature's own record),
+# `official_summary` (an authority's own news item or report), `secondary` (anyone else).
+# `retrieved` is the date the drafter saw text from that address; null means it was not seen.
+es_review: pending
+instruments:
+  - id: const_reform_21383
+    regime_term: const_art19_n1
+    kind: constitutional_reform
+    citation: "Ley 21.383 (constitutional reform), Diario Oficial 25 Oct 2021, CVE 2031873"
+    title:
+      en: "Constitutional reform on science and technology at the service of people (final paragraph of article 19 no. 1)"
+      es: "Reforma constitucional sobre el desarrollo científico y tecnológico al servicio de las personas (inciso final del artículo 19 n.º 1)"
+    status: in_force
+    externado: [CL-02]
+    status_note:
+      en: "The text says the law will regulate requirements, conditions and restrictions for the use of science and technology on people, and will give special protection to brain activity and the information coming from it. The sources read show no statute that does so yet; the bill that aims to is in progress (neurorights_bill_13828)."
+      es: "El texto dispone que la ley regulará los requisitos, condiciones y restricciones para el uso del desarrollo científico y tecnológico en las personas, y resguardará especialmente la actividad cerebral y la información proveniente de ella. Las fuentes revisadas no muestran una ley que lo haga todavía; el proyecto que busca hacerlo sigue en tramitación (neurorights_bill_13828)."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2021/10/25/43086-B/01/2031873.pdf"
+        kind: primary
+        note: "Diario Oficial no. 43.086-B, 25 Oct 2021; promulgated 14 Oct 2021"
+        retrieved: "2026-12-03"
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=1166983"
+        kind: primary
+        note: "BCN LeyChile"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Copy the final paragraph of article 19 no. 1 from the BCN text into this row's note, for the lawyer to check the paraphrase against."
+
+  - id: law_19628
+    regime_term: law_19628
+    kind: statute
+    citation: "Ley 19.628 on the protection of private life, Diario Oficial 28 Aug 1999"
+    title:
+      en: "Law 19.628 on the protection of private life (the general personal-data statute)"
+      es: "Ley 19.628 sobre protección de la vida privada (la ley general de datos personales)"
+    status: in_force
+    status_note:
+      en: "The current text applies until the modifications made by Law 21.719 take effect on 15 Oct 2027. Law 21.719 also renames it as the law on the protection of personal data."
+      es: "El texto vigente se aplica hasta que entren en vigencia, el 15 de octubre de 2027, las modificaciones de la Ley 21.719. Esta última también cambia su nombre a ley sobre protección de los datos personales."
+    scheduled_change:
+      date: "2027-10-15"
+      what:
+        en: "The modifications of Law 21.719 take effect."
+        es: "Entran en vigencia las modificaciones de la Ley 21.719."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "BCN LeyChile; promulgated 18 Aug 1999, published 28 Aug 1999"
+        retrieved: "2026-12-03"
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf"
+        kind: primary
+        note: "Law 21.855, which fixes the date"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "BCN shows a version range for the law that ends on 30 Nov 2026; a lawyer should say which version is meant by 'the current text'."
+
+  - id: law_21719
+    regime_term: law_21719
+    kind: statute
+    citation: "Ley 21.719, Diario Oficial 13 Dec 2024, CVE 2583630"
+    title:
+      en: "Law 21.719 regulating the protection and processing of personal data and creating the Personal Data Protection Agency"
+      es: "Ley 21.719 que regula la protección y el tratamiento de los datos personales y crea la Agencia de Protección de Datos Personales"
+    status: not_yet_in_force
+    status_note:
+      en: "Published, but its modifications take effect on 15 Oct 2027 (Law 21.855). Some transitional rules, such as the procedure to appoint the Agency's council, already operate."
+      es: "Publicada, pero sus modificaciones entran en vigencia el 15 de octubre de 2027 (Ley 21.855). Algunas normas transitorias, como el procedimiento para designar al consejo de la Agencia, ya operan."
+    scheduled_change:
+      date: "2027-10-15"
+      what:
+        en: "Entry into force, as fixed by Law 21.855. The first date, 1 Dec 2026, was replaced."
+        es: "Entrada en vigencia, según lo fijó la Ley 21.855. La primera fecha, el 1 de diciembre de 2026, fue reemplazada."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+        kind: primary
+        note: "BCN LeyChile"
+        retrieved: "2026-12-03"
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2024/12/13/44023/01/2583630.pdf"
+        kind: primary
+        note: "Diario Oficial, 13 Dec 2024"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Ask the lawyers which provisions already apply before 15 Oct 2027 besides the council's appointment procedure."
+      - "This map has not read the provisions on sensitive data, biometric data, anonymisation, automated decisions or security incidents. The coverage rows therefore say 'subject match' and nothing more."
+
+  - id: law_21855
+    kind: amending_statute
+    citation: "Ley 21.855, Diario Oficial 23 Nov 2026, CVE 2907953"
+    title:
+      en: "Law 21.855 modifying Law 21.719: fixes its entry into force on 15 Oct 2027, raises the Agency's council from three to five members and changes the rules for the first appointment"
+      es: "Ley 21.855 que modifica la Ley 21.719: fija su entrada en vigencia el 15 de octubre de 2027, amplía de tres a cinco los integrantes del consejo de la Agencia y cambia las reglas de la primera designación"
+    status: in_force
+    status_note:
+      en: "In force from publication. Its transitional rule says that if fewer than twelve months remain before Law 21.719 takes effect, the first council appointment is to be proposed to the Senate within ten days after publication."
+      es: "Rige desde su publicación. Su norma transitoria dispone que, si faltan menos de doce meses para la entrada en vigencia de la Ley 21.719, la primera designación del consejo debe proponerse al Senado dentro de los diez días siguientes a la publicación."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf"
+        kind: primary
+        note: "Diario Oficial no. 44.606, 23 Nov 2026"
+        retrieved: "2026-12-03"
+      - url: "https://www.bcn.cl/leychile/navegar?idLey=21855"
+        kind: primary
+        note: "BCN LeyChile"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "The regime axis of the taxonomy has no term for Law 21.855, so no case can cite it yet. Adding one is a taxonomy change (open question 46)."
+      - "Several secondary sources give 19 Nov 2026 as the promulgation date. Confirm it on the Diario Oficial PDF before it is added to the timeline."
+
+  - id: consumer_law_19496
+    regime_term: consumer_law_19496
+    kind: statute
+    citation: "Ley 19.496 on the protection of consumer rights"
+    title:
+      en: "Consumer Protection Law 19.496"
+      es: "Ley 19.496 sobre protección de los derechos de los consumidores"
+    status: in_force
+    status_note:
+      en: "In force. One legal summary says Law 21.719 also modifies it, with effect from 15 Oct 2027; the map has not read which provisions."
+      es: "Vigente. Un resumen jurídico indica que la Ley 21.719 también la modifica, con efecto desde el 15 de octubre de 2027; el mapa no ha leído qué disposiciones."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=61438"
+        kind: primary
+        note: "BCN LeyChile; address taken from a government survey response to UNCTAD"
+        retrieved: null
+      - url: "https://www.diarioconstitucional.cl/estudios-juridicos/se-publica-ley-que-posterga-la-entrada-en-vigencia-de-la-ley-de-proteccion-de-datos-personales-al-15"
+        kind: secondary
+        note: "Legal summary of Law 21.855"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Open the BCN text of Law 19.496 (nothing from it has been seen yet) and Law 21.719's changes to it."
+
+  - id: ds_825_1998
+    regime_term: health_authority_rules
+    kind: regulation
+    citation: "Decreto Supremo 825 of 1998, Ministerio de Salud, control of products and elements for medical use"
+    title:
+      en: "Regulation on the control of products and elements for medical use (DS 825 of 1998), applied by the Public Health Institute (ISP)"
+      es: "Reglamento de control de productos y elementos de uso médico (DS 825 de 1998), aplicado por el Instituto de Salud Pública (ISP)"
+    status: in_force
+    status_note:
+      en: "Its preamble speaks of instruments and devices used in the diagnosis, prevention and treatment of disease. Whether it reaches a consumer neurotechnology device is a question the coverage rows raise."
+      es: "Su preámbulo se refiere a instrumentos y dispositivos que se emplean en el diagnóstico, la prevención y el tratamiento de enfermedades. Si alcanza a un dispositivo de neurotecnología de consumo es una pregunta que plantean las filas de cobertura."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141005"
+        kind: primary
+        note: "BCN LeyChile"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Other health-authority rules (the Sanitary Code, ISP resolutions on a given product) are not in the map yet."
+
+  - id: neurorights_bill_13828
+    regime_term: neurorights_bill_13828
+    kind: bill
+    citation: "Boletín 13.828-19, Senate motion filed 7 Oct 2020"
+    title:
+      en: "Bill on the protection of neurorights and mental integrity, and on research and the development of neurotechnologies"
+      es: "Proyecto de ley sobre protección de los neuroderechos y la integridad mental, y el desarrollo de la investigación y las neurotecnologías"
+    status: in_progress
+    externado: [CL-01]
+    status_note:
+      en: "Not law. A search result for the Chamber's page, seen on 2026-12-03, showed the second constitutional stage. A Chamber committee report lists it as under study in the Futuro committee as of 11 Mar 2026. The drafter could not open the Chamber page, so the status is not verified."
+      es: "No es ley. Un resultado de búsqueda de la página de la Cámara, visto el 2026-12-03, mostraba el segundo trámite constitucional. Un informe de comisión de la Cámara lo lista como en estudio en la Comisión de Futuro al 11 de marzo de 2026. Quien redactó no pudo abrir la página de la Cámara, por lo que el estado no está verificado."
+    status_verified_on: null
+    status_verified_url: null
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmID=14385&prmBOLETIN=13828-19"
+        kind: primary
+        note: "Chamber of Deputies, bill page; read as a search snippet only"
+        retrieved: "2026-12-03"
+      - url: "https://www.camara.cl/verDoc.aspx?prmTIPO=DOCUMENTOCOMUNICACIONCUENTACOMISION&prmID=264170&prmTipoOrigen=1"
+        kind: official_summary
+        note: "Chamber committee report on bills under study at 11 Mar 2026; read as a search snippet only"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "A person must open the Chamber page, read the latest entry and record status_verified_on and status_verified_url (Patch 17 acceptance box 3). The row cannot be reviewed until then."
+
+  - id: court_girardi_emotiv
+    kind: court_decision
+    citation: "Corte Suprema, Tercera Sala, Rol 105.065-2023 (Girardi con Emotiv Inc.), 9 Aug 2023"
+    title:
+      en: "Supreme Court decision in Girardi v. Emotiv Inc. (protection action on brain data from a consumer EEG headset)"
+      es: "Sentencia de la Corte Suprema en Girardi con Emotiv Inc. (recurso de protección por datos cerebrales de un dispositivo EEG de consumo)"
+    status: decided
+    status_note:
+      en: "The Court revoked the ruling of the Court of Appeals of Santiago and upheld the action. It ordered the health authority and the customs authority to take the steps needed for the sale, use and data handling of the device to follow the applicable rules, and ordered Emotiv to delete the information stored about the claimant's use of the device. How far the decision reaches beyond the parties is a question for lawyers."
+      es: "La Corte revocó la sentencia de la Corte de Apelaciones de Santiago y acogió el recurso. Ordenó a la autoridad sanitaria y a la autoridad aduanera adoptar las medidas necesarias para que la comercialización, el uso y el manejo de datos del dispositivo se ajusten a la normativa aplicable, y ordenó a Emotiv eliminar la información almacenada sobre el uso del dispositivo por el recurrente. Hasta dónde alcanza la decisión más allá de las partes es una pregunta para abogados."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/96951"
+        kind: official_summary
+        note: "Poder Judicial news item, 11 Aug 2023, Rol 105.065-2023"
+        retrieved: "2026-12-03"
+      - url: "https://derechocienciaytecnologia.uc.cl/wp-content/uploads/2024/02/CS-105065-2023.pdf"
+        kind: primary
+        note: "Judgment text, copy hosted by UC Derecho, Ciencia y Tecnología; seen on 2026-11-30 by the contributor of cases/public/emotiv-insight-neural-data.yaml, not opened again for this patch"
+        retrieved: null
+    review:
+      state: unreviewed
+    open_items:
+      - "Open the judgment text and check the ordering paragraphs against this note."
+      - "Open question 12 asks which identifiers are right for this ruling. The court's own news item gives Rol 105.065-2023; other analyses give a different rol. A lawyer should settle it on the Judicial Branch's case search."

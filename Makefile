@@ -1,4 +1,4 @@
-.PHONY: setup lint fmt test guard crosswalk check demo doctor clean
+.PHONY: setup lint fmt test guard crosswalk regime check demo doctor clean
 
 setup:
 	rustup toolchain install stable --profile minimal --component rustfmt --component clippy
@@ -26,7 +26,11 @@ guard:
 crosswalk:
 	cargo run --locked --quiet -- taxonomy crosswalk-check
 
-check: lint test crosswalk guard
+# Offline: the Chile regime map must validate (Patch 17).
+regime:
+	cargo run --locked --quiet -- regime validate
+
+check: lint test crosswalk regime guard
 
 # Every synthetic demo, built from this checkout. Fails if any of them stops working,
 # including if shredding stops working (Patch 07).

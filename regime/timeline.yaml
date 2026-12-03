@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Patch 17: dated events behind the Chile regime map: effective dates, the Agency's installation,
+# and the switch from the current data law to the new one. Same rules as instruments.yaml.
+# `kind`: enacted, decision, bill, agency, scheduled. A `scheduled` event is a date that a law
+# fixes for the future; the page shows each row's as-of date so a reader can judge its age.
+es_review: pending
+events:
+  - id: law_19628_published
+    date: "1999-08-28"
+    kind: enacted
+    instruments: [law_19628]
+    text:
+      en: "Law 19.628 on the protection of private life is published (promulgated 18 Aug 1999)."
+      es: "Se publica la Ley 19.628 sobre protección de la vida privada (promulgada el 18 de agosto de 1999)."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "BCN LeyChile"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: bill_13828_filed
+    date: "2020-10-07"
+    kind: bill
+    instruments: [neurorights_bill_13828]
+    text:
+      en: "The neurorights bill (Boletín 13.828-19) is filed in the Senate as a motion."
+      es: "Se presenta en el Senado, como moción, el proyecto de ley de neuroderechos (Boletín 13.828-19)."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmID=14385&prmBOLETIN=13828-19"
+        kind: primary
+        note: "Chamber of Deputies, bill page; filing date read as a search snippet"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: const_reform_21383_published
+    date: "2021-10-25"
+    kind: enacted
+    instruments: [const_reform_21383]
+    text:
+      en: "Law 21.383, the constitutional reform on science and technology at the service of people, is published (promulgated 14 Oct 2021)."
+      es: "Se publica la Ley 21.383, la reforma constitucional sobre el desarrollo científico y tecnológico al servicio de las personas (promulgada el 14 de octubre de 2021)."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2021/10/25/43086-B/01/2031873.pdf"
+        kind: primary
+        note: "Diario Oficial no. 43.086-B"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: court_girardi_emotiv_decided
+    date: "2023-08-09"
+    kind: decision
+    instruments: [court_girardi_emotiv]
+    text:
+      en: "The Supreme Court decides Rol 105.065-2023, Girardi v. Emotiv Inc."
+      es: "La Corte Suprema resuelve el Rol 105.065-2023, Girardi con Emotiv Inc."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://derechocienciaytecnologia.uc.cl/wp-content/uploads/2024/02/CS-105065-2023.pdf"
+        kind: primary
+        note: "Judgment text (copy); the date follows it, as in cases/public/emotiv-insight-neural-data.yaml. Not opened again for this patch"
+        retrieved: null
+      - url: "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/96951"
+        kind: official_summary
+        note: "Poder Judicial news item of 11 Aug 2023, which is a publication date"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: law_21719_published
+    date: "2024-12-13"
+    kind: enacted
+    instruments: [law_21719]
+    text:
+      en: "Law 21.719 on personal data and the creation of the Agency is published."
+      es: "Se publica la Ley 21.719 sobre protección de los datos personales y creación de la Agencia."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2024/12/13/44023/01/2583630.pdf"
+        kind: primary
+        note: "Diario Oficial, 13 Dec 2024"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: agency_council_first_slate_rejected
+    date: "2026-05-19"
+    kind: agency
+    instruments: [law_21719]
+    text:
+      en: "The Senate floor rejects the President's slate of three candidates for the Agency's council, which did not reach the two-thirds vote the law requires."
+      es: "La Sala del Senado rechaza la propuesta del Presidente de tres candidatos al consejo de la Agencia, que no alcanzó los dos tercios que exige la ley."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.senado.cl/actividad-legislativa/informacion-legislativa/asuntos-exclusivos-del-senado/3018"
+        kind: primary
+        note: "Senate record of matter S 2716-05; entry of 19 May 2026"
+        retrieved: "2026-12-03"
+      - url: "https://www.senado.cl/comunicaciones/noticias/desestiman-propuesta-de-consejeros-para-la-agencia-de-proteccion-de-datos"
+        kind: official_summary
+        note: "Senate news item"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Press reports (Diario Financiero, leydedatos.com) say a new slate of five candidates entered the Senate on 1 Dec 2026 (matter S 2.778-05). No Senate page for it has been found. Attach the Senate record and add an event when there is one."
+
+  - id: law_21719_first_date_replaced
+    date: "2026-12-01"
+    kind: scheduled
+    instruments: [law_21719]
+    text:
+      en: "The date on which Law 21.719 was first to take effect, 24 months after publication. Law 21.855 replaced it before it arrived."
+      es: "La fecha en que la Ley 21.719 debía entrar en vigencia en un inicio, a los 24 meses de su publicación. La Ley 21.855 la reemplazó antes de que llegara."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf"
+        kind: primary
+        note: "Law 21.855, which fixes a new date in place of the rule in the first transitional article of Law 21.719"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "The text of Law 21.855 seen so far does not state 1 Dec 2026 itself; it comes from secondary sources and from counting 24 months from the publication of Law 21.719. Confirm on the BCN text."
+
+  - id: law_21855_published
+    date: "2026-11-23"
+    kind: enacted
+    instruments: [law_21855, law_21719]
+    text:
+      en: "Law 21.855 is published. It fixes the entry into force of Law 21.719 on 15 Oct 2027, raises the Agency's council from three to five members and sets a ten-day period to propose the first appointment to the Senate."
+      es: "Se publica la Ley 21.855. Fija la entrada en vigencia de la Ley 21.719 el 15 de octubre de 2027, amplía de tres a cinco los integrantes del consejo de la Agencia y establece un plazo de diez días para proponer al Senado la primera designación."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf"
+        kind: primary
+        note: "Diario Oficial no. 44.606"
+        retrieved: "2026-12-03"
+      - url: "https://www.bcn.cl/leychile/navegar?idLey=21855"
+        kind: primary
+        note: "BCN LeyChile, with its summary of the law"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: law_21719_modifications_take_effect
+    date: "2027-10-15"
+    kind: scheduled
+    instruments: [law_19628, law_21719, consumer_law_19496]
+    text:
+      en: "The date Law 21.855 fixes for the entry into force of Law 21.719: the switch from the current text of Law 19.628 to the modified one."
+      es: "La fecha que fija la Ley 21.855 para la entrada en vigencia de la Ley 21.719: el paso del texto actual de la Ley 19.628 al texto modificado."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idLey=21855"
+        kind: primary
+        note: "BCN LeyChile summary of Law 21.855"
+        retrieved: "2026-12-03"
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf"
+        kind: primary
+        note: "Diario Oficial no. 44.606"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "The effect on Law 19.496 rests on a secondary summary (see its row). Read it in Law 21.719 before this event is reviewed."

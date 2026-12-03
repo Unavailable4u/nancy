@@ -11,6 +11,7 @@ pub mod ledger;
 pub mod lifecycle;
 pub mod promotion;
 pub mod receipt;
+pub mod regime;
 pub mod shred;
 pub mod tagging;
 pub mod taxonomy;

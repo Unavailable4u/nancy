@@ -9,7 +9,7 @@
 #
 # Steps: taxonomy validation, case validation and summary, taxonomy build (twice, compared),
 # ledger demo with tamper detection, shred demo, deletion-evidence examples, lifecycle demo,
-# promotion demo, receipt and anchor demo.
+# promotion demo, receipt and anchor demo, Chile regime map (validate, published and draft build).
 #
 # Settings (environment):
 #   NANCY_DEMO_VERBOSE=1       show the full output of every step
@@ -49,7 +49,7 @@ del_complete=$deletion_dir/attestation.complete.json
 del_incomplete=$deletion_dir/attestation.incomplete.json
 del_forged=$deletion_dir/attestation.forged.json
 
-total=10
+total=11
 step=0
 skipped=0
 label=""
@@ -167,6 +167,24 @@ else
   case "$(tail -n 1 "$log")" in PASS:*) ;; *) fail "the receipt and anchor demo did not end with a PASS line" ;; esac
   pass "receipt fits only its file; entries cut off or rewritten behind an anchor are found"
 fi
+
+# 11. Chile regime map (Patch 17): the files validate, a published build holds reviewed rows only
+#     (so none of the unreviewed ones), a draft says it is not for publication, and a build
+#     repeated from the same files gives the same bytes.
+begin "regime map"
+{
+  $NANCY regime validate &&
+    $NANCY regime build --out "$tmp/regime-a" &&
+    $NANCY regime build --out "$tmp/regime-b" &&
+    diff -r "$tmp/regime-a" "$tmp/regime-b" &&
+    $NANCY regime build --include-unreviewed --out "$tmp/regime-draft"
+} > "$log" 2>&1 || fail "the regime map does not validate, or a build failed, or two builds differ"
+if grep -q '"state": "unreviewed"' "$tmp/regime-a/regime.json"; then
+  fail "the published regime file holds a row no lawyer has reviewed (red line 8)"
+fi
+grep -q 'NOT FOR PUBLICATION' "$tmp/regime-draft/draft.en.html" || fail "the draft page does not say it is not for publication"
+[ ! -e "$tmp/regime-a/regime.draft.json" ] || fail "a draft file was written by the published build"
+pass "$(grep -m1 -E '^reviewed by a lawyer:' "$log" | sed 's/;.*//'); the draft is marked, the published file holds no unreviewed row"
 
 elapsed=$SECONDS
 echo

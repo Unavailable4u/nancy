@@ -26,18 +26,19 @@ cargo run -- cases summary      # counts across the public case seed set
 ```text
 Nancy demo: synthetic data and public records only; nothing is written to the repository.
 
-[1/10] taxonomy validate    PASS     10 axes, 66 terms, no problems found; Spanish review: 66 pending, 0 done
-[2/10] cases validate       PASS     3 cases: no problems found; 10 notes
-[3/10] cases summary        PASS     3 cases (2 with limited public information), 7 source entries
-[4/10] taxonomy build       PASS     16 files; a second build is byte-identical
-[5/10] ledger demo          PASS     changed, deleted and reordered entries detected; truncation needs the anchored head
-[6/10] shred demo           PASS     shredded record unreadable, ledger still verifies (not legal deletion)
-[7/10] deletion evidence    SKIPPED  'nancy deletion' not found (Patch 08 not merged)
-[8/10] lifecycle demo       PASS     illegal steps refused, drift detected, entries that skip the state machine caught
-[9/10] promotion demo       PASS     risky records blocked without an override and a second approver, refusals write nothing
-[10/10] receipt and anchor  PASS     receipt fits only its file; entries cut off or rewritten behind an anchor are found
+[1/11] taxonomy validate    PASS     10 axes, 66 terms, no problems found; Spanish review: 66 pending, 0 done
+[2/11] cases validate       PASS     3 cases: no problems found; 10 notes
+[3/11] cases summary        PASS     3 cases (2 with limited public information), 7 source entries
+[4/11] taxonomy build       PASS     16 files; a second build is byte-identical
+[5/11] ledger demo          PASS     changed, deleted and reordered entries detected; truncation needs the anchored head
+[6/11] shred demo           PASS     shredded record unreadable, ledger still verifies (not legal deletion)
+[7/11] deletion evidence    SKIPPED  'nancy deletion' not found (Patch 08 not merged)
+[8/11] lifecycle demo       PASS     illegal steps refused, drift detected, entries that skip the state machine caught
+[9/11] promotion demo       PASS     risky records blocked without an override and a second approver, refusals write nothing
+[10/11] receipt and anchor  PASS     receipt fits only its file; entries cut off or rewritten behind an anchor are found
+[11/11] regime map           PASS     reviewed by a lawyer: 0 of 27 rows (instruments 0/8, events 0/9, coverage 0/10); the draft is marked, the published file holds no unreviewed row
 
-PASS: 9 of 10 steps ran, 1 skipped (listed above), in 2s (budget 120s)
+PASS: 10 of 11 steps ran, 1 skipped (listed above), in 2s (budget 120s)
 ```
 
 Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped until the deletion-evidence protocol (Patch 08) is merged; `NANCY_DEMO_STRICT=1` turns a skipped step into a failure. Numbers and the commands that produce them: [`docs/loi/evidence.md`](docs/loi/evidence.md).
@@ -57,12 +58,13 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Evidence receipts (a file's hash, time-stamped by an outside party) and ledger anchoring (catches entries cut off the end behind an anchored head) | [`src/receipt/`](src/receipt/mod.rs), [ADR-0010](docs/decisions/ADR-0010-evidence-receipts-and-anchoring.md), [receipts guide (EN/ES)](docs/guides/evidence-receipts.md), [anchoring guide](docs/guides/ledger-anchoring.md), [`examples/anchor_job.sh`](examples/anchor_job.sh) | Draft (Patch 14). Nancy sends nothing: a person or a job does the sending. Time-stamp signatures are checked through `openssl` only with `--ca-file`; OpenTimestamps proofs are read, not checked against Bitcoin. The guide has had no non-technical reader, the Spanish no native reader, and the legal question is open |
 | Clause tagging: a person runs a model, Nancy checks each quoted passage, a person decides every tag, and a tag stops applying when the policy text changes | [`src/tagging/`](src/tagging/mod.rs), [ADR-0011](docs/decisions/ADR-0011-clause-tagging.md), [guide](docs/guides/clause-tagging.md), [evaluation](docs/tagging-evaluation.md) | Draft (Patch 15). Tooling only: no gold set, no accuracy numbers, no native review of the Spanish definitions, and no products added to the collection yet. Nancy calls no model |
 | Claims-diff feed: tagged passages that changed between versions, classified and summarised by a person, as English and Spanish Atom feeds and a static site with a correction policy | [`src/claims/`](src/claims/mod.rs), [ADR-0012](docs/decisions/ADR-0012-claims-diff-feed.md), [guide](docs/guides/claims-diff.md), [correction policy](docs/claims/correction-policy.en.md), [`examples/claims_demo.sh`](examples/claims_demo.sh) | Draft (Patch 16). Tooling only: no real entry exists, nothing is hosted, and the Spanish has had no native reader |
+| Chile regime map: a dated, sourced map of which Chilean rules may cover which incidents, where the answer is unclear, and the switch to the new data law on 15 Oct 2027; published only after lawyers review each row | [`regime/`](regime/instruments.yaml), [`src/regime/`](src/regime/mod.rs), [ADR-0013](docs/decisions/ADR-0013-regime-map.md), [guide](docs/guides/regime-map.md) | Draft (Patch 17). **No lawyer has reviewed any row, so nothing is published.** The neurorights bill's status is not verified on the Chamber's site, several primary texts were not read, and the Spanish has had no native reader. Not legal advice |
 | Crosswalks to the OECD framework, Science policy columns and Externado instruments, with an id check | [`docs/crosswalks.md`](docs/crosswalks.md), [gaps](docs/crosswalk-gaps.md) | Draft (Patch 11), unreviewed. The OECD list still needs checking against the paper. ISO/IEC 25870: nothing mapped, unpublished |
 | Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
 | Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
 | One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
 
-Later work (Patches 17 to 20: the regime map and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
+Later work (Patches 18 to 20: aggregates, export, handover) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
 
 ## What Nancy does not do
 
@@ -93,6 +95,8 @@ cargo run -- taxonomy crosswalk-check  # checks the ids in taxonomy/v0/crosswalk
 bash examples/ledger_demo.sh     # builds a synthetic ledger, verifies it, tampers with it, shows verification failing
 bash examples/shred_demo.sh      # five synthetic records, shred one, show the ledger still verifies and the record is unreadable
 bash examples/claims_demo.sh     # an invented policy changes; review, publish and correct the claims feed
+cargo run -- regime validate     # checks regime/: ids, sources, dates, review records, wording
+cargo run -- regime build        # reviewed rows only (none yet); add --include-unreviewed for a marked DRAFT
 ```
 
 Ledger commands (ledger files stay out of git; the demo writes to a temporary directory):

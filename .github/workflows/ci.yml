@@ -20,6 +20,8 @@ jobs:
       - run: python3 scripts/differential_check.py
       # Patch 11: every id a crosswalk refers to must exist in the taxonomy or a local target list.
       - run: cargo run --locked -- taxonomy crosswalk-check
+      # Patch 17: the Chile regime map must validate (ids, sources, dates, review records, wording).
+      - run: cargo run --locked -- regime validate
       # Patch 07, add-on D: the demos fail if the ledger or crypto-shredding stops working.
       - run: make demo
   guard:

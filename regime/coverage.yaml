@@ -1,0 +1,453 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Patch 17: for each kind of incident in the taxonomy, which Chilean instruments plausibly apply
+# and where the answer is unclear. Same rules as instruments.yaml, and one more:
+#
+#   A gap is an ANALYSIS for lawyers to review, never a legal conclusion (patch guide, pitfalls).
+#   Each gap is a `question` or an `analysis`. `plausibly_covered_by` is a match on subject only:
+#   it does not say the instrument applies, was in force at the time, or was breached.
+#
+# `harm_types`, `data_layers` and `contexts` are ids from the taxonomy. A row with no harm types
+# is cross-cutting. Every harm type of the taxonomy needs at least one row.
+es_review: pending
+rows:
+  - id: reidentification
+    title:
+      en: "Re-identification of records held as anonymous or statistical"
+      es: "Reidentificación de registros conservados como anónimos o estadísticos"
+    harm_types: [reidentification]
+    data_layers: [raw_signal, derived_metric]
+    contexts: [consumer_recreational]
+    plausibly_covered_by:
+      - instrument: law_19628
+        why:
+          en: "Subject match: the general personal-data statute. The claimant in the Emotiv case invoked its articles 11 and 13, and the company answered that its research data was anonymous."
+          es: "Coincidencia de materia: la ley general de datos personales. El recurrente en el caso Emotiv invocó sus artículos 11 y 13, y la empresa respondió que sus datos de investigación eran anónimos."
+      - instrument: law_21719
+        why:
+          en: "Subject match: the reform of the same statute, from 15 Oct 2027. Its provisions on anonymised data have not been read for this map."
+          es: "Coincidencia de materia: la reforma de la misma ley, desde el 15 de octubre de 2027. Sus normas sobre datos anonimizados no se han leído para este mapa."
+      - instrument: const_reform_21383
+        why:
+          en: "Subject match: protects information coming from brain activity. The sources read do not say whether this reaches records a company holds as anonymous."
+          es: "Coincidencia de materia: resguarda la información proveniente de la actividad cerebral. Las fuentes revisadas no dicen si esto alcanza a registros que una empresa conserva como anónimos."
+    gaps:
+      - id: anonymous_or_personal
+        kind: question
+        text:
+          en: "When a company says its neural or biometric records are anonymous or only statistical, which rules decide whether they are still personal data, and does the answer change on 15 Oct 2027?"
+          es: "Cuando una empresa afirma que sus registros neuronales o biométricos son anónimos o solo estadísticos, ¿qué normas deciden si siguen siendo datos personales, y cambia la respuesta el 15 de octubre de 2027?"
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "Law 19.628"
+        retrieved: "2026-12-03"
+      - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10929545"
+        kind: secondary
+        note: "Analysis of the Emotiv judgment; reports the company's position on anonymous data"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Read articles 11 and 13 of Law 19.628 and the anonymisation rules of Law 21.719 from the BCN texts, and replace the 'subject match' notes with what they say."
+
+  - id: breach_or_hacking
+    title:
+      en: "Breach or hacking of brain or biometric records"
+      es: "Vulneración o hackeo de registros cerebrales o biométricos"
+    harm_types: [breach_or_hacking]
+    data_layers: [raw_signal, biometric_template, identity_linked]
+    contexts: []
+    plausibly_covered_by:
+      - instrument: law_19628
+        why:
+          en: "Subject match: its article 11, on due care in handling personal data, was invoked in the Emotiv case."
+          es: "Coincidencia de materia: su artículo 11, sobre el cuidado en el tratamiento de datos personales, fue invocado en el caso Emotiv."
+      - instrument: law_21719
+        why:
+          en: "Subject match, from 15 Oct 2027. Whether it adds duties on security incidents has not been read for this map."
+          es: "Coincidencia de materia, desde el 15 de octubre de 2027. Si agrega deberes sobre incidentes de seguridad no se ha leído para este mapa."
+      - instrument: consumer_law_19496
+        why:
+          en: "Subject match: consumer-facing products. No provision has been identified yet."
+          es: "Coincidencia de materia: productos dirigidos a consumidores. Todavía no se ha identificado ninguna disposición."
+    gaps:
+      - id: who_hears_a_breach
+        kind: question
+        text:
+          en: "Which body can a person turn to about a breach of brain or biometric data before 15 Oct 2027, and which after it? Does the answer depend on the Agency's council having been confirmed?"
+          es: "¿A qué organismo puede acudir una persona por una vulneración de datos cerebrales o biométricos antes del 15 de octubre de 2027, y a cuál después? ¿Depende la respuesta de que el consejo de la Agencia esté confirmado?"
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "Law 19.628"
+        retrieved: "2026-12-03"
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+        kind: primary
+        note: "Law 21.719; the BCN summary says holders can complain to the new Agency when a request is refused"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Find the provisions on security of processing and on incidents in both texts."
+
+  - id: unauthorized_reuse
+    title:
+      en: "Reuse of brain or biometric data without authorization"
+      es: "Reutilización de datos cerebrales o biométricos sin autorización"
+    harm_types: [unauthorized_reuse]
+    data_layers: [raw_signal, derived_metric]
+    contexts: [consumer_recreational, wellness_nonmedical]
+    plausibly_covered_by:
+      - instrument: law_19628
+        why:
+          en: "Subject match: the general personal-data statute."
+          es: "Coincidencia de materia: la ley general de datos personales."
+      - instrument: law_21719
+        why:
+          en: "Subject match, from 15 Oct 2027."
+          es: "Coincidencia de materia, desde el 15 de octubre de 2027."
+      - instrument: consumer_law_19496
+        why:
+          en: "Subject match: terms offered to consumers."
+          es: "Coincidencia de materia: condiciones ofrecidas a consumidores."
+      - instrument: court_girardi_emotiv
+        why:
+          en: "The order was about information stored about the claimant's own use of the device."
+          es: "La orden se refería a la información almacenada sobre el uso del dispositivo por el propio recurrente."
+    gaps:
+      - id: limits_on_reuse
+        kind: question
+        text:
+          en: "Which provisions limit the reuse of neural or biometric data for a purpose other than the one it was collected for, in Law 19.628 as it stands and in Law 21.719 from 15 Oct 2027? Not yet read from the primary texts."
+          es: "¿Qué disposiciones limitan la reutilización de datos neuronales o biométricos para un fin distinto de aquel para el que se recolectaron, en la Ley 19.628 vigente y en la Ley 21.719 desde el 15 de octubre de 2027? Aún no se leen en los textos primarios."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "Law 19.628"
+        retrieved: "2026-12-03"
+      - url: "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/96951"
+        kind: official_summary
+        note: "Poder Judicial news item on the Emotiv decision"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: commercialization
+    title:
+      en: "Sale of devices and of data from them"
+      es: "Comercialización de dispositivos y de datos obtenidos con ellos"
+    harm_types: [commercialization]
+    data_layers: [raw_signal, derived_metric]
+    contexts: [consumer_recreational, wellness_nonmedical]
+    plausibly_covered_by:
+      - instrument: ds_825_1998
+        why:
+          en: "Subject match: the health authority's control of devices. The Court ordered the health and customs authorities to act on the sale of the device in the Emotiv case."
+          es: "Coincidencia de materia: el control de dispositivos por la autoridad sanitaria. La Corte ordenó a las autoridades sanitaria y aduanera actuar sobre la comercialización del dispositivo en el caso Emotiv."
+      - instrument: consumer_law_19496
+        why:
+          en: "Subject match: sale of products to consumers."
+          es: "Coincidencia de materia: venta de productos a consumidores."
+      - instrument: law_19628
+        why:
+          en: "Subject match: use and transfer of personal data."
+          es: "Coincidencia de materia: uso y cesión de datos personales."
+      - instrument: court_girardi_emotiv
+        why:
+          en: "Concerned the sale, use and data handling of one device."
+          es: "Se refirió a la comercialización, el uso y el manejo de datos de un dispositivo."
+    gaps:
+      - id: device_between_regimes
+        kind: analysis
+        text:
+          en: "DS 825 is framed around instruments used in the diagnosis, prevention and treatment of disease. A device sold for recreation or wellness may therefore fall between the health authority's regime and the consumer and data regimes. One secondary source reports that in 2024 the health authority found the Emotiv product was not an ordinary medical device because it was not meant for diagnosis or treatment. Which rules then govern its sale is the open question."
+          es: "El DS 825 está pensado para instrumentos usados en el diagnóstico, la prevención y el tratamiento de enfermedades. Un dispositivo vendido para recreación o bienestar podría quedar, entonces, entre el régimen de la autoridad sanitaria y los regímenes de consumo y de datos. Una fuente secundaria informa que en 2024 la autoridad sanitaria concluyó que el producto de Emotiv no era un dispositivo médico ordinario porque no estaba destinado al diagnóstico ni al tratamiento. Qué normas rigen entonces su venta es la pregunta abierta."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141005"
+        kind: primary
+        note: "DS 825 of 1998"
+        retrieved: "2026-12-03"
+      - url: "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/96951"
+        kind: official_summary
+        note: "Poder Judicial news item on the Emotiv decision"
+        retrieved: "2026-12-03"
+      - url: "https://law.stanford.edu/2026/04/27/even-chiles-neurorights-leave-inferred-mental-data-in-a-gray-zone/"
+        kind: secondary
+        note: "Source of the report on the 2024 health-authority finding"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Find the health authority's 2024 document on the Emotiv Insight product. Only the Stanford article has been seen, and the analysis above rests on it."
+
+  - id: surveillance
+    title:
+      en: "Monitoring of people by employers, schools or public bodies"
+      es: "Monitoreo de personas por empleadores, establecimientos educacionales u organismos públicos"
+    harm_types: [surveillance]
+    data_layers: [raw_signal, inferred_mental_state, biometric_template]
+    contexts: [workplace, education, state_or_law_enforcement]
+    plausibly_covered_by:
+      - instrument: const_reform_21383
+        why:
+          en: "Subject match: protection of brain activity and the information coming from it."
+          es: "Coincidencia de materia: resguardo de la actividad cerebral y de la información proveniente de ella."
+      - instrument: law_19628
+        why:
+          en: "Subject match: the general personal-data statute."
+          es: "Coincidencia de materia: la ley general de datos personales."
+      - instrument: law_21719
+        why:
+          en: "Subject match, from 15 Oct 2027. How it applies to employers and public bodies has not been read for this map."
+          es: "Coincidencia de materia, desde el 15 de octubre de 2027. Cómo se aplica a empleadores y organismos públicos no se ha leído para este mapa."
+    gaps:
+      - id: instruments_not_in_map
+        kind: question
+        text:
+          en: "Monitoring by employers (labour law) and by police or prosecutors (criminal procedure) is governed by instruments that are not in this map yet. Which of them matter for brain or biometric monitoring?"
+          es: "El monitoreo por empleadores (derecho laboral) y por policías o fiscales (procedimiento penal) se rige por instrumentos que todavía no están en este mapa. ¿Cuáles importan para el monitoreo cerebral o biométrico?"
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2021/10/25/43086-B/01/2031873.pdf"
+        kind: primary
+        note: "Law 21.383"
+        retrieved: "2026-12-03"
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "Law 19.628"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Ask the lawyers which labour-law and criminal-procedure instruments belong in instruments.yaml."
+
+  - id: purpose_creep
+    title:
+      en: "Use of data for a later purpose the person did not agree to"
+      es: "Uso de datos para un fin posterior que la persona no aceptó"
+    harm_types: [purpose_creep]
+    data_layers: [raw_signal, derived_metric]
+    contexts: [consumer_recreational, gaming_or_social_platform]
+    plausibly_covered_by:
+      - instrument: law_19628
+        why:
+          en: "Subject match: the general personal-data statute."
+          es: "Coincidencia de materia: la ley general de datos personales."
+      - instrument: law_21719
+        why:
+          en: "Subject match, from 15 Oct 2027."
+          es: "Coincidencia de materia, desde el 15 de octubre de 2027."
+      - instrument: consumer_law_19496
+        why:
+          en: "Subject match: terms offered to consumers."
+          es: "Coincidencia de materia: condiciones ofrecidas a consumidores."
+    gaps:
+      - id: later_purposes
+        kind: question
+        text:
+          en: "Which rules decide whether a later use, such as research or product improvement, is covered by the original consent? Not yet read from the primary texts."
+          es: "¿Qué normas deciden si un uso posterior, como la investigación o la mejora del producto, queda comprendido en el consentimiento original? Aún no se leen en los textos primarios."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "Law 19.628"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: model_training_use
+    title:
+      en: "Use of user data to train or embed in models"
+      es: "Uso de datos de usuarios para entrenar modelos o incorporarlos en ellos"
+    harm_types: [model_training_use]
+    data_layers: [derived_metric, model_embedded]
+    contexts: [consumer_recreational, gaming_or_social_platform]
+    plausibly_covered_by:
+      - instrument: law_19628
+        why:
+          en: "Subject match: the general personal-data statute."
+          es: "Coincidencia de materia: la ley general de datos personales."
+      - instrument: law_21719
+        why:
+          en: "Subject match, from 15 Oct 2027. Its rules on automated processing have not been read for this map."
+          es: "Coincidencia de materia, desde el 15 de octubre de 2027. Sus normas sobre tratamiento automatizado no se han leído para este mapa."
+      - instrument: const_reform_21383
+        why:
+          en: "Subject match: information coming from brain activity."
+          es: "Coincidencia de materia: información proveniente de la actividad cerebral."
+      - instrument: court_girardi_emotiv
+        why:
+          en: "The claimant argued that stored brain data could be used to train systems that read emotions. The order was about stored information."
+          es: "El recurrente sostuvo que los datos cerebrales almacenados podían servir para entrenar sistemas que leen emociones. La orden se refería a la información almacenada."
+    gaps:
+      - id: order_and_trained_models
+        kind: analysis
+        text:
+          en: "One reading of the decision is that it was clear about stored information collected through the device and less clear on other issues. The sources read do not show how it, or the constitutional text, applies once data has been used to train a model or is embedded in one."
+          es: "Una lectura de la sentencia es que fue clara respecto de la información almacenada y recogida mediante el dispositivo, y menos clara en otros asuntos. Las fuentes revisadas no muestran cómo se aplican ella, o el texto constitucional, una vez que los datos se usaron para entrenar un modelo o están incorporados en uno."
+      - id: deletion_reaching_models
+        kind: question
+        text:
+          en: "Does a deletion order reach a model trained on the data? Is a model's content 'information coming from' brain activity for the constitutional text? Lawyers should check the primary texts."
+          es: "¿Alcanza una orden de eliminación a un modelo entrenado con los datos? ¿Es el contenido de un modelo 'información proveniente' de la actividad cerebral para el texto constitucional? Los abogados deben revisar los textos primarios."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://derechocienciaytecnologia.uc.cl/wp-content/uploads/2024/02/CS-105065-2023.pdf"
+        kind: primary
+        note: "Judgment text (copy); not opened again for this patch"
+        retrieved: null
+      - url: "https://law.stanford.edu/2026/04/27/even-chiles-neurorights-leave-inferred-mental-data-in-a-gray-zone/"
+        kind: secondary
+        note: "Reading of the decision as clear on stored information only"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Read the operative part of the judgment and say, in a note, what exactly it ordered about data used beyond storage."
+
+  - id: coerced_collection
+    title:
+      en: "Collection required to use a product, a job, a school or a service"
+      es: "Recolección exigida para usar un producto, un empleo, un establecimiento educacional o un servicio"
+    harm_types: [coerced_collection]
+    data_layers: [biometric_template, identity_linked]
+    contexts: [workplace, education, identity_verification, gaming_or_social_platform]
+    plausibly_covered_by:
+      - instrument: law_19628
+        why:
+          en: "Subject match: consent to the processing of personal data."
+          es: "Coincidencia de materia: consentimiento para el tratamiento de datos personales."
+      - instrument: law_21719
+        why:
+          en: "Subject match, from 15 Oct 2027."
+          es: "Coincidencia de materia, desde el 15 de octubre de 2027."
+      - instrument: consumer_law_19496
+        why:
+          en: "Subject match: terms offered to consumers."
+          es: "Coincidencia de materia: condiciones ofrecidas a consumidores."
+      - instrument: const_reform_21383
+        why:
+          en: "Subject match: protection of mental integrity and of information coming from brain activity."
+          es: "Coincidencia de materia: resguardo de la integridad psíquica y de la información proveniente de la actividad cerebral."
+    gaps:
+      - id: terms_as_consent
+        kind: question
+        text:
+          en: "When using a product or an account depends on accepting terms that allow collection of brain or biometric data (the Emotiv claimant described such a contract of adhesion), which rules decide whether that consent counts, before and after 15 Oct 2027?"
+          es: "Cuando usar un producto o una cuenta depende de aceptar condiciones que permiten recolectar datos cerebrales o biométricos (el recurrente en el caso Emotiv describió un contrato de adhesión de ese tipo), ¿qué normas deciden si ese consentimiento vale, antes y después del 15 de octubre de 2027?"
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=141599"
+        kind: primary
+        note: "Law 19.628"
+        retrieved: "2026-12-03"
+      - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10929545"
+        kind: secondary
+        note: "Analysis of the Emotiv judgment; describes the contract of adhesion argument"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+
+  - id: inferred_mental_data_non_medical
+    title:
+      en: "Mental states inferred from data by non-medical products"
+      es: "Estados mentales inferidos a partir de datos por productos no médicos"
+    harm_types: []
+    data_layers: [inferred_mental_state, derived_metric]
+    contexts: [consumer_recreational, wellness_nonmedical, gaming_or_social_platform, workplace]
+    plausibly_covered_by:
+      - instrument: const_reform_21383
+        why:
+          en: "Subject match: names brain activity and the information coming from it."
+          es: "Coincidencia de materia: nombra la actividad cerebral y la información proveniente de ella."
+      - instrument: law_19628
+        why:
+          en: "Subject match: the general personal-data statute."
+          es: "Coincidencia de materia: la ley general de datos personales."
+      - instrument: law_21719
+        why:
+          en: "Subject match, from 15 Oct 2027. Its treatment of sensitive and inferred data has not been read for this map."
+          es: "Coincidencia de materia, desde el 15 de octubre de 2027. Su tratamiento de los datos sensibles e inferidos no se ha leído para este mapa."
+      - instrument: ds_825_1998
+        why:
+          en: "Subject match, with the limit described in the commercialization row."
+          es: "Coincidencia de materia, con el límite descrito en la fila de comercialización."
+      - instrument: neurorights_bill_13828
+        why:
+          en: "A bill, not law. Its declared aim is to regulate the content of the right to mental integrity in relation to neurotechnologies."
+          es: "Un proyecto, no una ley. Su objetivo declarado es regular el contenido del derecho a la integridad mental frente a las neurotecnologías."
+    gaps:
+      - id: inferred_data_gray_zone
+        kind: analysis
+        text:
+          en: "The constitutional text names brain activity and the information coming from it. The sources read do not make clear whether information inferred from such activity, once processed and used outside a medical setting, is included, or who would supervise and remedy its use. A 2026 Stanford Law article calls this a gray zone."
+          es: "El texto constitucional nombra la actividad cerebral y la información proveniente de ella. Las fuentes revisadas no aclaran si la información inferida a partir de esa actividad, una vez procesada y usada fuera de un entorno médico, está comprendida, ni quién supervisaría y remediaría su uso. Un artículo de 2026 de Stanford Law lo describe como una zona gris."
+      - id: bill_is_not_law
+        kind: question
+        text:
+          en: "The neurorights bill is the instrument that aims to regulate this area, and it is not law. What is its current text and status? A person must check the Chamber's page."
+          es: "El proyecto de ley de neuroderechos es el instrumento que busca regular esta materia, y no es ley. ¿Cuál es su texto y estado actuales? Una persona debe revisar la página de la Cámara."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2021/10/25/43086-B/01/2031873.pdf"
+        kind: primary
+        note: "Law 21.383"
+        retrieved: "2026-12-03"
+      - url: "https://law.stanford.edu/2026/04/27/even-chiles-neurorights-leave-inferred-mental-data-in-a-gray-zone/"
+        kind: secondary
+        note: "The gray-zone analysis"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "This row cannot be reviewed while neurorights_bill_13828 is unreviewed (its status is not verified)."
+
+  - id: interim_period_and_agency
+    title:
+      en: "The months before 15 Oct 2027 and the Agency's installation"
+      es: "Los meses previos al 15 de octubre de 2027 y la instalación de la Agencia"
+    harm_types: []
+    data_layers: []
+    contexts: []
+    plausibly_covered_by:
+      - instrument: law_19628
+        why:
+          en: "Its current text applies until the switch."
+          es: "Su texto vigente se aplica hasta el cambio."
+      - instrument: law_21719
+        why:
+          en: "Creates the Agency and takes effect on 15 Oct 2027."
+          es: "Crea la Agencia y entra en vigencia el 15 de octubre de 2027."
+      - instrument: law_21855
+        why:
+          en: "Fixed the date and changed the Agency's council."
+          es: "Fijó la fecha y modificó el consejo de la Agencia."
+    gaps:
+      - id: dual_regime_and_agency
+        kind: analysis
+        text:
+          en: "Law 21.855 leaves a period before 15 Oct 2027 in which the current text of Law 19.628 applies and, as far as the sources read show, the Agency's council is not confirmed: the Senate rejected the first slate on 19 May 2026, and a new slate is reported but not yet attached to this map from an official source. The BCN summary of Law 21.719 says complaints go to the Agency, so which body acts on a complaint in the meantime is unclear from the sources read."
+          es: "La Ley 21.855 deja un período previo al 15 de octubre de 2027 en el que se aplica el texto vigente de la Ley 19.628 y, según las fuentes revisadas, el consejo de la Agencia no está confirmado: el Senado rechazó la primera propuesta el 19 de mayo de 2026, y se informa de una nueva que todavía no se incorpora a este mapa desde una fuente oficial. El resumen de la BCN sobre la Ley 21.719 indica que los reclamos se presentan ante la Agencia, por lo que, con las fuentes revisadas, no queda claro qué organismo actúa ante un reclamo mientras tanto."
+    as_of: "2026-12-03"
+    sources:
+      - url: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf"
+        kind: primary
+        note: "Law 21.855"
+        retrieved: "2026-12-03"
+      - url: "https://www.senado.cl/actividad-legislativa/informacion-legislativa/asuntos-exclusivos-del-senado/3018"
+        kind: primary
+        note: "Senate record of the first slate; entry of 19 May 2026"
+        retrieved: "2026-12-03"
+      - url: "https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+        kind: primary
+        note: "Law 21.719, BCN summary"
+        retrieved: "2026-12-03"
+    review:
+      state: unreviewed
+    open_items:
+      - "Attach the Senate record of the new slate (S 2.778-05) when it exists."
