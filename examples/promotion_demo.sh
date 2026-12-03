@@ -49,8 +49,10 @@ nancy shred init "${stores[@]}" >/dev/null
 echo "created; the KEK is in its own directory"
 
 say "2. The form has no field for text; a blank template is refused, not read as \"no\""
-nancy promote template --taxonomy "$taxonomy" 2>/dev/null | grep -q '"occurred_period": null' \
-  || fail "the template does not start blank"
+# Read the whole output first: `grep -q` exits at the first match, and under `pipefail` the early
+# exit can make `nancy` die of a broken pipe and the check fail now and then.
+template=$(nancy promote template --taxonomy "$taxonomy" 2>/dev/null)
+grep -q '"occurred_period": null' <<<"$template" || fail "the template does not start blank"
 a=$(triaged_case)
 if blank=$(nancy promote template --taxonomy "$taxonomy" 2>/dev/null | nancy promote check "$ledger" "${stores[@]}" \
     --taxonomy "$taxonomy" --case-id "$a" --form - 2>&1); then fail "a blank form was accepted"; fi

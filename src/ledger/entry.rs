@@ -345,7 +345,9 @@ impl FromStr for Hex32 {
             return Err(EntryError::BadHash);
         }
         let mut bytes = [0u8; 32];
-        for (index, pair) in raw.chunks_exact(2).enumerate() {
+        // 64 bytes, checked above, so there is no remainder.
+        let (pairs, _) = raw.as_chunks::<2>();
+        for (index, pair) in pairs.iter().enumerate() {
             let high = lower_hex_value(pair[0]).ok_or(EntryError::BadHash)?;
             let low = lower_hex_value(pair[1]).ok_or(EntryError::BadHash)?;
             bytes[index] = (high << 4) | low;

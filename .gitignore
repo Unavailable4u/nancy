@@ -17,6 +17,7 @@ keystore.meta
 payloads.meta
 ledger.jsonl
 *.ledger.jsonl
+*.anchors/
 *.sqlite
 *.db
 *.patch

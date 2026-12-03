@@ -11,7 +11,8 @@ Surprises found during the sprint and what they change. The facts themselves are
 | Law 21.855 primary text | Open the Diario Oficial of 23 Nov 2026 (edition 44.606, CVE 2907953) and save a PDF |
 | Worldcoin and Roblox rol numbers and dates | pjud.cl case search; confirm whether Worldcoin cases B and C are the same case |
 | Emotiv deletion carried out; Roblox status | Ask Kamanau |
-| OTA tutorial, CSET annotation guide PDF, a TSA's full terms | Not done in Patch 01 |
+| OTA tutorial, CSET annotation guide PDF, a TSA's full terms | Not done in Patch 01. Patch 14 read FreeTSA's front page but not its full usage policy (freetsa.org/freetsa.html) |
+| Bill 18286 / the electronic-signature modernisation approved by the Chamber (headline of 24 Nov 2026) | Open the camara.cl item in a normal browser and read the text; the scripted fetch failed twice in Patch 14 |
 
 ## Surprises and their effect
 
@@ -47,6 +48,8 @@ ISO/IEC 25870 is still an approved work item, so do not claim alignment with it,
 
 ### 10. Timestamping choice depends on who verifies (Patch 06, ADR-0003)
 OpenTimestamps proofs are free and need no account, but verifying them without trusting a third party needs a Bitcoin node (pruned is fine), or trust in an explorer. An RFC 3161 token needs only the authority's certificate chain, which is easier for an outside auditor, but depends on the authority existing and being trusted; free services give no guarantees. **Effect:** when finalising ADR-0003, decide the auditor's verification burden first. Using both is possible, with RFC 3161 as the easy check and OpenTimestamps as the independent anchor.
+
+**Update (Patch 14, 2 Dec 2026).** Chosen: both are supported, and Nancy checks neither signature itself. Nancy stays offline (red lines 12 and 13), so a person or a job does the sending (`curl` for a time-stamp authority, `ots` for OpenTimestamps). Signature checks are handed to `openssl ts -verify` (`--ca-file`) and, for OpenTimestamps, to `ots verify` against a Bitcoin node. See [ADR-0010](../decisions/ADR-0010-evidence-receipts-and-anchoring.md). Two things found: the client's "alpha" label is out of date (see the register), and `ots stamp` cannot take a bare digest, so ledger anchors stamp a small statement file.
 
 ### 11. Uwazi thesaurus CSV format (Patch 05 output 3)
 From the current Uwazi docs: comma or semicolon delimited; the first row names the languages, one column per language, using the full language name (for example English, Spanish); each row is one term with one value per language; a child term is a row where **every** cell starts with a hyphen, directly under its parent; the first data row cannot be a child; nesting is one level only; empty cells and values such as `null`, `N/A`, `undefined` are skipped; matching of existing values is case-insensitive and merges into existing groups. The older Uwazi wiki page describes a flat format only; the current docs and the project's own test cases support the hyphen nesting. **Effect:** the taxonomy compiler can emit one CSV per axis with one level of grouping at most. Prove it on a test Uwazi instance in Patch 05.

@@ -47,6 +47,7 @@ fn the_one_command_demo_passes_and_says_what_it_ran() {
         "deletion evidence",
         "lifecycle demo",
         "promotion demo",
+        "receipt and anchor",
     ] {
         assert!(stdout.contains(step), "no line for '{step}':\n{stdout}");
     }

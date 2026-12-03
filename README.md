@@ -26,17 +26,18 @@ cargo run -- cases summary      # counts across the public case seed set
 ```text
 Nancy demo: synthetic data and public records only; nothing is written to the repository.
 
-[1/9] taxonomy validate    PASS     10 axes, 66 terms, no problems found; Spanish review: 66 pending, 0 done
-[2/9] cases validate       PASS     3 cases: no problems found; 10 notes
-[3/9] cases summary        PASS     3 cases (2 with limited public information), 7 source entries
-[4/9] taxonomy build       PASS     16 files; a second build is byte-identical
-[5/9] ledger demo          PASS     changed, deleted and reordered entries detected; truncation needs the anchored head
-[6/9] shred demo           PASS     shredded record unreadable, ledger still verifies (not legal deletion)
-[7/9] deletion evidence    SKIPPED  'nancy deletion' not found (Patch 08 not merged)
-[8/9] lifecycle demo       PASS     illegal steps refused, drift detected, entries that skip the state machine caught
-[9/9] promotion demo       PASS     risky records blocked without an override and a second approver, refusals write nothing
+[1/10] taxonomy validate    PASS     10 axes, 66 terms, no problems found; Spanish review: 66 pending, 0 done
+[2/10] cases validate       PASS     3 cases: no problems found; 10 notes
+[3/10] cases summary        PASS     3 cases (2 with limited public information), 7 source entries
+[4/10] taxonomy build       PASS     16 files; a second build is byte-identical
+[5/10] ledger demo          PASS     changed, deleted and reordered entries detected; truncation needs the anchored head
+[6/10] shred demo           PASS     shredded record unreadable, ledger still verifies (not legal deletion)
+[7/10] deletion evidence    SKIPPED  'nancy deletion' not found (Patch 08 not merged)
+[8/10] lifecycle demo       PASS     illegal steps refused, drift detected, entries that skip the state machine caught
+[9/10] promotion demo       PASS     risky records blocked without an override and a second approver, refusals write nothing
+[10/10] receipt and anchor  PASS     receipt fits only its file; entries cut off or rewritten behind an anchor are found
 
-PASS: 8 of 9 steps ran, 1 skipped (listed above), in 1s (budget 120s)
+PASS: 9 of 10 steps ran, 1 skipped (listed above), in 2s (budget 120s)
 ```
 
 Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped until the deletion-evidence protocol (Patch 08) is merged; `NANCY_DEMO_STRICT=1` turns a skipped step into a failure. Numbers and the commands that produce them: [`docs/loi/evidence.md`](docs/loi/evidence.md).
@@ -53,12 +54,13 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Crypto-shredding: per-record keys, key store, payload store | [`src/shred/`](src/shred/mod.rs), [limits](docs/security/shredding-limits.md) | Exists (Patch 07) |
 | Case lifecycle: state machine, a ledger event for every step, drift report against the intake tool's status counts | [`src/lifecycle/`](src/lifecycle/mod.rs), [`deploy/globaleaks/`](deploy/globaleaks/README.md), [ADR-0008](docs/decisions/ADR-0008-case-lifecycle.md) | Draft (Patch 12). The lifecycle awaits Kamanau's sign-off; the GlobaLeaks files are synthetic and were not loaded into a running instance |
 | Promotion gate: a form with no free text, a re-identification risk checklist, a recorded override and second approver for blocked records, an audit that finds promotions written around it | [`src/promotion/`](src/promotion/mod.rs), [ADR-0009](docs/decisions/ADR-0009-promotion-gate.md) | Draft (Patch 13). The severity table, *k* and the quasi-identifiers are placeholders awaiting Kamanau; roles are labels, so a second person is recorded, not proven; **no external security review yet, so not for real reports** |
+| Evidence receipts (a file's hash, time-stamped by an outside party) and ledger anchoring (catches entries cut off the end behind an anchored head) | [`src/receipt/`](src/receipt/mod.rs), [ADR-0010](docs/decisions/ADR-0010-evidence-receipts-and-anchoring.md), [receipts guide (EN/ES)](docs/guides/evidence-receipts.md), [anchoring guide](docs/guides/ledger-anchoring.md), [`examples/anchor_job.sh`](examples/anchor_job.sh) | Draft (Patch 14). Nancy sends nothing: a person or a job does the sending. Time-stamp signatures are checked through `openssl` only with `--ca-file`; OpenTimestamps proofs are read, not checked against Bitcoin. The guide has had no non-technical reader, the Spanish no native reader, and the legal question is open |
 | Crosswalks to the OECD framework, Science policy columns and Externado instruments, with an id check | [`docs/crosswalks.md`](docs/crosswalks.md), [gaps](docs/crosswalk-gaps.md) | Draft (Patch 11), unreviewed. The OECD list still needs checking against the paper. ISO/IEC 25870: nothing mapped, unpublished |
 | Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
 | Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
 | One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
 
-Later work (Patches 14 to 20: evidence receipts, clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
+Later work (Patches 15 to 20: clause tagging and more) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
 
 ## What Nancy does not do
 
@@ -97,9 +99,23 @@ nancy ledger init case.ledger.jsonl
 nancy ledger append case.ledger.jsonl --case-id "$(nancy ledger new-case-id)" --event reported --role recipient --commitment <64 hex>
 nancy ledger verify case.ledger.jsonl   # exit 0, or exit 1 naming the first bad entry
 nancy ledger head case.ledger.jsonl     # seq and entry_hash: publish or anchor this
+nancy ledger anchor case.ledger.jsonl --method tsa   # step 1 of 2: writes what to get time-stamped; Nancy sends nothing
+nancy ledger anchor case.ledger.jsonl --method tsa --proof answer.tsr   # step 2: stores the authority's answer
+nancy ledger verify case.ledger.jsonl --ca-file authority-ca.pem   # chain, anchors and token signatures
 ```
 
-To check a Nancy ledger without trusting our code: `python3 scripts/verify_ledger.py FILE`. The ledger is tamper-evident, not tamper-proof: cutting entries off the end is not detected unless you kept the head. See [what the ledger does and does not prove](docs/security/ledger-guarantees.md).
+To check a Nancy ledger without trusting our code: `python3 scripts/verify_ledger.py FILE` (it checks the chain only, not anchors). The ledger is tamper-evident, not tamper-proof: cutting entries off the end is not detected unless the head was anchored or you kept it. With anchors (Patch 14, [guide](docs/guides/ledger-anchoring.md)) `nancy ledger verify` sees any cut behind the latest anchor, provided the anchors themselves were not replaced; keep a copy elsewhere. See [what the ledger does and does not prove](docs/security/ledger-guarantees.md).
+
+Evidence receipts (Patch 14). The file never leaves your machine; only its hash does, and Nancy itself sends nothing:
+
+```bash
+nancy receipt hash photo.jpg                                   # SHA-256, read in pieces; nothing stored
+nancy receipt stamp <hash> --method tsa                        # writes a request and says how to send it
+nancy receipt stamp <hash> --method tsa --response answer.tsr --out photo.receipt.tsr
+nancy receipt verify photo.receipt.tsr photo.jpg               # MATCH, or MISMATCH and exit 1
+```
+
+A receipt shows that a file existed by a time. It does not show that the file is true, who made it, or that a court will accept it. [Plain-language guide, English and Spanish](docs/guides/evidence-receipts.md).
 
 Building needs Rust 1.89 or newer (see [ADR-0006](docs/decisions/ADR-0006-yaml-crate.md)); `rustup` installs it.
 

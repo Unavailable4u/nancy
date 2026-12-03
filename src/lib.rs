@@ -9,6 +9,7 @@ pub mod cli;
 pub mod ledger;
 pub mod lifecycle;
 pub mod promotion;
+pub mod receipt;
 pub mod shred;
 pub mod taxonomy;
 

@@ -9,7 +9,7 @@
 #
 # Steps: taxonomy validation, case validation and summary, taxonomy build (twice, compared),
 # ledger demo with tamper detection, shred demo, deletion-evidence examples, lifecycle demo,
-# promotion demo.
+# promotion demo, receipt and anchor demo.
 #
 # Settings (environment):
 #   NANCY_DEMO_VERBOSE=1       show the full output of every step
@@ -49,7 +49,7 @@ del_complete=$deletion_dir/attestation.complete.json
 del_incomplete=$deletion_dir/attestation.incomplete.json
 del_forged=$deletion_dir/attestation.forged.json
 
-total=9
+total=10
 step=0
 skipped=0
 label=""
@@ -154,6 +154,19 @@ begin "promotion demo"
 bash "$here/promotion_demo.sh" > "$log" 2>&1 || fail "the promotion demo failed"
 case "$(tail -n 1 "$log")" in PASS:*) ;; *) fail "the promotion demo did not end with a PASS line" ;; esac
 pass "risky records blocked without an override and a second approver, refusals write nothing"
+
+# 10. Receipt and anchor demo (Patch 14): a receipt fits its file and no other, entries cut off or
+#     rewritten behind an anchor are found, the limits are shown. `openssl` plays the time-stamp
+#     authority from a throwaway key, so no network is used.
+begin "receipt and anchor"
+if ! command -v openssl > /dev/null 2>&1; then
+  if [ "$STRICT" = 1 ]; then fail "openssl is not installed and NANCY_DEMO_STRICT=1"; fi
+  skip "openssl not found (it plays the time-stamp authority in this demo)"
+else
+  bash "$here/anchor_demo.sh" > "$log" 2>&1 || fail "the receipt and anchor demo failed"
+  case "$(tail -n 1 "$log")" in PASS:*) ;; *) fail "the receipt and anchor demo did not end with a PASS line" ;; esac
+  pass "receipt fits only its file; entries cut off or rewritten behind an anchor are found"
+fi
 
 elapsed=$SECONDS
 echo

@@ -11,6 +11,8 @@ use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
 use crate::lifecycle::{self, intake as lifecycle_intake};
 use crate::promotion::{self, Gate, PromotionError};
+use crate::receipt::external::TsaTrust;
+use crate::receipt::{commands as receipt_commands, Method};
 use crate::shred::{self, KeyStore, PayloadStore, RecordId, ShredError};
 use crate::taxonomy::{self, build, crosswalk, validate};
 use crate::VERSION;
@@ -46,6 +48,8 @@ pub enum Command {
     /// Work with the promotion gate: turn a confidential report into a de-identified record, after
     /// a risk checklist and a recorded decision.
     Promote(PromoteArgs),
+    /// Work with evidence receipts: hash a file, get the hash time-stamped, check a receipt.
+    Receipt(ReceiptArgs),
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -192,11 +196,41 @@ pub enum LedgerCommand {
         #[arg(long = "commitment", value_parser = parse_commitment)]
         commitment: Hex32,
     },
-    /// Check every rule of the format. Exits with code 1 and names the first bad entry if any
-    /// rule fails. Cannot see entries cut off the end; compare `head` with a copy kept elsewhere.
+    /// Check every rule of the format, and every anchor stored next to the ledger. Exits with
+    /// code 1 and names the first bad entry, or the failing anchor, if any rule fails. Without
+    /// anchors it cannot see entries cut off the end; with them it sees any cut behind the
+    /// latest anchor.
     Verify {
         /// The ledger file.
         path: PathBuf,
+        /// The folder holding the anchors. Default: `<ledger>.anchors`. Point this at a copy
+        /// kept somewhere the ledger's host cannot reach to defeat a rewrite of both.
+        #[arg(long)]
+        anchors: Option<PathBuf>,
+        /// The time-stamp authority's certificate authority file. Also checks the signature of
+        /// every time-stamp token among the anchors, with `openssl`.
+        #[arg(long = "ca-file")]
+        ca_file: Option<PathBuf>,
+        /// Certificates the tokens do not carry (needs --ca-file).
+        #[arg(long, requires = "ca_file")]
+        untrusted: Option<PathBuf>,
+    },
+    /// Anchor the head: have an outside party time-stamp it, so entries cut off the end later
+    /// can be seen. Two steps, and Nancy sends nothing. Without --proof it writes the statement
+    /// to be stamped and says how; with --proof it checks the answer and stores it.
+    Anchor {
+        /// The ledger file.
+        path: PathBuf,
+        /// How the statement is stamped: `tsa` (an RFC 3161 time-stamp authority) or `ots`
+        /// (OpenTimestamps).
+        #[arg(long, value_parser = parse_method)]
+        method: Method,
+        /// The folder to keep anchors in. Default: `<ledger>.anchors`.
+        #[arg(long)]
+        anchors: Option<PathBuf>,
+        /// The answer to store: the `.tsr` the authority returned, or the `.ots` proof.
+        #[arg(long)]
+        proof: Option<PathBuf>,
     },
     /// Print the head (last entry): the `seq` and `entry_hash` to publish or anchor. Verifies the
     /// whole ledger first and refuses if it does not verify.
@@ -335,6 +369,68 @@ fn parse_role(text: &str) -> Result<ActorRole, String> {
     })
 }
 
+fn parse_method(text: &str) -> Result<Method, String> {
+    text.parse()
+        .map_err(|()| "a method is `tsa` (a time-stamp authority) or `ots` (OpenTimestamps)".into())
+}
+
+fn parse_hash(text: &str) -> Result<Hex32, String> {
+    text.parse()
+        .map_err(|_| "a hash is 64 lowercase hex characters (a SHA-256 value)".to_string())
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct ReceiptArgs {
+    #[command(subcommand)]
+    pub command: ReceiptCommand,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum ReceiptCommand {
+    /// Print the SHA-256 of a file, reading it in pieces. The file is not copied or stored and
+    /// its name is not recorded. Use `-` for standard input.
+    Hash {
+        /// The file to hash.
+        file: PathBuf,
+    },
+    /// Get a hash time-stamped by an outside party. Two steps, and Nancy sends nothing. Without
+    /// --response it writes the request for a time-stamp authority (or says how to use `ots`);
+    /// with --response it checks the answer covers the hash and keeps it as the receipt.
+    Stamp {
+        /// The SHA-256 to stamp (from `nancy receipt hash`).
+        #[arg(value_parser = parse_hash)]
+        hash: Hex32,
+        /// `tsa` (an RFC 3161 time-stamp authority) or `ots` (OpenTimestamps).
+        #[arg(long, value_parser = parse_method)]
+        method: Method,
+        /// Where to write the request (`tsa`). Default: the first 16 characters of the hash plus
+        /// `.tsq`, in this folder. Never overwrites.
+        #[arg(long = "request-out", conflicts_with = "response")]
+        request_out: Option<PathBuf>,
+        /// The authority's answer (`.tsr`), or the OpenTimestamps proof (`.ots`).
+        #[arg(long, requires = "out")]
+        response: Option<PathBuf>,
+        /// Where to keep the receipt. Never overwrites.
+        #[arg(long, requires = "response")]
+        out: Option<PathBuf>,
+    },
+    /// Check that a receipt was issued for exactly this file. Exits with code 1 if it was not.
+    /// Nancy checks the match; with --ca-file it also has `openssl` check the authority's
+    /// signature. It does not check OpenTimestamps proofs against Bitcoin (use `ots verify`).
+    Verify {
+        /// The receipt: a `.tsr` or `.ots` file.
+        receipt: PathBuf,
+        /// The file the receipt is for. Use `-` for standard input.
+        file: PathBuf,
+        /// The time-stamp authority's certificate authority file (a `.tsr` receipt only).
+        #[arg(long = "ca-file")]
+        ca_file: Option<PathBuf>,
+        /// Certificates the token does not carry (needs --ca-file).
+        #[arg(long, requires = "ca_file")]
+        untrusted: Option<PathBuf>,
+    },
+}
+
 fn parse_commitment(text: &str) -> Result<Hex32, String> {
     text.parse()
         .map_err(|_| "a commitment is 64 lowercase hex characters (a SHA-256 value)".to_string())
@@ -448,6 +544,37 @@ where
         Command::Shred(args) => run_shred(args.command),
         Command::Lifecycle(args) => run_lifecycle(args.command),
         Command::Promote(args) => run_promote(args.command),
+        Command::Receipt(args) => run_receipt(args.command),
+    }
+}
+
+fn run_receipt(command: ReceiptCommand) -> ExitCode {
+    match command {
+        ReceiptCommand::Hash { file } => receipt_commands::receipt_hash(&file),
+        ReceiptCommand::Stamp {
+            hash,
+            method,
+            request_out,
+            response,
+            out,
+        } => receipt_commands::receipt_stamp(
+            &hash,
+            method,
+            request_out.as_deref(),
+            response.as_deref(),
+            out.as_deref(),
+        ),
+        ReceiptCommand::Verify {
+            receipt,
+            file,
+            ca_file,
+            untrusted,
+        } => receipt_commands::receipt_verify(
+            &receipt,
+            &file,
+            ca_file.as_deref(),
+            untrusted.as_deref(),
+        ),
     }
 }
 
@@ -877,7 +1004,21 @@ fn run_ledger(command: LedgerCommand) -> ExitCode {
             role,
             commitment,
         } => run_ledger_append(&path, case_id, event, role, commitment),
-        LedgerCommand::Verify { path } => run_ledger_verify(&path),
+        LedgerCommand::Verify {
+            path,
+            anchors,
+            ca_file,
+            untrusted,
+        } => {
+            let trust = ca_file.map(|ca_file| TsaTrust { ca_file, untrusted });
+            run_ledger_verify(&path, anchors.as_deref(), trust.as_ref())
+        }
+        LedgerCommand::Anchor {
+            path,
+            method,
+            anchors,
+            proof,
+        } => receipt_commands::ledger_anchor(&path, method, anchors.as_deref(), proof.as_deref()),
         LedgerCommand::Head { path } => run_ledger_head(&path),
         LedgerCommand::NewCaseId => match CaseId::random() {
             Ok(id) => {
@@ -940,7 +1081,11 @@ fn run_ledger_append(
     }
 }
 
-fn run_ledger_verify(path: &std::path::Path) -> ExitCode {
+fn run_ledger_verify(
+    path: &std::path::Path,
+    anchors: Option<&std::path::Path>,
+    trust: Option<&TsaTrust>,
+) -> ExitCode {
     let report = match Ledger::open(path).verify() {
         Ok(report) => report,
         Err(err) => return ledger_failure(&err),
@@ -962,11 +1107,30 @@ fn run_ledger_verify(path: &std::path::Path) -> ExitCode {
     if let Some(head) = report.head {
         println!("head: seq {} entry_hash {}", head.seq, head.entry_hash);
     }
-    println!(
-        "note: this check cannot see entries removed from the end. Compare the head above with \
-         one you published or anchored elsewhere."
-    );
-    ExitCode::SUCCESS
+    let entries = match Ledger::open(path).entries() {
+        Ok(entries) => entries,
+        Err(err) => return ledger_failure(&err),
+    };
+    match receipt_commands::verify_anchors(path, anchors, trust, &entries) {
+        Err(code) => code,
+        Ok(receipt_commands::AnchorOutcome::Failed) => ExitCode::from(1),
+        Ok(receipt_commands::AnchorOutcome::Passed { latest }) => {
+            println!(
+                "note: entries removed from the end after seq {latest}, the latest anchor, cannot \
+                 be seen. Anchor again (`nancy ledger anchor`) to move that line forward."
+            );
+            ExitCode::SUCCESS
+        }
+        Ok(receipt_commands::AnchorOutcome::NoFolder(dir)) => {
+            println!(
+                "note: this check cannot see entries removed from the end. Compare the head \
+                 above with one you published or anchored elsewhere (no anchors found at {}; \
+                 see `nancy ledger anchor --help`).",
+                dir.display()
+            );
+            ExitCode::SUCCESS
+        }
+    }
 }
 
 fn run_ledger_head(path: &std::path::Path) -> ExitCode {

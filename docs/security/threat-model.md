@@ -10,7 +10,7 @@
 
 **The six things a reviewer should know:**
 
-1. The ledger is **tamper-evident, not tamper-proof**. Deleting its tail, or rewriting the whole chain, passes verification until heads are anchored outside the host (Patch 14). (T2)
+1. The ledger is **tamper-evident, not tamper-proof**. Deleting its tail, or rewriting the whole chain, passes verification until heads are anchored outside the host. Patch 14 provides the anchoring; it only helps once the job runs, and only if the anchors are checked against the authority's certificate or kept elsewhere. (T2)
 2. Anyone who can see both the intake tool's audit log and the Nancy ledger may be able to link a promoted record to a report by **timing alone**, even though Nancy stores no identity. This is the most serious open design issue. (I3)
 3. **Crypto-shredding stops at the edges of Nancy**: backups, copies, exports, and any tool the records are loaded into. Whether it counts as deletion in law is unanswered. (I6, section 6)
 4. **Small datasets cannot be anonymised by thresholds.** At launch, expect to publish no reporter-derived counts at all. (I1)
@@ -142,9 +142,9 @@ Format: **ID, threat** (who) · impact · likelihood. Then mitigation, residual 
 - *Enforcement:* Planned test (Patch 06 tamper tests: byte change, middle deletion, reorder, duplicate).
 
 **T2. Truncation, rollback or full rewrite of the chain** (an insider, or a company's lawyer arguing the log is incomplete) · H · M
-- *Mitigation:* publish or anchor ledger heads externally and check that an anchored head is still reachable (Patch 14).
-- *Residual:* **High until anchoring is in routine use.** Truncation passes verification by design in Patch 06, and an attacker who recomputes every hash passes too. Afterwards, low to medium, and only as fresh as the last anchor.
-- *Enforcement:* Planned test (Patch 06 documents the limit; Patch 14 detects truncation behind an anchor).
+- *Mitigation:* anchor ledger heads externally (`nancy ledger anchor`, an RFC 3161 token or an OpenTimestamps proof) and check that every anchored entry is still in the chain (`nancy ledger verify`, Patch 14). The anchors folder lives next to the ledger, so also use `--ca-file` and keep a copy of the folder where the host cannot reach it (`--anchors`).
+- *Residual:* **High until anchoring is in routine use.** Truncation passes verification by design in Patch 06, and an attacker who recomputes every hash passes too. With a routine job: low to medium, and only as fresh as the last anchor. An attacker who can replace the ledger **and** the anchors folder passes a bare verify (with a note); a CA file or an off-site copy closes that, and a genuine older token with a ledger cut to match it is caught only by an anchor newer than the cut. An OpenTimestamps proof is read for shape only; the Bitcoin check is `ots verify` on a machine with a node.
+- *Enforcement:* Active (Patch 06 pins the limit; Patch 14: `tests/ledger_anchor.rs` cuts, rewrites and swaps a ledger behind an anchor and expects exit 1, and shows the folder-deleted case that passes with a note; `examples/anchor_demo.sh`).
 
 **T3. Rewriting public history or merging a malicious change** (taxonomy, public cases, terms versions, code) · M · L
 - *Mitigation:* PR review, tagged releases archived with a DOI (Patch 20). Patch 00 makes branch protection optional; this model recommends requiring it.
@@ -164,9 +164,9 @@ Format: **ID, threat** (who) · impact · likelihood. Then mitigation, residual 
 - *Enforcement:* Policy only (access control); Review (ADR-0003 decision).
 
 **R2. A company denies sending an attestation, or disputes its date** · M · M
-- *Mitigation:* signed attestation plus a salted commitment in the ledger. Ledger timestamps are self-asserted; only an anchored head gives an external "existed by" bound (Patch 14).
-- *Residual:* medium until anchoring is routine.
-- *Enforcement:* Planned test (Patch 08 signature round trip; Patch 14 receipt verification).
+- *Mitigation:* signed attestation plus a salted commitment in the ledger. Ledger timestamps are self-asserted; only an anchored head gives an external "existed by" bound (Patch 14), and a receipt for a file gives the same for that file.
+- *Residual:* medium until anchoring is routine. A receipt shows a file existed by a time, not that it is true or who made it, and its weight in a recurso de protección is an open question for Kamanau's lawyers.
+- *Enforcement:* Receipts: Active (Patch 14: a receipt verifies for the original file and fails for a modified one, `tests/receipt_cli.rs`). Signature round trip: planned (Patch 08).
 
 ### Information disclosure
 
@@ -315,14 +315,14 @@ Owners are roles. "Maintainer" is one person today.
 | F-5 | Extend `.gitignore` to the real file names Patches 06 and 07 choose for ledger, payload and key files | Maintainer | I5 |
 | F-6 | Run a local GlobaLeaks instance and verify AS1 and AS2 | Maintainer | Section 3 |
 
-**Residual risks accepted for now:** I3 (timing, high for a small organisation), I7 (one person holds every role), I8 (recipient workstation), T2 until Patch 14.
+**Residual risks accepted for now:** I3 (timing, high for a small organisation), I7 (one person holds every role), I8 (recipient workstation), T2 until the anchoring job runs in routine use (the code exists since Patch 14).
 
 ## 9. What we do not claim
 
 - **No anonymity** beyond whatever the intake tool provides, and that is itself unverified (AS1, AS2).
 - **No proof of deletion.** An attestation is a company's statement. A challenge test is one lawful check. Neither shows that data is absent from systems, backups, processors or trained models.
 - **No legal deletion.** Crypto-shredding makes data unreadable to us. Whether that is deletion in law is open (Q7).
-- **No immutability.** The ledger is tamper-evident. A truncated or rewritten ledger is detected only against an anchored head.
+- **No immutability.** The ledger is tamper-evident. A truncated or rewritten ledger is detected only against an anchored head (Patch 14), and only while the anchors are checked against the authority's certificate or kept elsewhere.
 - **No protection from the host.** Whoever controls the host and the KEK can read what has not been shredded.
 - **No protection outside Nancy:** the recipient's workstation, the intake tool's own logs (GlobaLeaks keeps audit entries for five years unless the report still exists), exports, screenshots and copies.
 - **No representativeness.** Records are self-reports in a small dataset.

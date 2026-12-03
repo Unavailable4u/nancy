@@ -17,7 +17,7 @@ Nancy must never:
 ## 2. Store raw neural or biometric data, or any evidence file
 
 - **Why:** Nancy stores commitments and metadata only. Assets A2, A3; threat I9.
-- **Enforcement:** Active for the ledger (Patch 06: an entry has exactly nine fixed fields, and the verifier and the tests in `tests/ledger_verify.rs` reject any extra or missing field, so no content or free-text field fits). Planned test (Patch 14: the `receipt hash` command streams a file and keeps only its hash). Review.
+- **Enforcement:** Active for the ledger (Patch 06: an entry has exactly nine fixed fields, and the verifier and the tests in `tests/ledger_verify.rs` reject any extra or missing field, so no content or free-text field fits). Active for receipts (Patch 14: `nancy receipt hash` streams a file, prints only its SHA-256, and writes nothing; `tests/receipt_cli.rs` lists the directory before and after and compares it; a receipt file holds a hash and a time, never a name or content). Review.
 
 ## 3. Put a GlobaLeaks receipt, token or credential into the ledger or any log
 
