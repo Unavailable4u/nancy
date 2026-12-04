@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# How `nancy export` fills each criterion of the OECD framework (Patch 19, docs/guides/export.md).
+# Criterion ids are those of taxonomy/v0/crosswalk/targets/oecd.yaml.
+#
+# sheet_*      a person writes it in records/<case>.yaml (the case record does not hold it)
+# case_*       taken from the public case record
+# crosswalk_*  derived from the case coding through taxonomy/v0/crosswalk/oecd.yaml
+target: oecd
+rows:
+  - { element: c01, fill: sheet_title }
+  - { element: c02, fill: sheet_description }
+  - { element: c03, fill: sheet_ai_relation }
+  - { element: c04, fill: submitter }
+  - { element: c05, fill: sheet_date }
+  - { element: c06, fill: sheet_countries }
+  - { element: c07, fill: case_sources }
+  - { element: c08, fill: sheet_system_name }
+  - { element: c09, fill: sheet_organisations }
+  - { element: c10, fill: sheet_severity }
+  - { element: c11, fill: sheet_harm_types }
+  - { element: c12, fill: sheet_optional }
+  - { element: c13, fill: sheet_optional }
+  - { element: c14, fill: crosswalk_affected_group }
+  - { element: c15, fill: case_right_affected }
+  - { element: c16, fill: sheet_optional }
+  - { element: c17, fill: sheet_optional }
+  - { element: c18, fill: sheet_optional }
+  - { element: c19, fill: sheet_optional }
+  - { element: c20, fill: sheet_optional }
+  - { element: c21, fill: sheet_optional }
+  - { element: c22, fill: sheet_optional }
+  - { element: c23, fill: sheet_optional }
+  - { element: c24, fill: sheet_optional }
+  - { element: c25, fill: sheet_optional }
+  - { element: c26, fill: sheet_optional }
+  - { element: c27, fill: sheet_actions }
+  - { element: c28, fill: sheet_optional }
+  - { element: c29, fill: nancy_extensions }

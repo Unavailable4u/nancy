@@ -8,6 +8,7 @@ pub mod aggregate;
 pub mod cases;
 pub mod claims;
 pub mod cli;
+pub mod export;
 pub mod ledger;
 pub mod lifecycle;
 pub mod promotion;

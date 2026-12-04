@@ -75,7 +75,9 @@ impl State {
     /// record, can happen in any state and never changes the state).
     pub fn from_event(event: EventType) -> Option<State> {
         match event {
-            EventType::LedgerInitialised | EventType::RecordShredded => None,
+            EventType::LedgerInitialised
+            | EventType::RecordShredded
+            | EventType::ExportApproved => None,
             EventType::Reported => Some(State::Reported),
             EventType::Triaged => Some(State::Triaged),
             EventType::Promoted => Some(State::Promoted),
@@ -198,7 +200,8 @@ impl fmt::Display for State {
 /// Why a step was refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransitionError {
-    /// The event is the genesis entry or `record_shredded`. Neither is a lifecycle step.
+    /// The event is the genesis entry, `record_shredded` or `export_approved`. None is a
+    /// lifecycle step.
     NotALifecycleEvent(EventType),
     /// A case with no history can only begin with `reported`.
     MustStartWithReported { attempted: State },
@@ -213,7 +216,7 @@ impl fmt::Display for TransitionError {
         match self {
             TransitionError::NotALifecycleEvent(event) => write!(
                 f,
-                "{event} is not a step of a case's lifecycle (the genesis entry and record_shredded are not)"
+                "{event} is not a step of a case's lifecycle (the genesis entry, record_shredded and export_approved are not)"
             ),
             TransitionError::MustStartWithReported { attempted } => write!(
                 f,
@@ -384,7 +387,11 @@ mod tests {
 
     #[test]
     fn the_genesis_entry_and_record_shredded_are_not_steps() {
-        for event in [EventType::LedgerInitialised, EventType::RecordShredded] {
+        for event in [
+            EventType::LedgerInitialised,
+            EventType::RecordShredded,
+            EventType::ExportApproved,
+        ] {
             for current in [None, Some(State::Triaged), Some(State::Closed)] {
                 assert_eq!(
                     next(current, event),

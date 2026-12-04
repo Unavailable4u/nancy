@@ -238,7 +238,7 @@ Format: **ID, threat** (who) · impact · likelihood. Then mitigation, residual 
 **E1. Exporting more than intended** (a role used to pull records in bulk; the Patch 19 export) · H · L
 - *Mitigation:* no automatic export; a named human approves each promoted record; exports read only the output of the suppression step.
 - *Residual:* low.
-- *Enforcement:* Planned test (Patches 13, 18, 19); Review.
+- *Enforcement:* Active for the export (partial: since Patch 19 `nancy export` reads only `cases/public`, opens no store, and writes a record only with an `export_approved` ledger entry for that exact record; tests in `tests/export_cli.rs`. Free text in a sheet is not checked, and a role is a label). Planned test (Patches 13, 18); Review.
 
 **E2. Overriding risk flags or the two-person rule** · H · M
 - *Mitigation:* an override needs an enumerated reason code (no free text), a second approver, and a ledger event by role; overrides are reviewed at each release.

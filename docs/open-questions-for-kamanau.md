@@ -86,3 +86,8 @@ These are not ours to decide. Collect answers in a shared note and record outcom
 56. **Who may see a draft report, and where do the finished reports go?** Reports are Markdown files. Is that the right form for legislators and regulators, and does a lawyer read the recommendations and the gaps before each one leaves?
 57. **Does the report name the public cases?** The appendix lists the three public cases by title, as they are in the repository. Two titles mention a minor's age (not a name). Do you want that in a document for legislators?
 58. **Are qualitative findings and consented case studies in scope for Nancy?** The patch says to publish them in place of counts when the data is small. Nancy builds neither; they would go through the promotion gate and a consent record. Who writes them, and what consent do you hold?
+
+## OECD export (added in Patch 19; details in [ADR-0015](decisions/ADR-0015-export.md))
+59. **Which public cases are AI incidents?** Only a case someone marks as involving an AI system can be exported. Who decides for each of the three?
+60. **Who is the submitter, and who writes and approves each record?** The framework requires a submitter. The description, severity and harm type are judgements about named companies. Does a lawyer read each one before it leaves, and may the writer also approve?
+61. **May records about cases involving minors be sent to a global tracker at all?** Two of the three public cases involve a minor (not named).

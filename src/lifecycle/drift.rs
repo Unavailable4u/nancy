@@ -255,7 +255,9 @@ pub fn lifecycle_entries(entries: &[Entry]) -> usize {
         .filter(|entry| {
             !matches!(
                 entry.event_type,
-                EventType::LedgerInitialised | EventType::RecordShredded
+                EventType::LedgerInitialised
+                    | EventType::RecordShredded
+                    | EventType::ExportApproved
             )
         })
         .count()

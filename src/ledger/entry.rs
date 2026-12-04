@@ -114,11 +114,14 @@ pub enum EventType {
     ChallengeRun,
     RecordShredded,
     Closed,
+    /// A person approved one export of one public record (Patch 19, ADR-0015). Not a step of a
+    /// case's lifecycle.
+    ExportApproved,
 }
 
 impl EventType {
     /// Every event type, genesis first.
-    pub const ALL: [EventType; 12] = [
+    pub const ALL: [EventType; 13] = [
         EventType::LedgerInitialised,
         EventType::Reported,
         EventType::Triaged,
@@ -131,6 +134,7 @@ impl EventType {
         EventType::ChallengeRun,
         EventType::RecordShredded,
         EventType::Closed,
+        EventType::ExportApproved,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -147,6 +151,7 @@ impl EventType {
             EventType::ChallengeRun => "challenge_run",
             EventType::RecordShredded => "record_shredded",
             EventType::Closed => "closed",
+            EventType::ExportApproved => "export_approved",
         }
     }
 }

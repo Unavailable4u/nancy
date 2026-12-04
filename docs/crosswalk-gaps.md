@@ -20,8 +20,9 @@ sent to anyone. Method and attribution: [`crosswalks.md`](crosswalks.md). Counts
 
 ### Mandatory criteria Nancy cannot fill today
 
-This blocks [Patch 19](patches/PATCH-19-export.md), which must refuse an export with a mandatory
-value missing.
+[Patch 19](patches/PATCH-19-export.md) refuses an export with a mandatory value missing. Since that
+patch a person writes these in an [export sheet](guides/export.md); the case record still has no
+source for them.
 
 | Criterion | Why there is no source | To decide before Patch 19 |
 |---|---|---|

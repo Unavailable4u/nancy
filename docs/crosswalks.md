@@ -79,6 +79,10 @@ OECD (2025), *Towards a common reporting framework for AI incidents*,
 What was changed: only criterion names, the mandatory flags and the value lists of criteria 10, 11,
 14 and 27 are kept; the ids `c01` to `c29` and every mapping are Nancy's.
 
+On 2026-12-05 the paper's [PDF](https://one.oecd.org/document/DSTI/DPC/GPAI(2024)5/FINAL/en/pdf) was reached
+through a summarising fetch tool: it gave the same 7 mandatory criterion numbers, but paraphrased the
+names, so the list has still not been compared word for word.
+
 **Not checked against the paper.** The publisher's site refused the automated fetch, so the list was
 read on 2026-12-01 from an OECD Secretariat
 [slide deck of 9 Feb 2026](https://docbox.etsi.org/Workshop/2026/02_ETSIAIDATACONF/S00_KEYNOTES/DAY1_KEYNOTE_OECD_INCIDENTS_PERSET.pdf)

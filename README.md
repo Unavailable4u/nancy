@@ -62,11 +62,12 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Chile regime map: a dated, sourced map of which Chilean rules may cover which incidents, where the answer is unclear, and the switch to the new data law on 15 Oct 2027; published only after lawyers review each row | [`regime/`](regime/instruments.yaml), [`src/regime/`](src/regime/mod.rs), [ADR-0013](docs/decisions/ADR-0013-regime-map.md), [guide](docs/guides/regime-map.md) | Draft (Patch 17). **No lawyer has reviewed any row, so nothing is published.** The neurorights bill's status is not verified on the Chamber's site, several primary texts were not read, and the Spanish has had no native reader. Not legal advice |
 | Aggregates: counts per taxonomy term with every small cell, and every cell that would give one away by subtraction, withheld; a check that refuses a second release that would undo the first; a report template in English and Spanish | [`src/aggregate/`](src/aggregate/mod.rs), [ADR-0014](docs/decisions/ADR-0014-aggregates.md), [guide](docs/guides/aggregates.md), [threat review](docs/security/aggregate-threats.md) | Draft (Patch 18). ***k* is a placeholder awaiting Kamanau, so every release and report is a DRAFT. No outside reader has tried to re-identify a record.** The searches behind the suppression cover small tables only; with few records almost nothing is published; the Spanish has had no native reader |
 | Crosswalks to the OECD framework, Science policy columns and Externado instruments, with an id check | [`docs/crosswalks.md`](docs/crosswalks.md), [gaps](docs/crosswalk-gaps.md) | Draft (Patch 11), unreviewed. The OECD list still needs checking against the paper. ISO/IEC 25870: nothing mapped, unpublished |
+| OECD export of public cases: a person writes what the record lacks, a person approves each record in a ledger, a missing mandatory value blocks | [`src/export/`](src/export/mod.rs), [`export/oecd/`](export/oecd/mapping.yaml), [ADR-0015](docs/decisions/ADR-0015-export.md), [guide](docs/guides/export.md) | Draft (Patch 19). **The shipped sheets are blank, so no real case exports yet.** The field list is from a secondary source; no submission route is confirmed and nobody has been contacted ([log](docs/export-contacts.md)). No ISO/IEC 25870 export: unpublished |
 | Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
 | Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
 | One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
 
-Later work (Patches 19 and 20: export, handover) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). None of it exists yet.
+Later work (Patch 20: review, release, handover) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). It does not exist yet.
 
 ## What Nancy does not do
 
@@ -103,6 +104,7 @@ bash examples/aggregate_demo.sh   # synthetic: a small dataset publishes nothing
 cargo run -- aggregate build LEDGER --keystore KS --payloads PL --kek KEK   # counts with small cells hidden; a DRAFT while k is a placeholder
 cargo run -- aggregate check OLD.json NEW.json   # refuse a pair of releases that would reveal a hidden cell
 cargo run -- aggregate report RELEASE.json       # the report, English and Spanish, marked DRAFT
+cargo run -- export check        # public cases against the OECD field list; exit 1 while sheets are blank
 ```
 
 Ledger commands (ledger files stay out of git; the demo writes to a temporary directory):

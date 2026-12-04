@@ -37,7 +37,7 @@ Exactly these nine fields, no others:
 | `prev_hash` | string | 64 lowercase hex characters; the previous entry's `entry_hash` |
 | `entry_hash` | string | 64 lowercase hex characters |
 
-Event types (the case lifecycle from the taxonomy): `ledger_initialised` (genesis only), `reported`, `triaged`, `promoted`, `legal_route_chosen`, `request_sent`, `response_received`, `order_issued`, `attestation_received`, `challenge_run`, `record_shredded`, `closed`.
+Event types (the case lifecycle from the taxonomy): `ledger_initialised` (genesis only), `reported`, `triaged`, `promoted`, `legal_route_chosen`, `request_sent`, `response_received`, `order_issued`, `attestation_received`, `challenge_run`, `record_shredded`, `closed`, and since Patch 19 `export_approved`.
 
 Actor roles: `recipient`, `custodian`, `lawyer`, `maintainer`, `system`.
 
@@ -109,3 +109,4 @@ Stated again in `docs/security/ledger-guarantees.md`, which is the text to quote
 - Patch 07 supplies the salts and the key store; until then a commitment is built by the caller with `payload_commitment(salt, payload)`.
 - Patch 14 adds anchoring. Until then, "publish the head somewhere else" is a manual step.
 - **Update (Patch 14, [ADR-0010](ADR-0010-evidence-receipts-and-anchoring.md)).** `nancy ledger anchor` stamps a three-line statement naming the head (`seq` and `entry_hash`) and keeps the proof in `<ledger>.anchors/`; `nancy ledger verify` then fails if the ledger ends before an anchored entry or holds a different entry at its position. The ledger **format is unchanged** (no new event type, no new field); anchors live beside the file, not in it. The limits above still hold for entries after the latest anchor, and for an anchors folder that was itself replaced (use `--ca-file` and an off-site copy).
+- **Update (Patch 19, [ADR-0015](ADR-0015-export.md)).** One event type is added: `export_approved`. It is not a lifecycle step. `v` stays `1`; a verifier from before Patch 19 rejects a ledger that holds it.

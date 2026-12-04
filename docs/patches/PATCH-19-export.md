@@ -19,3 +19,19 @@ Export approved public records in the OECD common reporting format (29 criteria,
 
 ## Pitfalls
 Submitting reporter-derived records. Only exports approved for publication.
+
+## Notes from the patch (2026-12-05)
+
+- **Built:** `nancy export check | preview | approve | write | validate`
+  ([guide](../guides/export.md), [ADR-0015](../decisions/ADR-0015-export.md)).
+- **Checklist left unticked on purpose:**
+  - *Validation:* records are checked against the local copy of the list, which is still
+    `secondary`. Compare it with Table 2.2 before ticking.
+  - *Approval:* the mechanism and tests exist; no real record has been approved.
+  - *Contact:* not made. Routes and drafts are in [`export-contacts.md`](../export-contacts.md).
+- **Step 2 differs:** the record cannot supply criteria 1, 2, 3, 4, 10 and 11, so a person writes
+  them. Only criterion 7 of the mandatory seven comes from the case record.
+- **Step 4 is met only with synthetic values:** the tests export all three public cases with
+  SYNTHETIC text. The shipped sheets are blank, so the real cases are blocked.
+- **ISO/IEC 25870:** not published; no exporter.
+- Adds the ledger event `export_approved` (a format change, see the ADR).

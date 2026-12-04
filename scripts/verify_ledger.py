@@ -14,7 +14,7 @@ import sys
 
 EVENTS = {"ledger_initialised", "reported", "triaged", "promoted", "legal_route_chosen", "request_sent",
           "response_received", "order_issued", "attestation_received", "challenge_run",
-          "record_shredded", "closed"}
+          "record_shredded", "closed", "export_approved"}
 ROLES = {"recipient", "custodian", "lawyer", "maintainer", "system"}
 KEYS = {"v", "seq", "ts", "case_id", "event_type", "actor_role", "payload_commitment", "prev_hash", "entry_hash"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")

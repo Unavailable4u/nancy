@@ -10,6 +10,7 @@ use clap::{Args, Parser, Subcommand};
 use crate::aggregate::commands as aggregate_commands;
 use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::claims::commands as claims_commands;
+use crate::export::{self, commands as export_commands};
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
 use crate::lifecycle::{self, intake as lifecycle_intake};
 use crate::promotion::{self, Gate, PromotionError};
@@ -65,6 +66,98 @@ pub enum Command {
     /// Work with aggregate counts: counts per taxonomy term with small cells hidden, a check
     /// between two releases, and the report for legislators and regulators.
     Aggregate(AggregateArgs),
+    /// Export public case records to the OECD common AI incident reporting framework, one record
+    /// at a time, each approved by a person. Nothing is sent anywhere.
+    Export(ExportArgs),
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct ExportArgs {
+    #[command(subcommand)]
+    pub command: ExportCommand,
+}
+
+/// What every export command reads.
+#[derive(Args, Debug, PartialEq, Eq)]
+pub struct ExportInputs {
+    /// `oecd`, or `iso-25870` (refused: the standard is not published).
+    #[arg(long, default_value = "oecd")]
+    pub format: export_commands::ExportFormat,
+    /// Taxonomy directory, with the crosswalk and the field list.
+    #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+    pub taxonomy: PathBuf,
+    /// Public case records. Only these can be exported.
+    #[arg(long, default_value = cases::DEFAULT_PATH)]
+    pub cases: PathBuf,
+    /// Folder with mapping.yaml, submitter.yaml and records/<case>.yaml.
+    #[arg(long, default_value = export::DEFAULT_PATH)]
+    pub export: PathBuf,
+}
+
+impl From<ExportInputs> for export_commands::Inputs {
+    fn from(inputs: ExportInputs) -> Self {
+        export_commands::Inputs {
+            taxonomy: inputs.taxonomy,
+            cases: inputs.cases,
+            export: inputs.export,
+            format: inputs.format,
+        }
+    }
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum ExportCommand {
+    /// Say which cases are ready and what blocks the others. Exits with code 1 if any is blocked.
+    Check {
+        /// One case; all of them if left out.
+        case: Option<String>,
+        #[command(flatten)]
+        inputs: ExportInputs,
+    },
+    /// Print the draft record of one case and the digest needed to approve it.
+    Preview {
+        case: String,
+        #[command(flatten)]
+        inputs: ExportInputs,
+    },
+    /// Record in a ledger that a person approves the record with this digest.
+    Approve {
+        case: String,
+        /// The ledger the approval is appended to (see `nancy ledger init`).
+        #[arg(long)]
+        ledger: PathBuf,
+        /// Who approves, as a role and never a name. `system` is refused.
+        #[arg(long = "role", value_parser = parse_role)]
+        role: ActorRole,
+        /// The digest printed by `preview` for the record you read.
+        #[arg(long)]
+        digest: String,
+        /// Where to write the approval file. Must not exist.
+        #[arg(long)]
+        out: PathBuf,
+        #[command(flatten)]
+        inputs: ExportInputs,
+    },
+    /// Write the final record, only if the ledger backs an approval of exactly this record.
+    Write {
+        case: String,
+        #[arg(long)]
+        ledger: PathBuf,
+        /// The approval file written by `approve`.
+        #[arg(long)]
+        approval: PathBuf,
+        /// Where to write the record. Must not exist.
+        #[arg(long)]
+        out: PathBuf,
+        #[command(flatten)]
+        inputs: ExportInputs,
+    },
+    /// Check an exported file against the field list.
+    Validate {
+        file: PathBuf,
+        #[command(flatten)]
+        inputs: ExportInputs,
+    },
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -1057,6 +1150,7 @@ where
         Command::Tagging(args) => run_tagging(args.command),
         Command::Claims(args) => run_claims(args.command),
         Command::Aggregate(args) => run_aggregate(args.command),
+        Command::Export(args) => run_export(args.command),
         Command::Regime(args) => match args.command {
             RegimeCommand::Validate { path, taxonomy } => {
                 regime_commands::validate(&path, &taxonomy)
@@ -1068,6 +1162,33 @@ where
                 include_unreviewed,
             } => regime_commands::build(&path, &taxonomy, &out, include_unreviewed),
         },
+    }
+}
+
+fn run_export(command: ExportCommand) -> ExitCode {
+    match command {
+        ExportCommand::Check { case, inputs } => {
+            export_commands::check(&inputs.into(), case.as_deref())
+        }
+        ExportCommand::Preview { case, inputs } => export_commands::preview(&inputs.into(), &case),
+        ExportCommand::Approve {
+            case,
+            ledger,
+            role,
+            digest,
+            out,
+            inputs,
+        } => export_commands::approve(&inputs.into(), &case, &ledger, role, &digest, &out),
+        ExportCommand::Write {
+            case,
+            ledger,
+            approval,
+            out,
+            inputs,
+        } => export_commands::write(&inputs.into(), &case, &ledger, &approval, &out),
+        ExportCommand::Validate { file, inputs } => {
+            export_commands::validate(&inputs.into(), &file)
+        }
     }
 }
 

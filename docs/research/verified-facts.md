@@ -40,6 +40,10 @@ Update this file whenever you learn something. Details and consequences for late
 | OECD wording required on an adaptation of its CC BY 4.0 content | ✅ | **Patch 11:** OECD terms and conditions page, read 1 Dec 2026 |
 | Science data dictionary: nine columns, for 57 companies | ✅ | **Patch 11:** the reporter's write-up, pulitzercenter.org/node/38219. No dataset link or licence seen |
 | Externado database: 33 records over 4 pages, no record ids or permalinks, no licence seen | ✅ | **Patch 11:** read 1 Dec 2026; page metadata last updated 19 Nov 2026. It lists Boletín 13.828-19 as rejected in committee (2026), still unconfirmed from the Chamber |
+| ISO/IEC 25870 status and target date | 🟡 | **Patch 19 (5 Dec 2026):** ISO's page, read through a summarising fetch tool, still shows stage 20.00, not published. A [NIST workshop slide](https://www.nist.gov/system/files/documents/2026/05/27/12_MikeGarris_ISO25870.pdf) gives a target publication date of 19 Oct 2027. A search result title read "ISO/IEC CD 25870", which would mean a later stage; not resolved |
+| OECD Table 2.2: mandatory criteria are 1, 2, 3, 4, 7, 10 and 11 | 🟡 | **Patch 19 (5 Dec 2026):** the paper's PDF on one.oecd.org, read through a summarising fetch tool. Names came back paraphrased, so they are not checked |
+| OECD AIM has no open submission route yet | 🟡 | **Patch 19 (5 Dec 2026):** oecd.ai/en/incidents-methodology says an open submission process is being developed |
+| AI Incident Database collaboration contact is info@raicollab.org | 🟡 | **Patch 19 (5 Dec 2026):** incidentdatabase.ai/contact |
 | ISO/IEC 25870: 36 data elements, backward compatible with OECD | 🟡 | NIST workshop slide only. The slide describes a working draft |
 | ETSI TS 104 158-1 V1.1.1 (Mar 2026), "AI Common Incident Expression (AICIE) Global Framework" exists | 🟡 | New find: ETSI PDF listed in search; its contents were not read. Candidate for the Patch 11 crosswalks |
 | Externado Red Iberoamericana database of neuro-regulatory instruments | ✅ | Public web page |

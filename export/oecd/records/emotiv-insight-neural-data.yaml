@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Export sheet for cases/public/emotiv-insight-neural-data.yaml (docs/guides/export.md).
+# Written by a person. null, empty or "TODO..." means not filled in, and blocks a mandatory field.
+# The rules of cases/public/README.md apply: no private persons or minors, nothing beyond the
+# cited sources, and an allegation is written as an allegation.
+case: emotiv-insight-neural-data
+
+# involved | not_involved | unclear. Only `involved` can be exported.
+ai_system_involved: null
+title: null          # c01, describes the incident (not the court caption)
+description: null    # c02
+ai_relation: null    # c03, how the AI system is related to the incident
+
+# c10. The case codes harm_status `potential`, so choose from: hazard, serious_hazard, other.
+severity:
+  value: null
+  specify: null      # required with `other`
+
+# c11. One or more of: physical, psychological, reputational, economic_property, environmental,
+# public_interest_critical_infrastructure, human_or_fundamental_rights, other (with specify).
+# Write them as:  - { value: ..., specify: ... }
+harm_types: []
+
+date_first_known: null   # c05, YYYY, YYYY-MM or YYYY-MM-DD
+countries: []            # c06, two-letter codes of where it occurred
+ai_system_name: null     # c08
+organisations: []        # c09, only parties of the case: Emotiv Inc.
+actions_taken: []        # c27: prevention, mitigation, ceasing, remediation, other
+other_criteria: {}       # free text, keyed c12, c13, c16 to c26, c28
+additional_information: null
