@@ -198,6 +198,19 @@ pub struct Promoted {
     pub assessment: Assessment,
 }
 
+/// What [`Gate::records`] found in the ledger.
+#[derive(Debug, Clone, Default)]
+pub struct GateRecords {
+    /// The valid, unshredded records, in ledger order.
+    pub records: Vec<Value>,
+    /// Promoted entries in the ledger.
+    pub promoted: usize,
+    /// Of those, entries whose record was shredded.
+    pub shredded: usize,
+    /// Of those, entries not backed by a valid record of the gate.
+    pub not_counted: usize,
+}
+
 /// The ledger and the two stores, the taxonomy the form is read against, and the threshold.
 pub struct Gate<'a> {
     ledger: &'a Ledger,
@@ -383,6 +396,42 @@ impl<'a> Gate<'a> {
                 }));
         }
         Ok(report)
+    }
+
+    /// The records of every promoted entry that passes the same checks as the audit, for the
+    /// aggregate counts (Patch 18). Shredded records are left out, and so is any entry whose
+    /// payload is missing, unreadable or written around the gate; each is counted, never opened
+    /// further. Needs the KEK, because it opens the records.
+    ///
+    /// The values are the sealed `record` objects (taxonomy ids only, no free text). The order
+    /// is the ledger's.
+    pub fn records(&self) -> Result<GateRecords, PromotionError> {
+        let entries = self
+            .ledger
+            .entries()
+            .map_err(|err| PromotionError::Shred(ShredError::Ledger(err)))?;
+        let mut found = GateRecords::default();
+        for entry in entries
+            .iter()
+            .filter(|entry| entry.event_type == EventType::Promoted)
+        {
+            found.promoted += 1;
+            if is_shredded(&entries, entry) {
+                found.shredded += 1;
+                continue;
+            }
+            let id = RecordId::new(entry.case_id, entry.seq);
+            let record = read_payload_from(&entries, self.keystore, self.payloads, &id)
+                .ok()
+                .and_then(|payload| payload.to_value().ok())
+                .filter(|value| self.check_stored(entry, value).is_ok())
+                .and_then(|value| value.get("record").cloned());
+            match record {
+                Some(record) => found.records.push(record),
+                None => found.not_counted += 1,
+            }
+        }
+        Ok(found)
     }
 
     /// The combinations of the records already promoted, and how many promoted entries were not

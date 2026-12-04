@@ -7,6 +7,7 @@ use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
 
+use crate::aggregate::commands as aggregate_commands;
 use crate::cases::{self, summary as case_summary, validate as case_validate};
 use crate::claims::commands as claims_commands;
 use crate::ledger::{ActorRole, CaseId, EventType, Hex32, Ledger, StoreError};
@@ -61,6 +62,9 @@ pub enum Command {
     /// Work with the Chile regime map: which Chilean rules may cover which incidents, dated and
     /// sourced, published only after lawyers have reviewed each row.
     Regime(RegimeArgs),
+    /// Work with aggregate counts: counts per taxonomy term with small cells hidden, a check
+    /// between two releases, and the report for legislators and regulators.
+    Aggregate(AggregateArgs),
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -688,6 +692,63 @@ pub enum RegimeCommand {
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
+pub struct AggregateArgs {
+    #[command(subcommand)]
+    pub command: AggregateCommand,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum AggregateCommand {
+    /// Count the promoted records per taxonomy term and write a release: counts with every cell
+    /// below k hidden, and more cells hidden so none can be found by subtraction. Never writes
+    /// a percentage. The release is a DRAFT until Kamanau sets k.
+    Build {
+        /// The ledger file.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+        /// The threshold. The default is a conservative placeholder; this can raise it, not lower it.
+        #[arg(long)]
+        k: Option<u64>,
+        /// An earlier release to compare with (repeat for several). Refuses to write if the new
+        /// release would reveal what an earlier one hides. Give every release already published.
+        #[arg(long)]
+        previous: Vec<PathBuf>,
+        /// Taxonomy directory.
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        /// Where to write the release.
+        #[arg(long, default_value = "build/aggregate/release.json")]
+        out: PathBuf,
+    },
+    /// The differencing check: compare two releases and refuse the pair if publishing both would
+    /// show how few records changed or reveal a hidden cell. Exit code 1 on a problem.
+    Check {
+        /// The earlier release.
+        previous: PathBuf,
+        /// The later release.
+        next: PathBuf,
+    },
+    /// Write the report in English and Spanish from a release, with the reviewed regime gaps and
+    /// the public cases. A DRAFT while k is a placeholder.
+    Report {
+        /// The release file.
+        release: PathBuf,
+        #[arg(long, default_value = taxonomy::DEFAULT_PATH)]
+        taxonomy: PathBuf,
+        /// The regime map folder.
+        #[arg(long, default_value = regime::DEFAULT_PATH)]
+        regime: PathBuf,
+        /// The public cases folder.
+        #[arg(long, default_value = "cases/public")]
+        cases: PathBuf,
+        /// Where to write the report files.
+        #[arg(long, default_value = "build/aggregate")]
+        out: PathBuf,
+    },
+}
+
+#[derive(Args, Debug, PartialEq, Eq)]
 pub struct ClaimsArgs {
     #[command(subcommand)]
     pub command: ClaimsCommand,
@@ -995,6 +1056,7 @@ where
         Command::Receipt(args) => run_receipt(args.command),
         Command::Tagging(args) => run_tagging(args.command),
         Command::Claims(args) => run_claims(args.command),
+        Command::Aggregate(args) => run_aggregate(args.command),
         Command::Regime(args) => match args.command {
             RegimeCommand::Validate { path, taxonomy } => {
                 regime_commands::validate(&path, &taxonomy)
@@ -1006,6 +1068,50 @@ where
                 include_unreviewed,
             } => regime_commands::build(&path, &taxonomy, &out, include_unreviewed),
         },
+    }
+}
+
+fn run_aggregate(command: AggregateCommand) -> ExitCode {
+    match command {
+        AggregateCommand::Build {
+            ledger,
+            stores,
+            k,
+            previous,
+            taxonomy: taxonomy_path,
+            out,
+        } => {
+            let taxonomy = match compile_taxonomy(&taxonomy_path) {
+                Ok(taxonomy) => taxonomy,
+                Err(code) => return code,
+            };
+            let (keys, payloads) = match open_stores(&stores) {
+                Ok(opened) => opened,
+                Err(err) => return shred_failure(&err),
+            };
+            aggregate_commands::build(&ledger, &keys, &payloads, &taxonomy, k, &previous, &out)
+        }
+        AggregateCommand::Check { previous, next } => aggregate_commands::check(&previous, &next),
+        AggregateCommand::Report {
+            release,
+            taxonomy: taxonomy_path,
+            regime: regime_dir,
+            cases,
+            out,
+        } => {
+            let taxonomy = match compile_taxonomy(&taxonomy_path) {
+                Ok(taxonomy) => taxonomy,
+                Err(code) => return code,
+            };
+            aggregate_commands::report(
+                &release,
+                &taxonomy,
+                &regime_dir,
+                &taxonomy_path,
+                &cases,
+                &out,
+            )
+        }
     }
 }
 

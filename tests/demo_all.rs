@@ -48,6 +48,8 @@ fn the_one_command_demo_passes_and_says_what_it_ran() {
         "lifecycle demo",
         "promotion demo",
         "receipt and anchor",
+        "regime map",
+        "aggregates",
     ] {
         assert!(stdout.contains(step), "no line for '{step}':\n{stdout}");
     }

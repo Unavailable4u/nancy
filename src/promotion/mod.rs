@@ -36,7 +36,7 @@ pub use form::{
 };
 pub use gate::{
     check_decision, AuditProblem, AuditReport, DecisionIssue, DecisionNote, Evaluation, Gate,
-    Problem, Promoted, PromotionError, PAYLOAD_KIND, PAYLOAD_VERSION,
+    GateRecords, Problem, Promoted, PromotionError, PAYLOAD_KIND, PAYLOAD_VERSION,
 };
 pub use risk::{
     assess, derived_flags, Assessment, Combination, Flag, Severity, K_PLACEHOLDER,

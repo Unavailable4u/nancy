@@ -4,6 +4,7 @@
 //! Each patch adds a module here (taxonomy, cases, ledger, shred, lifecycle, promotion, ...) and, where needed,
 //! a sub-command group in [`cli`].
 
+pub mod aggregate;
 pub mod cases;
 pub mod claims;
 pub mod cli;

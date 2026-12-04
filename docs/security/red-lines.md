@@ -1,6 +1,6 @@
 # Red lines
 
-- **Status:** final for Patch 02 (v1), 2026-11-30. Lines 1 to 8 are the original list, unchanged in wording and number. Lines 9 to 17 were revealed by writing the [threat model](threat-model.md).
+- **Status:** final for Patch 02 (v1), 2026-11-30; line 5 rewritten by Patch 18 ([ADR-0014](../decisions/ADR-0014-aggregates.md)). Lines 1 to 8 are the original list, unchanged in wording and number. Lines 9 to 17 were revealed by writing the [threat model](threat-model.md).
 - Each line has an enforcement note. Add a line whenever a patch reveals one, and give it an enforcement note too. Per `docs/03-working-agreements.md`, a change to this list gets an ADR.
 
 **Enforcement words:** **Active** = a check exists in the repo today. **Planned test** = a named patch should add an automated test; it does not exist yet. **Review** = a named human checkpoint. **Policy only** = nothing checks it.
@@ -33,8 +33,8 @@ Nancy must never:
 ## 5. Publish aggregates below the suppression threshold
 
 - **Why:** small counts identify people. Threat I1.
-- **Until the threshold is set in Patch 18, publish no reporter-derived counts at all.**
-- **Enforcement:** Planned test (Patch 18: suppression, complementary suppression, differencing). Review (external re-identification attempt, Patch 18).
+- **Until *k* is set by Kamanau, publish no reporter-derived counts at all.** Patch 18 built the suppression, but *k* is still a placeholder (open questions 35 and 53), so every release is a draft.
+- **Enforcement:** Active (partial: since Patch 18 `nancy aggregate build` hides every count below *k* and the cells that would let a reader work them out, `check` refuses a pair of releases that would reveal a hidden cell, and `report` refuses a release that shows a cell below its own *k*; `tests/aggregate.rs` searches every small table and pair of releases, and property tests cover random counts. A release is `publishable: false` and nothing sets it, so every report carries a draft banner. The tests cover small tables, not large ones; the check compares only the releases it is given; nothing stops someone from copying counts out of the ledger by another route). Review (external re-identification attempt, Patch 18 step 5: **not done**).
 
 ## 6. Include real personal data in the repo, CI, demos, screenshots or issue reports
 

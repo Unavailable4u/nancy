@@ -9,7 +9,8 @@
 #
 # Steps: taxonomy validation, case validation and summary, taxonomy build (twice, compared),
 # ledger demo with tamper detection, shred demo, deletion-evidence examples, lifecycle demo,
-# promotion demo, receipt and anchor demo, Chile regime map (validate, published and draft build).
+# promotion demo, receipt and anchor demo, Chile regime map (validate, published and draft build),
+# aggregates (suppression, differencing check, report).
 #
 # Settings (environment):
 #   NANCY_DEMO_VERBOSE=1       show the full output of every step
@@ -49,7 +50,7 @@ del_complete=$deletion_dir/attestation.complete.json
 del_incomplete=$deletion_dir/attestation.incomplete.json
 del_forged=$deletion_dir/attestation.forged.json
 
-total=11
+total=12
 step=0
 skipped=0
 label=""
@@ -185,6 +186,14 @@ fi
 grep -q 'NOT FOR PUBLICATION' "$tmp/regime-draft/draft.en.html" || fail "the draft page does not say it is not for publication"
 [ ! -e "$tmp/regime-a/regime.draft.json" ] || fail "a draft file was written by the published build"
 pass "$(grep -m1 -E '^reviewed by a lawyer:' "$log" | sed 's/;.*//'); the draft is marked, the published file holds no unreviewed row"
+
+# 12. Aggregates (Patch 18): a small dataset publishes nothing, a larger one publishes no cell
+#     below k, a second run gives the same bytes, a release that would undo an earlier one is
+#     refused, and the report is a marked draft.
+begin "aggregates"
+bash "$here/aggregate_demo.sh" > "$log" 2>&1 || fail "the aggregate demo failed"
+case "$(tail -n 1 "$log")" in PASS:*) ;; *) fail "the aggregate demo did not end with a PASS line" ;; esac
+pass "no published cell below k, a second run is byte-identical, a release that undoes an earlier one is refused (k is a placeholder: draft)"
 
 elapsed=$SECONDS
 echo
