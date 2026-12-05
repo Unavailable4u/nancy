@@ -6,11 +6,18 @@ Nancy is open tooling for following mental and biometric privacy cases from firs
 
 ## Quick start (Ubuntu)
 
-One-time: a C linker, then Rust 1.89 or newer through [rustup](https://rustup.rs) (restart the shell afterwards).
+One-time: a C linker, `git` and `openssl`, then Rust 1.89 or newer through [rustup](https://rustup.rs) (restart the shell afterwards).
 
 ```bash
-sudo apt install -y build-essential curl
+sudo apt install -y build-essential curl git openssl
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Get the code:
+
+```bash
+git clone https://github.com/Unavailable4u/nancy.git
+cd nancy
 ```
 
 Then three commands:
@@ -49,6 +56,7 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Area | Where | Status |
 |---|---|---|
 | Threat model, data-protection design, red lines | [`docs/security/`](docs/security/README.md) | Drafted (Patch 02). No external review yet ([review log](docs/security/review-log.md)) |
+| Security review, operations and handover: operations manual (deployment, keys, backups, incidents, destruction), disclosure policy, user guides in English and Spanish, KEK rotation, release bundle, handover plan | [`docs/operations/`](docs/operations/README.md), [`SECURITY.md`](SECURITY.md), [guides](docs/guides/users/README.md), [release](docs/release.md), [handover](docs/handover.md), [ADR-0016](docs/decisions/ADR-0016-kek-rotation-and-handover-hardening.md) | Draft (Patch 20). **The independent review is not commissioned; no host staff have run anything; no release is tagged or archived and there is no DOI; private vulnerability reporting still has to be confirmed and tested.** An AI-assisted [pre-review](docs/security/pre-review-2026-12-05.md) fixed five findings; it is not a review. The Spanish has had no native reader |
 | Incident taxonomy, English and Spanish, with a validator | [`taxonomy/`](taxonomy/v0/CHANGELOG.md) | Exists (Patch 03): draft v0.1.0. Spanish text awaits a native reviewer |
 | Public case seed set, case schema and validator | [`cases/public/`](cases/public/README.md), `schemas/`, `src/cases/` | Exists (Patch 04): three cases coded from public sources |
 | Taxonomy compiler: incident schema, docs, Uwazi CSVs, GlobaLeaks questionnaire | [`src/taxonomy/build.rs`](src/taxonomy/build.rs), [`tests/golden/`](tests/golden/) | Exists (Patch 05) |
@@ -67,7 +75,7 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
 | One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
 
-Later work (Patch 20: review, release, handover) is listed in [`docs/patches/INDEX.md`](docs/patches/INDEX.md). It does not exist yet.
+The patch list is in [`docs/patches/INDEX.md`](docs/patches/INDEX.md).
 
 ## What Nancy does not do
 
@@ -76,7 +84,7 @@ Later work (Patch 20: review, release, handover) is listed in [`docs/patches/IND
 - It does not make a small dataset anonymous ([data-protection design, section 7](docs/security/data-protection-design.md#7-what-this-design-does-not-do)).
 - The ledger detects tampering, but not entries cut off the end unless someone kept the head ([ledger guarantees](docs/security/ledger-guarantees.md#what-it-does-not-show)).
 - Crypto-shredding is not claimed to be legal deletion; that is a question for lawyers ([shredding limits](docs/security/shredding-limits.md#it-is-not-legal-deletion), [open question 7](docs/open-questions-for-kamanau.md)).
-- It has not been reviewed: the Spanish text awaits a native reader ([taxonomy changelog](taxonomy/v0/CHANGELOG.md)) and no outside person has read the security documents ([review log](docs/security/review-log.md)).
+- It has not been reviewed: **there has been no independent security review** ([brief](docs/security/independent-review.md)), no outside person has read the security documents ([review log](docs/security/review-log.md)), and the Spanish text awaits a native reader ([taxonomy changelog](taxonomy/v0/CHANGELOG.md)). It is not ready for real reports ([what must happen first](docs/operations/README.md#before-any-real-data)).
 - There is no real reporter data in this repo, and there must never be ([red line 6](docs/security/red-lines.md#6-include-real-personal-data-in-the-repo-ci-demos-screenshots-or-issue-reports)).
 - Nothing here is legal advice. Legal content comes from Kamanau's lawyers ([working agreements](docs/03-working-agreements.md#legal-boundaries)).
 
@@ -105,6 +113,8 @@ cargo run -- aggregate build LEDGER --keystore KS --payloads PL --kek KEK   # co
 cargo run -- aggregate check OLD.json NEW.json   # refuse a pair of releases that would reveal a hidden cell
 cargo run -- aggregate report RELEASE.json       # the report, English and Spanish, marked DRAFT
 cargo run -- export check        # public cases against the OECD field list; exit 1 while sheets are blank
+cargo run -- shred rotate-kek LEDGER --keystore KS --payloads PL --kek KEK --new-keystore KS2 --new-kek KEK2   # new master key; destroys nothing
+bash scripts/make-release.sh     # release files in dist/ from a clean checkout; publishes nothing (docs/release.md)
 ```
 
 Ledger commands (ledger files stay out of git; the demo writes to a temporary directory):
@@ -116,7 +126,7 @@ nancy ledger verify case.ledger.jsonl   # exit 0, or exit 1 naming the first bad
 nancy ledger head case.ledger.jsonl     # seq and entry_hash: publish or anchor this
 nancy ledger anchor case.ledger.jsonl --method tsa   # step 1 of 2: writes what to get time-stamped; Nancy sends nothing
 nancy ledger anchor case.ledger.jsonl --method tsa --proof answer.tsr   # step 2: stores the authority's answer
-nancy ledger verify case.ledger.jsonl --ca-file authority-ca.pem   # chain, anchors and token signatures
+nancy ledger verify case.ledger.jsonl --ca-file authority-ca.pem   # chain, anchors and token signatures; fails if no signature could be checked
 ```
 
 To check a Nancy ledger without trusting our code: `python3 scripts/verify_ledger.py FILE` (it checks the chain only, not anchors). The ledger is tamper-evident, not tamper-proof: cutting entries off the end is not detected unless the head was anchored or you kept it. With anchors (Patch 14, [guide](docs/guides/ledger-anchoring.md)) `nancy ledger verify` sees any cut behind the latest anchor, provided the anchors themselves were not replaced; keep a copy elsewhere. See [what the ledger does and does not prove](docs/security/ledger-guarantees.md).
@@ -134,8 +144,6 @@ A receipt shows that a file existed by a time. It does not show that the file is
 
 Building needs Rust 1.89 or newer (see [ADR-0006](docs/decisions/ADR-0006-yaml-crate.md)); `rustup` installs it.
 
-Building needs Rust 1.89 or newer (see [ADR-0006](docs/decisions/ADR-0006-yaml-crate.md)); `rustup` installs it.
-
 ## License
 
 See [ADR-0001](docs/decisions/ADR-0001-licensing.md).
@@ -143,6 +151,8 @@ See [ADR-0001](docs/decisions/ADR-0001-licensing.md).
 - Code: [AGPL-3.0-or-later](LICENSE)
 - Taxonomy, terms collection and docs: [CC BY 4.0](LICENSE-CONTENT)
 - Dependency licences: [`docs/research/third-party-licenses.md`](docs/research/third-party-licenses.md)
+- How to cite: [`CITATION.cff`](CITATION.cff)
+- Reporting a vulnerability: [`SECURITY.md`](SECURITY.md)
 
 ## Resumen en español (traducción automática; pendiente de revisión por una persona hablante nativa)
 
@@ -151,3 +161,4 @@ Incluye una taxonomía de incidentes en español e inglés, tres casos públicos
 Estado: prototipo inicial. Solo usa datos sintéticos o registros públicos.
 Límites: no recibe reportes, no demuestra que unos datos se hayan borrado y no da consejo legal.
 El registro no detecta que le quiten entradas del final si nadie guardó su última referencia.
+No ha habido revisión de seguridad independiente y todavía no sirve para denuncias reales. [Guías por grupo de personas usuarias](docs/guides/users/README.md).

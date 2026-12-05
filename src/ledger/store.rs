@@ -346,6 +346,28 @@ impl Ledger {
         parse_verified(&raw)
     }
 
+    /// Run `work` on the verified entries while holding a shared lock on the ledger file, so no
+    /// entry can be appended until `work` returns (Patch 20: KEK rotation must not miss a record
+    /// added half way through).
+    ///
+    /// Unlike a plain read, this refuses a medium that cannot lock. `work` must not append to
+    /// this ledger: the exclusive lock would wait for the shared one forever.
+    pub fn with_entries_locked<T>(
+        &self,
+        work: impl FnOnce(&[Entry]) -> T,
+    ) -> Result<T, StoreError> {
+        let mut file = File::open(&self.path).map_err(io_err("open the ledger"))?;
+        file.lock_shared().map_err(io_err("lock the ledger"))?; // released when `file` drops
+        let mut raw = Vec::new();
+        file.read_to_end(&mut raw)
+            .map_err(io_err("read the ledger"))?;
+        if let Some(err) = verify_bytes(&raw).error {
+            return Err(StoreError::Invalid(err));
+        }
+        let entries = parse_verified(&raw)?;
+        Ok(work(&entries))
+    }
+
     /// Read the file under a shared lock, so a read never sees half of an append.
     fn read_shared(&self) -> Result<Vec<u8>, StoreError> {
         let mut file = File::open(&self.path).map_err(io_err("open the ledger"))?;

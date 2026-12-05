@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# How to cite Nancy. Before building the release that will be archived, add the reserved `doi`
+# and `date-released` (docs/release.md). Add people only with their agreement.
+cff-version: 1.2.0
+message: "If you use Nancy, its taxonomy or its public case set, please cite it as below."
+title: "Nancy: accountability tooling for mental and biometric privacy cases"
+version: "0.1.0"
+type: software
+authors:
+  - name: "Nancy maintainers"
+repository-code: "https://github.com/Unavailable4u/nancy"
+license:
+  - AGPL-3.0-or-later
+  - CC-BY-4.0
+abstract: >-
+  Pre-alpha tooling and a draft incident taxonomy (English and Spanish) with a small set of
+  public cases. Code is AGPL-3.0-or-later; the taxonomy, case records and documentation are
+  CC BY 4.0. No independent security review has taken place.
+keywords:
+  - neurorights
+  - biometric privacy
+  - taxonomy

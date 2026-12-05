@@ -435,6 +435,16 @@ impl Report {
         })
     }
 
+    /// The highest `seq` among the anchors whose time-stamp signature was verified against the
+    /// trust root given to [`check`]. `None` if none was: no trust root, or no token.
+    pub fn latest_signature_checked(&self) -> Option<u64> {
+        self.good
+            .iter()
+            .filter(|good| good.signature == Signature::Verified)
+            .map(|good| good.subject.seq)
+            .max()
+    }
+
     /// Anchors that passed whose time evidence is still open: pending OpenTimestamps proofs.
     pub fn pending(&self) -> usize {
         self.good

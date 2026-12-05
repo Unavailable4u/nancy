@@ -27,6 +27,8 @@ Then open [`patches/PATCH-00-bootstrap.md`](patches/PATCH-00-bootstrap.md) and c
 6. `open-questions-for-kamanau.md`: decisions that are not ours to make.
 7. `patches/`: the build, in order.
 
+Running Nancy, or taking it over: [`operations/`](operations/README.md), [`guides/users/`](guides/users/README.md), [`handover.md`](handover.md), [`release.md`](release.md).
+
 ## Two tracks
 
 - **LOI track (Patches 00 to 10):** a credible prototype on synthetic and public data. Target: your LOI date.

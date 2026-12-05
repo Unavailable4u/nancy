@@ -1,6 +1,6 @@
 # Red lines
 
-- **Status:** final for Patch 02 (v1), 2026-11-30; line 5 rewritten by Patch 18 ([ADR-0014](../decisions/ADR-0014-aggregates.md)). Lines 1 to 8 are the original list, unchanged in wording and number. Lines 9 to 17 were revealed by writing the [threat model](threat-model.md).
+- **Status:** final for Patch 02 (v1), 2026-11-30; line 5 rewritten by Patch 18 ([ADR-0014](../decisions/ADR-0014-aggregates.md)); enforcement notes of lines 15 and 16 updated by Patch 20 ([ADR-0016](../decisions/ADR-0016-kek-rotation-and-handover-hardening.md)). Lines 1 to 8 are the original list, unchanged in wording and number. Lines 9 to 17 were revealed by writing the [threat model](threat-model.md).
 - Each line has an enforcement note. Add a line whenever a patch reveals one, and give it an enforcement note too. Per `docs/03-working-agreements.md`, a change to this list gets an ADR.
 
 **Enforcement words:** **Active** = a check exists in the repo today. **Planned test** = a named patch should add an automated test; it does not exist yet. **Review** = a named human checkpoint. **Policy only** = nothing checks it.
@@ -90,12 +90,12 @@ Nancy must never:
 ## 15. Keep the KEK in the same place, or the same backup set, as the data it protects
 
 - **Why:** otherwise one theft or one restore undoes the encryption. Threats I5, I6.
-- **Enforcement:** Active (partial: `Kek::load` refuses a KEK file that group or others can access, and the demo and CLI help keep the KEK in its own directory; nothing stops someone placing the KEK in a backup set). Review (Patch 20 operations manual and restore drill). Policy only otherwise.
+- **Enforcement:** Active (partial: `Kek::load` refuses a KEK file that group or others can access, and the demo and CLI help keep the KEK in its own directory; since Patch 20 every command that opens a key store, and `rotate-kek` for the new KEK, refuse a KEK file inside the key store or payload store, tested in `tests/shred_cli.rs` and `tests/kek_rotation.rs`; nothing stops someone placing the KEK in a backup set). Review ([operations manual](../operations/key-management.md) and [restore drill](../operations/backups-and-restore.md#restore-drill)). Policy only otherwise.
 
 ## 16. Commit key material, key stores, ledgers or payload stores to git
 
 - **Why:** git history is permanent. Threat I5.
-- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook now also runs in the `guard` CI job, and `scripts/check-no-forbidden-files.sh` checks the tracked file names; neither can see key material saved under an ordinary name or in a format the hook does not recognise). Review (PR template). Patch 06 added `*.ledger.jsonl` to `.gitignore` and to the tracked-file check; Patch 07 did the same for the file names it chooses (`*.kek`, `*.enc`, `*.shredded`, `keystore.meta`, `payloads.meta`, `payloads/`).
+- **Enforcement:** Active (partial: `.gitignore` covers `*.key`, `*.pem`, `keystore/`, `ledger.jsonl`, `*.sqlite`, `*.db`; the `detect-private-key` hook now also runs in the `guard` CI job, and `scripts/check-no-forbidden-files.sh` checks the tracked file names; neither can see key material saved under an ordinary name or in a format the hook does not recognise). Review (PR template). Patch 06 added `*.ledger.jsonl` to `.gitignore` and to the tracked-file check; Patch 07 did the same for the file names it chooses (`*.kek`, `*.enc`, `*.shredded`, `keystore.meta`, `payloads.meta`, `payloads/`), and Patch 20 for `keystore.retired`.
 
 ## 17. Let a record the risk checklist flagged pass without a logged override
 

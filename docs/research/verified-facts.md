@@ -87,6 +87,16 @@ Update this file whenever you learn something. Details and consequences for late
 | OpenTimestamps is self-described alpha | ❌ | **Corrected in Patch 14 (2 Dec 2026).** The client README says OpenTimestamps "is production software that has been in use for many years". The "public alpha" label comes from the 2016 announcement and is out of date. The patch guide's "note its self-described alpha status if still true": it is not |
 | RFC 3161 free timestamp authority | 🟡 | FreeTSA.org (read 2 Dec 2026): free; request endpoint `https://freetsa.org/tsr`; certificates at `https://freetsa.org/files/tsa.crt` and `.../cacert.pem`. **Its certificate was replaced in March 2026**: the old `tsa.crt` expired in March 2026, and timestamps from 16 March 2026 are valid until February 2040 (P-384). A verifier must use the current certificate. The site states **no uptime and no legal validity**; its usage policy is at freetsa.org/freetsa.html and was not read in full. A "no logs" sentence sits in its DNS section, so it is unclear whether it covers the time-stamp service. DigiCert publishes a free timestamp URL aimed at code signing. Qualified (eIDAS) timestamps from commercial providers are a separate, paid product |
 
+## Release and disclosure (Patch 20, read 5 December 2026)
+
+| Claim | Status | Note |
+|---|---|---|
+| GitHub private vulnerability reporting must be switched on per repository by an owner or administrator | ✅ | [GitHub docs](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository) |
+| It is switched on for this repository | ❓ | Not checked: the drafter could not read the repository's settings or its advisories page |
+| A DOI can be reserved on Zenodo before publishing, and is lost if the draft is deleted | ✅ | [Reserve a DOI](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi), [create new upload](https://help.zenodo.org/docs/deposit/create-new-upload/) (search excerpts) |
+| An owner can delete a published Zenodo record within 30 days | 🟡 | [Manage records](https://help.zenodo.org/docs/deposit/manage-records) (search excerpt; policy may change) |
+| With Zenodo's GitHub integration, `.zenodo.json` takes the place of `CITATION.cff` when both exist | ✅ | [Zenodo help](https://help.zenodo.org/docs/github/describe-software) |
+
 ## Not yet researched
 
 - ISO/IEC deletion guidance (a PII-deletion guideline may exist in the ISO/IEC 27555 line; unconfirmed).

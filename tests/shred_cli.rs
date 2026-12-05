@@ -375,3 +375,32 @@ fn init_names_a_missing_directory_and_creates_nothing() {
     );
     assert!(!keystore.exists() && !payloads.exists());
 }
+
+#[test]
+fn a_kek_kept_inside_a_store_is_refused() {
+    // Red line 15 (Patch 20, review finding R-04): a KEK inside the key store or the payload store
+    // travels with every backup of it.
+    for inside_keystore in [true, false] {
+        let rig = Rig::new();
+        let store = if inside_keystore {
+            rig.keystore()
+        } else {
+            rig.payloads()
+        };
+        let moved = store.join("t.kek");
+        fs::rename(rig.kek(), &moved).unwrap();
+        let out = run(&[
+            "shred",
+            "replay",
+            rig.ledger().to_str().unwrap(),
+            "--keystore",
+            rig.keystore().to_str().unwrap(),
+            "--payloads",
+            rig.payloads().to_str().unwrap(),
+            "--kek",
+            moved.to_str().unwrap(),
+        ]);
+        assert_eq!(out.status.code(), Some(1));
+        assert!(err(&out).contains("inside"), "{}", err(&out));
+    }
+}

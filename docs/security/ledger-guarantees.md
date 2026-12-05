@@ -42,7 +42,7 @@ nancy ledger anchor FILE --method tsa --proof answer.tsr   # step 2: store the a
 nancy ledger verify FILE --ca-file authority-ca.pem        # chain, anchors, token signatures
 nancy ledger verify FILE --anchors /copy/kept/elsewhere    # against a copy the host cannot touch
 ```
-`nancy ledger verify` exits 1 if the ledger ends before an anchored entry or holds a different entry at its position. With no anchors it passes as before and prints a reminder that cuts cannot be seen. Read [the anchoring guide](../guides/ledger-anchoring.md) for what an anchor does not cover: entries after the latest one, and an anchors folder that was itself replaced.
+`nancy ledger verify` exits 1 if the ledger ends before an anchored entry or holds a different entry at its position. With no anchors, a bare verify passes and prints a reminder that cuts cannot be seen; with `--anchors` or `--ca-file`, having nothing to check is exit 1, and `--ca-file` also needs at least one time-stamp signature to verify (Patch 20). Read [the anchoring guide](../guides/ledger-anchoring.md) for what an anchor does not cover: entries after the latest one, and an anchors folder that was itself replaced.
 
 ## Wording
 Say "tamper-evident". Do not say a ledger cannot be changed: a file can be changed, and the claim is only that a change shows. Say "committed", not "stored", for payloads: the ledger never holds them.

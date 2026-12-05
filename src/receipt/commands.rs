@@ -428,14 +428,17 @@ fn anchor_store(
 pub enum AnchorOutcome {
     /// No anchor folder next to the ledger. Nothing was checked.
     NoFolder(PathBuf),
-    /// Every anchor passed. `latest` is the highest anchored `seq`.
+    /// Every anchor passed. `latest` is the highest anchored `seq`; when a trust root was given,
+    /// the highest whose time-stamp signature was checked against it.
     Passed { latest: u64 },
     /// At least one anchor failed, and was printed.
     Failed,
 }
 
 /// Check the anchors of `ledger` against `entries` and print the result. `explicit` is a folder
-/// named on the command line; a missing one is an error, where a missing default is only a note.
+/// named on the command line, and `trust` a certificate authority file. Either one means the
+/// person asked for a check, so having nothing to check is then an error. With neither, a missing
+/// default folder is only a note.
 pub fn verify_anchors(
     ledger: &Path,
     explicit: Option<&Path>,
@@ -452,12 +455,28 @@ pub fn verify_anchors(
             )));
         }
     };
+    // A check that was asked for and found nothing to check is not a pass.
+    let asked = explicit.is_some() || trust.is_some();
+    let nothing = || {
+        fail(format_args!(
+            "there are no anchors in {}, so nothing was checked{}",
+            dir.display(),
+            if trust.is_some() {
+                " and no signature was verified"
+            } else {
+                ""
+            }
+        ))
+    };
     if !report.folder_found {
         if explicit.is_some() {
             return Err(fail(format_args!(
                 "the anchor folder {} does not exist",
                 dir.display()
             )));
+        }
+        if asked {
+            return Err(nothing());
         }
         return Ok(AnchorOutcome::NoFolder(dir));
     }
@@ -476,6 +495,9 @@ pub fn verify_anchors(
     }
     let Some(latest) = report.latest_anchored() else {
         // A folder with no records: the same as none, said differently.
+        if asked {
+            return Err(nothing());
+        }
         return Ok(AnchorOutcome::NoFolder(dir));
     };
     let latest_seq = latest.subject.seq;
@@ -518,7 +540,20 @@ pub fn verify_anchors(
             report.unchecked()
         );
     }
-    Ok(AnchorOutcome::Passed { latest: latest_seq })
+    if trust.is_none() {
+        return Ok(AnchorOutcome::Passed { latest: latest_seq });
+    }
+    // Only a checked signature counts when a trust root was given. Anyone can write an
+    // OpenTimestamps proof that agrees with a rewritten ledger, and Nancy does not check those
+    // against Bitcoin.
+    match report.latest_signature_checked() {
+        Some(seq) => Ok(AnchorOutcome::Passed { latest: seq }),
+        None => Err(fail(format_args!(
+            "--ca-file was given, but no time-stamp token is among the anchors in {}, so no \
+             signature was checked (Nancy does not check OpenTimestamps proofs; use `ots verify`)",
+            dir.display()
+        ))),
+    }
 }
 
 #[cfg(test)]

@@ -97,13 +97,13 @@ Read [`docs/security/shredding-limits.md`](../security/shredding-limits.md); in 
 - **Backups can resurrect keys.** The ledger's `record_shredded` events let a restore be repaired (`replay_shredded`), but a copy of a wrapped key plus the KEK that opens it is a copy of the record.
 - **Overwriting is best effort.** On SSDs, journaling and copy-on-write filesystems, and with snapshots, old blocks may survive. The design relies on destroying the **key**, not on overwriting.
 - **It does not protect against whoever holds the host and the KEK** before a record is shredded.
-- **It does not rotate the KEK.** Procedure documented, not automated.
+- **It does not rotate the KEK.** Procedure documented, not automated. *(Changed by [ADR-0016](ADR-0016-kek-rotation-and-handover-hardening.md), Patch 20: `nancy shred rotate-kek`.)*
 - **It does not check for a legal hold** (open question 17). Whoever runs `nancy shred record` must.
 - **The ledger still shows that a record existed**, its event type, role, time and (now meaningless) commitment, and that it was shredded.
 
 ## Consequences
 - The ledger, the key store and the payload store are three things to keep, and they have different retention and backup rules (data-protection design, section 3).
-- Losing the KEK makes every record that is not yet shredded unreadable. KEK escrow is a Patch 20 task.
+- Losing the KEK makes every record that is not yet shredded unreadable. KEK escrow is a Patch 20 task *(drafted: [key management](../operations/key-management.md#the-escrow-copy))*.
 - `Ledger` gained `append_committing` and `entries`, both additive. `append` and `append_at` behave as before.
 - New dependencies, all RustCrypto: `aes-gcm`, `hkdf`, `zeroize`. `proptest` is added to `dev-dependencies` for the property tests.
 - **Upgrade path.** The format tag lets a later version change the cipher or the layout. A key store holding a mix of versions is read by trying the version in the tag; re-wrapping under a new KEK is the same operation.

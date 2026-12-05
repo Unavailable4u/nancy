@@ -400,6 +400,67 @@ fn with_a_different_authoritys_certificate_the_job_refuses() {
 }
 
 #[test]
+fn after_a_silent_authority_the_next_run_with_a_ca_file_still_works() {
+    // Patch 20 (R-02): the failed run leaves a folder with a request and no anchor. Asking
+    // `nancy ledger verify` to check that would now fail, so the job must not ask.
+    let Some(authority) = LocalTsa::new() else {
+        eprintln!("skipped: openssl is not installed");
+        return;
+    };
+    let job = Job::new(3);
+    let (config, ca) = (authority.config_file(), authority.ca_file());
+    let env = [
+        ("AUTHORITY_URL", "https://authority.invalid/tsr"),
+        ("TSA_CNF", s(&config)),
+        ("CA_FILE", s(&ca)),
+    ];
+    let mut silent = env.to_vec();
+    silent.push(("SHIM_FAIL", "1"));
+    assert!(!job.run(&silent).status.success());
+    let out = job.run(&env);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert_eq!(job.files(".tsr").len(), 1);
+}
+
+#[test]
+fn an_anchor_folder_replaced_by_proofs_alone_stops_the_job() {
+    // Patch 20 (R-01): with an authority configured, a folder holding no token is not accepted.
+    let Some(authority) = LocalTsa::new() else {
+        eprintln!("skipped: openssl is not installed");
+        return;
+    };
+    let job = Job::new(3);
+    let forged = job.work.path().join("forged.ots");
+    fs::write(
+        &forged,
+        crafted_ots_proof(&head_statement_hash(&job.ledger), Some(900_000)),
+    )
+    .unwrap();
+    assert!(nancy(&[
+        "ledger",
+        "anchor",
+        s(&job.ledger),
+        "--method",
+        "ots",
+        "--proof",
+        s(&forged)
+    ])
+    .status
+    .success());
+    let out = job.run(&[
+        ("AUTHORITY_URL", "https://authority.invalid/tsr"),
+        ("TSA_CNF", s(&authority.config_file())),
+        ("CA_FILE", s(&authority.ca_file())),
+    ]);
+    assert!(!out.status.success());
+    assert!(
+        job.calls().is_empty(),
+        "something was sent: {}",
+        job.calls()
+    );
+}
+
+#[test]
 fn opentimestamps_is_stamped_pending_then_upgraded_beside_it() {
     let job = Job::new(3);
     let digest = head_statement_hash(&job.ledger);

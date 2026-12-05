@@ -6,7 +6,7 @@
 
 ## Read this first
 
-**State of the code.** Today the repo has a CLI, a hash-chained ledger and crypto-shredding (`nancy shred`). The deletion protocol and promotion gate are designs in `docs/patches/`, not code. Every "enforcement" note below uses the status words in the table at the end of this section, and "planned" means the check does not exist yet.
+**State of the code.** The ledger, crypto-shredding, the promotion gate, the lifecycle, anchoring, aggregates and the export exist. The deletion-evidence protocol (Patch 08) is a design in `docs/patches/`, not code. Some entries below still read as they did when written (Patch 02) and say "planned" where a later patch has built the check; the [README](../../README.md#what-exists-now-and-what-is-planned) table says what exists. **No independent review has taken place** ([brief](independent-review.md)). Every "enforcement" note below uses the status words in the table at the end of this section, and "planned" means the check does not exist yet.
 
 **The six things a reviewer should know:**
 
@@ -143,7 +143,7 @@ Format: **ID, threat** (who) · impact · likelihood. Then mitigation, residual 
 
 **T2. Truncation, rollback or full rewrite of the chain** (an insider, or a company's lawyer arguing the log is incomplete) · H · M
 - *Mitigation:* anchor ledger heads externally (`nancy ledger anchor`, an RFC 3161 token or an OpenTimestamps proof) and check that every anchored entry is still in the chain (`nancy ledger verify`, Patch 14). The anchors folder lives next to the ledger, so also use `--ca-file` and keep a copy of the folder where the host cannot reach it (`--anchors`).
-- *Residual:* **High until anchoring is in routine use.** Truncation passes verification by design in Patch 06, and an attacker who recomputes every hash passes too. With a routine job: low to medium, and only as fresh as the last anchor. An attacker who can replace the ledger **and** the anchors folder passes a bare verify (with a note); a CA file or an off-site copy closes that, and a genuine older token with a ledger cut to match it is caught only by an anchor newer than the cut. An OpenTimestamps proof is read for shape only; the Bitcoin check is `ots verify` on a machine with a node.
+- *Residual:* **High until anchoring is in routine use.** Truncation passes verification by design in Patch 06, and an attacker who recomputes every hash passes too. With a routine job: low to medium, and only as fresh as the last anchor. An attacker who can replace the ledger **and** the anchors folder passes a bare verify (with a note). With `--ca-file` the check now needs at least one time-stamp signature to verify (Patch 20 closed two ways it passed without one, [pre-review R-01 and R-02](pre-review-2026-12-05.md)); a genuine older token with a ledger cut to match it is still caught only by a newer anchor kept elsewhere (`--anchors`). An OpenTimestamps proof is read for shape only; the Bitcoin check is `ots verify` on a machine with a node.
 - *Enforcement:* Active (Patch 06 pins the limit; Patch 14: `tests/ledger_anchor.rs` cuts, rewrites and swaps a ledger behind an anchor and expects exit 1, and shows the folder-deleted case that passes with a note; `examples/anchor_demo.sh`).
 
 **T3. Rewriting public history or merging a malicious change** (taxonomy, public cases, terms versions, code) · M · L
@@ -199,12 +199,12 @@ Format: **ID, threat** (who) · impact · likelihood. Then mitigation, residual 
 **I6. Backups and copies defeat shredding** (backup operator, attacker, restore mistakes) · H · M
 - *Mitigation:* key store backups are short-lived and purged; the KEK is never in the same backup set as the ciphertext or key store; payload backups are unreadable without keys. **After any restore, replay every `record_shredded` event from the ledger and destroy those records again**: the ledger doubles as the shred log.
 - *Residual:* medium. SSD wear-levelling, journaling filesystems, exports and screenshots are not covered.
-- *Enforcement:* Active (partial: `read_payload` refuses a record the ledger says was shredded and `nancy shred replay` destroys again what a restore put back, both tested in `tests/shred_lifecycle.rs`; limits are in `docs/security/shredding-limits.md`; nothing reaches a backup that nobody restores); Review (Patch 20 restore drill).
+- *Enforcement:* Active (partial: `read_payload` refuses a record the ledger says was shredded and `nancy shred replay` destroys again what a restore put back, both tested in `tests/shred_lifecycle.rs`; since Patch 20 `nancy shred rotate-kek` lets the KEK be replaced, `tests/kek_rotation.rs`; limits are in `docs/security/shredding-limits.md`; nothing reaches a backup that nobody restores); Review ([restore drill](../operations/backups-and-restore.md#restore-drill), not yet done by a host).
 
 **I7. Insider misuse or coercion of a custodian** · H · M
 - *Mitigation:* role separation, two-person rule for promotion, no standing maintainer access to payloads or keys (target state), access logged.
 - *Residual:* medium to high today, because one person holds every role.
-- *Enforcement:* Policy only; Review (Patch 20 key-custody split).
+- *Enforcement:* Policy only; Review (the key-custody split is written in the [operations manual](../operations/README.md#who-has-which-role); no second custodian has been appointed).
 
 **I8. Compromised recipient workstation while reading reports** (malware, screenshots, clipboard, browser history, swap; outside Nancy) · H · M
 - *Mitigation:* the promotion tool never touches the report and takes typed taxonomy values only; guidance to use a dedicated profile or device; the tool writes no plaintext temp files.
@@ -226,7 +226,7 @@ Format: **ID, threat** (who) · impact · likelihood. Then mitigation, residual 
 **D1. Loss of the ledger, key store or KEK** (ransomware, deletion, disk failure, an unavailable custodian) · H · M
 - *Mitigation:* a second party holds ledger copies; KEK escrowed with at least two custodians; restore drill; a written recovery procedure, because a corrupted last entry halts appends **by design** (fail closed). Losing the KEK makes every unshredded record unreadable.
 - *Residual:* medium. More custodians also means more people who could be compelled (section 6).
-- *Enforcement:* Review (Patch 20 restore drill); Policy only.
+- *Enforcement:* Review (the [restore drill](../operations/backups-and-restore.md#restore-drill) and [escrow check](../operations/key-management.md#the-escrow-copy), **not yet done by a host**); Policy only. Written since Patch 20: two-custodian escrow, rotation, recovery of a damaged ledger.
 
 **D2. Flooding, and crafted or oversized input** (intake flooding; hostile attestations or orders fed to validators) · L to M · M
 - *Mitigation:* intake rate-limiting belongs to the intake tool. In Nancy: memory-safe Rust, schema validation before any use, input size limits.
@@ -287,7 +287,7 @@ Everything in this section is a **proposal** to confirm with Kamanau and its law
 | Within about a week, when safe | Publish a plain advisory: what happened, what data classes were involved, what we changed. No personal detail, no speculation | Maintainer with Kamanau |
 | Afterwards | Add the lesson to this model, and to `red-lines.md` if a new line was revealed | Maintainer |
 
-Reports of vulnerabilities come in privately through the channel in [`SECURITY.md`](../../SECURITY.md). A fuller policy is written in Patch 20.
+Reports of vulnerabilities come in privately as set out in the disclosure policy, [`SECURITY.md`](../../SECURITY.md). The working procedure is [incident response](../operations/incident-response.md) (Patch 20).
 
 ## 8. Open risks, owners and decisions for other patches
 
@@ -302,7 +302,7 @@ Owners are roles. "Maintainer" is one person today.
 | P-3 | Drift report without a case-to-report mapping | Patch 12 | I4 |
 | P-4 | A reporter can ask for removal only if Nancy can find the record without identity. Proposal: a random withdrawal token handed to the reporter through the intake tool, with Nancy keeping only its salted hash. See [`data-protection-design.md`](data-protection-design.md) section 6 | Patch 13, Q21 | Data-subject rights |
 | P-5 | If analysts load promoted records into Uwazi, those copies sit outside shredding | Open question 22 | I6 |
-| P-6 | Key custody: at least two custodians reduces loss and coercion of one person, but widens who can be compelled | Patch 20, Q19 | D1, I7 |
+| P-6 | Key custody: at least two custodians reduces loss and coercion of one person, but widens who can be compelled. Patch 20 drafts two full copies with two custodians ([ADR-0016](../decisions/ADR-0016-kek-rotation-and-handover-hardening.md)) | Q19, Q63 | D1, I7 |
 
 **Recommended follow-ups to the repo's own checks:**
 

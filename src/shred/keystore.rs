@@ -7,7 +7,9 @@
 //!   the store is opened rather than as a damaged file later;
 //! * `<case-id>.<seq>.key`: one file per record, [`seal`]ed `K_r || S_r` (96 bytes);
 //! * `<case-id>.<seq>.shredded`: an empty marker left when a record is destroyed, so a read can
-//!   say "shredded" instead of "not found", and the same record id can never get new keys.
+//!   say "shredded" instead of "not found", and the same record id can never get new keys;
+//! * `keystore.retired`: left by a KEK rotation ([`super::rotate`]). A retired store is not
+//!   opened or written again.
 //!
 //! **Why a file per record:** destroying a record then means overwriting and unlinking its own
 //! small file, instead of rewriting a store that holds every other record's keys. No other
@@ -20,11 +22,13 @@
 //!
 //! Residual risk, stated plainly: a wrapped key is only as destroyed as its file. On a journaling,
 //! copy-on-write or flash medium, or in a backup, an old copy of a wrapped key can survive
-//! the overwrite, and it opens with the KEK. Rotating the KEK after shredding closes that gap
-//! (`docs/security/shredding-limits.md`); v0 documents the procedure and does not automate it.
+//! the overwrite, and it opens with the KEK. Rotating the KEK after shredding ([`super::rotate`])
+//! and then destroying the old KEK and every copy of the old store closes that gap
+//! (`docs/security/shredding-limits.md`).
 
+use std::collections::BTreeMap;
 use std::fmt;
-use std::fs;
+use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -37,6 +41,7 @@ use super::RecordId;
 use crate::ledger::CaseId;
 
 const META_FILE: &str = "keystore.meta";
+const RETIRED_FILE: &str = "keystore.retired";
 const META_AAD: &[u8] = b"nancy:keystore-check:v1\n";
 const META_PLAINTEXT: &[u8] = b"nancy key store v1";
 const WRAP_DOMAIN: &[u8] = b"nancy:keywrap:v1\n";
@@ -61,6 +66,25 @@ impl RecordKeys {
     pub fn salt(&self) -> &Salt {
         &self.salt
     }
+}
+
+/// What a key store holds for one record, by file name.
+pub(super) struct Held {
+    pub(super) id: RecordId,
+    pub(super) has_key: bool,
+    pub(super) has_marker: bool,
+}
+
+/// `<case-id>.<seq>.key` or `.shredded`: the record, and whether it is the marker. `None` for any
+/// other name.
+fn parse_file_name(name: &str) -> Option<(RecordId, bool)> {
+    let (stem, is_marker) = match name.strip_suffix(".key") {
+        Some(stem) => (stem, false),
+        None => (name.strip_suffix(".shredded")?, true),
+    };
+    let (case, seq) = stem.rsplit_once('.')?;
+    let id = format!("{case}:{seq}").parse().ok()?;
+    Some((id, is_marker))
 }
 
 /// What [`KeyStore::destroy`] did.
@@ -92,6 +116,8 @@ pub enum KeyStoreError {
     NotFound,
     /// The record was destroyed.
     Shredded,
+    /// A KEK rotation replaced this store.
+    Retired,
     RandomUnavailable,
 }
 
@@ -119,6 +145,11 @@ impl fmt::Display for KeyStoreError {
             ),
             KeyStoreError::NotFound => write!(f, "the key store has no keys for this record"),
             KeyStoreError::Shredded => write!(f, "the keys for this record were destroyed"),
+            KeyStoreError::Retired => write!(
+                f,
+                "this key store was retired by a KEK rotation: use the new key store and the new \
+                 KEK (docs/operations/key-management.md)"
+            ),
             KeyStoreError::RandomUnavailable => {
                 write!(f, "the operating system could not supply random bytes")
             }
@@ -183,7 +214,12 @@ impl KeyStore {
             }
         };
         match open(&store.meta_key(), META_AAD, &check) {
-            Ok(plain) if plain.as_slice() == META_PLAINTEXT => Ok(store),
+            Ok(plain) if plain.as_slice() == META_PLAINTEXT => {
+                if store.is_retired() {
+                    return Err(KeyStoreError::Retired);
+                }
+                Ok(store)
+            }
             Ok(_) | Err(CryptoError::DecryptFailed) => Err(KeyStoreError::WrongKek),
             Err(CryptoError::Malformed) => Err(KeyStoreError::NotAKeyStore),
             Err(err) => Err(map_crypto(err)),
@@ -198,27 +234,14 @@ impl KeyStore {
     /// the record already has keys or was ever shredded: a record id never gets keys twice.
     pub fn new_record_keys(&self, case_id: CaseId, seq: u64) -> Result<RecordKeys, KeyStoreError> {
         let id = RecordId::new(case_id, seq);
+        let _guard = self.writer_guard()?;
         if self.marker_path(&id).exists() || self.key_path(&id).exists() {
             return Err(KeyStoreError::AlreadyExists);
         }
         let key = DataKey::generate().map_err(|_| KeyStoreError::RandomUnavailable)?;
         let salt = Salt::generate().map_err(|_| KeyStoreError::RandomUnavailable)?;
-
-        let mut plain = Zeroizing::new(Vec::with_capacity(KEY_LEN + SALT_LEN));
-        plain.extend_from_slice(key.expose());
-        plain.extend_from_slice(salt.expose());
-        let wrapped = seal(&self.wrap_key(&id), &wrap_context(&id), &plain).map_err(map_crypto)?;
-
-        match write_new_private(&self.key_path(&id), &wrapped) {
-            Ok(()) => Ok(RecordKeys { key, salt }),
-            Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {
-                Err(KeyStoreError::AlreadyExists)
-            }
-            Err(source) => Err(KeyStoreError::Io {
-                action: "write a key file",
-                source,
-            }),
-        }
+        self.write_keys(&id, &key, &salt)?;
+        Ok(RecordKeys { key, salt })
     }
 
     /// Unwrap and return a record's keys. `Shredded` if they were destroyed, `NotFound` if this
@@ -257,6 +280,7 @@ impl KeyStore {
     /// overwrite and remove the key file. Safe to repeat: a second call reports
     /// [`Destroyed::AlreadyShredded`]. `NotFound` if the store never held this record.
     pub fn destroy(&self, id: &RecordId) -> Result<Destroyed, KeyStoreError> {
+        let _guard = self.writer_guard()?;
         let key_path = self.key_path(id);
         let marker = self.marker_path(id);
         let has_key = key_path.exists();
@@ -289,6 +313,110 @@ impl KeyStore {
         secure_remove(&self.key_path(id))
             .map(|_| ())
             .map_err(io_err("remove an unused key file"))
+    }
+
+    fn is_retired(&self) -> bool {
+        self.dir.join(RETIRED_FILE).exists()
+    }
+
+    /// Take the store's lock (on `keystore.meta`), shared or exclusive, and refuse a retired
+    /// store. The lock is released when the returned file is dropped.
+    fn guard(&self, exclusive: bool) -> Result<File, KeyStoreError> {
+        let file = File::open(self.dir.join(META_FILE)).map_err(io_err("open the key store"))?;
+        if exclusive {
+            file.lock()
+        } else {
+            file.lock_shared()
+        }
+        .map_err(io_err("lock the key store"))?;
+        // Looked at under the lock: a rotation that held it has finished by now.
+        if self.is_retired() {
+            return Err(KeyStoreError::Retired);
+        }
+        Ok(file)
+    }
+
+    /// For anything that adds or destroys keys. Many writers may hold it; a rotation excludes
+    /// them all.
+    fn writer_guard(&self) -> Result<File, KeyStoreError> {
+        self.guard(false)
+    }
+
+    /// For a rotation: nothing is added to or destroyed in this store while it is held.
+    pub(super) fn rotation_guard(&self) -> Result<File, KeyStoreError> {
+        self.guard(true)
+    }
+
+    /// Mark this store as replaced. Call only while holding [`KeyStore::rotation_guard`].
+    pub(super) fn retire(&self) -> Result<(), KeyStoreError> {
+        write_new_private(&self.dir.join(RETIRED_FILE), b"")
+            .map_err(io_err("mark the old key store as retired"))
+    }
+
+    /// Every record this store has a key file or a shredded marker for, in a fixed order, and
+    /// how many other files are in the directory (they are not copied by a rotation).
+    pub(super) fn listing(&self) -> Result<(Vec<Held>, usize), KeyStoreError> {
+        let mut records: BTreeMap<String, Held> = BTreeMap::new();
+        let mut others = 0;
+        for item in fs::read_dir(&self.dir).map_err(io_err("list the key store"))? {
+            let name = item.map_err(io_err("list the key store"))?.file_name();
+            let name = name.to_string_lossy();
+            if name == META_FILE {
+                continue;
+            }
+            let Some((id, is_marker)) = parse_file_name(&name) else {
+                others += 1;
+                continue;
+            };
+            let held = records.entry(id.to_string()).or_insert(Held {
+                id,
+                has_key: false,
+                has_marker: false,
+            });
+            if is_marker {
+                held.has_marker = true;
+            } else {
+                held.has_key = true;
+            }
+        }
+        Ok((records.into_values().collect(), others))
+    }
+
+    /// Wrap keys that already exist under this store's KEK (a rotation). Refuses to overwrite.
+    pub(super) fn adopt(&self, id: &RecordId, keys: &RecordKeys) -> Result<(), KeyStoreError> {
+        self.write_keys(id, keys.key(), keys.salt())
+    }
+
+    /// Leave a shredded marker for a record this store never held keys for (a rotation).
+    pub(super) fn mark_shredded(&self, id: &RecordId) -> Result<(), KeyStoreError> {
+        write_new_private(&self.marker_path(id), b"").map_err(io_err("write the shredded marker"))
+    }
+
+    /// Remove a store that a failed rotation made, with everything in it. Best effort.
+    pub(super) fn discard_store(&self) {
+        if let Ok(items) = fs::read_dir(&self.dir) {
+            for item in items.flatten() {
+                let _ = secure_remove(&item.path());
+            }
+        }
+        let _ = fs::remove_dir(&self.dir);
+    }
+
+    fn write_keys(&self, id: &RecordId, key: &DataKey, salt: &Salt) -> Result<(), KeyStoreError> {
+        let mut plain = Zeroizing::new(Vec::with_capacity(KEY_LEN + SALT_LEN));
+        plain.extend_from_slice(key.expose());
+        plain.extend_from_slice(salt.expose());
+        let wrapped = seal(&self.wrap_key(id), &wrap_context(id), &plain).map_err(map_crypto)?;
+        match write_new_private(&self.key_path(id), &wrapped) {
+            Ok(()) => Ok(()),
+            Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {
+                Err(KeyStoreError::AlreadyExists)
+            }
+            Err(source) => Err(KeyStoreError::Io {
+                action: "write a key file",
+                source,
+            }),
+        }
     }
 
     fn key_path(&self, id: &RecordId) -> PathBuf {

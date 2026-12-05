@@ -845,6 +845,133 @@ fn replacing_the_anchors_with_forged_ones_for_a_rewritten_ledger_passes_alone_an
     );
 }
 
+// ----- asking for a check must not pass without one (Patch 20, review findings R-01 and R-02) ----
+
+#[test]
+fn forged_opentimestamps_anchors_do_not_satisfy_a_ca_file() {
+    // R-01. `--ca-file` is what stops a replaced anchor folder. It checks time-stamp tokens only,
+    // so a folder holding nothing but OpenTimestamps proofs, which anyone can craft, must not
+    // pass it.
+    let Some(tsa) = LocalTsa::new() else {
+        eprintln!("skipped: openssl is not installed");
+        return;
+    };
+    let dir = scratch();
+    let ledger = make_ledger(dir.path(), "t.ledger.jsonl", 5);
+    // The attacker's rewritten ledger, with a forged proof for its head and no token at all.
+    let proof = dir.path().join("forged.ots");
+    fs::write(
+        &proof,
+        crafted_ots_proof(&statement_hash(&ledger, 4), Some(900_000)),
+    )
+    .unwrap();
+    assert!(run(&[
+        "ledger",
+        "anchor",
+        s(&ledger),
+        "--method",
+        "ots",
+        "--proof",
+        s(&proof)
+    ])
+    .status
+    .success());
+
+    let out = run(&[
+        "ledger",
+        "verify",
+        s(&ledger),
+        "--ca-file",
+        s(&tsa.ca_file()),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", stdout(&out));
+    assert!(
+        stderr(&out).contains("no time-stamp token"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn a_ca_file_with_nothing_to_check_is_not_a_pass() {
+    // R-02.
+    let dir = scratch();
+    let ledger = make_ledger(dir.path(), "t.ledger.jsonl", 3);
+    let ca = dir.path().join("ca.crt");
+    fs::write(&ca, "not read, because there is nothing to check").unwrap();
+    let out = run(&["ledger", "verify", s(&ledger), "--ca-file", s(&ca)]);
+    assert_eq!(out.status.code(), Some(1), "{}", stdout(&out));
+    assert!(stderr(&out).contains("no anchors"), "{}", stderr(&out));
+}
+
+#[test]
+fn a_named_anchor_folder_with_no_anchors_is_not_a_pass() {
+    // R-02: pointing at the off-site copy and finding it empty (an unmounted share, a wrong
+    // path) must not look like a check that passed.
+    let dir = scratch();
+    let ledger = make_ledger(dir.path(), "t.ledger.jsonl", 3);
+    let empty = dir.path().join("offsite");
+    fs::create_dir(&empty).unwrap();
+    let out = run(&["ledger", "verify", s(&ledger), "--anchors", s(&empty)]);
+    assert_eq!(out.status.code(), Some(1), "{}", stdout(&out));
+    assert!(stderr(&out).contains("no anchors"), "{}", stderr(&out));
+}
+
+#[test]
+fn with_a_ca_file_the_stated_line_is_the_latest_checked_token() {
+    // R-01: an unchecked proof further along the ledger must not move the line forward.
+    let Some(tsa) = LocalTsa::new() else {
+        eprintln!("skipped: openssl is not installed");
+        return;
+    };
+    let dir = scratch();
+    let ledger = make_ledger(dir.path(), "t.ledger.jsonl", 3);
+    assert!(run(&["ledger", "anchor", s(&ledger), "--method", "tsa"])
+        .status
+        .success());
+    let answer = dir.path().join("answer.tsr");
+    tsa.answer(&anchors_of(&ledger).join("head-0000000002.tsq"), &answer);
+    assert!(run(&[
+        "ledger",
+        "anchor",
+        s(&ledger),
+        "--method",
+        "tsa",
+        "--proof",
+        s(&answer)
+    ])
+    .status
+    .success());
+    append(&ledger, 3);
+    let proof = dir.path().join("later.ots");
+    fs::write(&proof, crafted_ots_proof(&statement_hash(&ledger, 5), None)).unwrap();
+    assert!(run(&[
+        "ledger",
+        "anchor",
+        s(&ledger),
+        "--method",
+        "ots",
+        "--proof",
+        s(&proof)
+    ])
+    .status
+    .success());
+
+    let out = run(&[
+        "ledger",
+        "verify",
+        s(&ledger),
+        "--ca-file",
+        s(&tsa.ca_file()),
+    ]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert!(
+        stdout(&out).contains("after seq 2, the latest anchor"),
+        "{}",
+        stdout(&out)
+    );
+}
+
 #[test]
 fn an_untrusted_option_needs_a_ca_file() {
     let dir = scratch();

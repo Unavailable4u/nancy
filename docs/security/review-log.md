@@ -1,10 +1,10 @@
 # Reviewer comments log
 
-**Status: no external review yet.** Patch 02 asks for one person outside the project to read the three security documents and comment. That has not happened. This file is where the comments and responses go. Do not tick the Patch 02 checklist item "One external reader commented" until a real entry exists below.
+**Status: no external review yet.** The independent security review of Patch 20 has [its own brief and register](independent-review.md), and has not been commissioned either. An AI-assisted [pre-review](pre-review-2026-12-05.md) is not an external review and does not count here. Patch 02 asks for one person outside the project to read the three security documents and comment. That has not happened. This file is where the comments and responses go. Do not tick the Patch 02 checklist item "One external reader commented" until a real entry exists below.
 
 ## Brief for the reviewer (about ten minutes)
 
-Nancy is a layer that sits on top of a confidential-reporting tool. It stores commitments and metadata about privacy cases, never reports or identities. These documents say what could go wrong and what the code must never do. Nothing is built yet; they are designs.
+Nancy is a layer that sits on top of a confidential-reporting tool. It stores commitments and metadata about privacy cases, never reports or identities. These documents say what could go wrong and what the code must never do. Much of it is now code; the deletion-evidence protocol is still only a design.
 
 Read in this order:
 

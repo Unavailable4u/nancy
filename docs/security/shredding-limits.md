@@ -37,7 +37,7 @@ What Nancy does about it:
 - `nancy shred replay` reads every `record_shredded` event and destroys again whatever the restore put back. **Run it after every restore, before anything else uses the stores.**
 - Key store backups are short-lived (30 days at most is the proposal in the data protection design), kept apart from payload backups and from the KEK, and purged on schedule.
 
-What it cannot do: reach a backup copy that nobody restores. If such a copy of the wrapped key **and** a copy of the KEK that opened it both survive, the record survives. **Rotating the KEK** after a shred, then destroying the old KEK and every backup of the old key store, is what closes that gap. v0 documents this and does not automate it.
+What it cannot do: reach a backup copy that nobody restores. If such a copy of the wrapped key **and** a copy of the KEK that opened it both survive, the record survives. **Rotating the KEK** after a shred (`nancy shred rotate-kek`, [key management](../operations/key-management.md#rotating-the-kek)), then **destroying** the old KEK and every backup of the old key store, is what closes that gap. Nancy does the re-wrapping; a person does the destroying. Rotation does not change record keys, so it takes nothing back from someone who already holds an old KEK and an old copy of the key store.
 
 ### Overwriting is best effort
 Zeroing a file before removing it helps on a plain disk. It does little or nothing on:
@@ -73,7 +73,7 @@ Short rules, so the properties above hold:
 2. **Back up the three stores separately**: ledger, key store, payload store. Key store backups are short-lived; payload store backups may live longer, because they are unreadable without keys.
 3. **After any restore, run `nancy shred replay`** with the ledger, then check the result.
 4. **Check for a legal hold before shredding.**
-5. **After shredding records whose keys were ever backed up**, rotate the KEK on the schedule the lawyer and custodian agree, and purge the old backups.
+5. **After shredding records whose keys were ever backed up**, [rotate the KEK](../operations/key-management.md#rotating-the-kek) on the schedule the lawyer and custodian agree, and destroy the old KEK and the old backups.
 6. **Use a storage layer that fits.** An encrypted volume whose key is destroyed with the record set is better than a disk with snapshots nobody controls.
 7. **Never commit a keystore, a payload store or a KEK**, not even a demo one. The demo (`examples/shred_demo.sh`) works in a temporary directory and deletes it on exit; the repository's file-name check rejects stray key and payload files.
 8. **Do not put key material, plaintext or ciphertext in logs, tickets, chat or shell history.** `nancy shred add` reads the payload from a file or standard input, not from an argument, for that reason.

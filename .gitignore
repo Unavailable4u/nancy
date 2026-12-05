@@ -14,6 +14,7 @@ payloads/
 *.enc
 *.shredded
 keystore.meta
+keystore.retired
 payloads.meta
 ledger.jsonl
 *.ledger.jsonl

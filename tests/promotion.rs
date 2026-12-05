@@ -18,7 +18,8 @@ use nancy::promotion::{
     PromotionError, Second, K_PLACEHOLDER, PAYLOAD_KIND, QUASI_IDENTIFIERS,
 };
 use nancy::shred::{
-    append_with_payload, read_payload, shred_record, Kek, KeyStore, PayloadStore, RecordId,
+    append_with_payload, read_payload, replay_shredded, shred_record, Kek, KeyStore, PayloadStore,
+    RecordId,
 };
 use nancy::taxonomy::build::{compile, incident_schema, CompiledTaxonomy};
 use serde_json::{json, Value};
@@ -1123,6 +1124,45 @@ fn the_audit_finds_promotions_written_around_the_gate() {
         .unwrap();
     assert_eq!(evaluation.assessment.compared, 1);
     assert_eq!(evaluation.assessment.unreadable, 4);
+}
+
+#[test]
+fn the_audit_does_not_believe_a_shred_that_destroyed_nothing() {
+    // Patch 20, review finding R-03: `record_shredded` can be appended with the low-level ledger
+    // tool. That used to take a promotion written around the gate out of the audit while its key
+    // and ciphertext stayed on disk.
+    let rig = Rig::new();
+    let gate = rig.gate();
+    let case = rig.triaged();
+    let added = append_with_payload(
+        &rig.ledger,
+        &rig.keys,
+        &rig.payloads,
+        case,
+        EventType::Promoted,
+        ActorRole::Custodian,
+        &json!({"synthetic": true}),
+    )
+    .unwrap();
+    rig.ledger
+        .append(
+            case,
+            EventType::RecordShredded,
+            ActorRole::Custodian,
+            added.entry.payload_commitment,
+        )
+        .unwrap();
+
+    let report = gate.audit().unwrap();
+    assert!(!report.is_clean());
+    assert_eq!(report.problems[0].seq, added.entry.seq);
+    assert_eq!(report.problems[0].problem, Problem::ShreddedButKeyPresent);
+
+    // Finishing the job clears it.
+    replay_shredded(&rig.ledger, &rig.keys, &rig.payloads).unwrap();
+    let report = gate.audit().unwrap();
+    assert!(report.is_clean(), "{:?}", report.problems);
+    assert_eq!(report.shredded, 1);
 }
 
 #[test]

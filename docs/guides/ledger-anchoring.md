@@ -47,12 +47,13 @@ For each record in the anchors folder:
 - the proof file is there, unchanged (its hash matches), and is a receipt of the right method;
 - the proof covers the statement for the recorded `(seq, entry_hash)`;
 - the ledger still has an entry at that `seq` **with that `entry_hash`**. A ledger shorter than `seq` is reported as **truncated** (`the ledger ends at seq 3, but an anchor covers seq 5: 2 entries have been removed from the end`); a different hash is reported as a **rewrite**;
-- with `--ca-file`, the signature of every time-stamp token (`openssl ts -verify`). Without `--ca-file` the output says so: tokens are read, not checked.
+- with `--ca-file`, the signature of every time-stamp token (`openssl ts -verify`). Without `--ca-file` the output says so: tokens are read, not checked. **With `--ca-file` the command fails unless at least one token's signature was checked**, and the line saying which cuts are detected names the latest checked token; OpenTimestamps proofs do not count.
+- Asking for a check (`--anchors` or `--ca-file`) when there is nothing to check is a failure, not a pass.
 
 For OpenTimestamps proofs, Nancy checks the structure and reports `pending` or the Bitcoin block height the proof claims. **It does not check that claim against Bitcoin.** Run `ots verify -d <statement hash> proof.ots` on a machine with a node to do that.
 
 ## The weak point: the anchors folder
-The anchors folder sits next to the ledger. Someone who can rewrite the ledger can, in the same breath, replace the folder with a shorter or different matching one, or delete it. Then a bare `nancy ledger verify` passes with only the note `no anchors found at …`.
+The anchors folder sits next to the ledger. Someone who can rewrite the ledger can, in the same breath, replace the folder with a shorter or different matching one, or delete it. Then a bare `nancy ledger verify` passes with only the note `no anchors found at …` (with `--ca-file` or `--anchors` it fails).
 
 Two things close this, and **you should use at least one**:
 1. **`--ca-file`.** Tokens must carry the real authority's signature. Someone without the authority's key cannot make a token for a different head. They *can* put back an older, genuine token and a ledger cut to match it, which is why you also want the next point.

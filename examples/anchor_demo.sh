@@ -95,9 +95,9 @@ nancy ledger verify "$ledger" --ca-file "$ca" | grep -E 'entries|latest'
 
 say "5. Entries cut off the end, back past the anchor: the chain alone cannot see this; the anchor can"
 head -n 3 "$tmp/full.ledger.jsonl" > "$ledger"
-mkdir "$tmp/empty"
-echo "the chain alone (no anchors given):"
-nancy ledger verify "$ledger" --anchors "$tmp/empty" | sed -n 1p
+cp "$ledger" "$tmp/bare.ledger.jsonl"   # the same cut ledger, with no anchors beside it
+echo "the chain alone (no anchors beside the file):"
+nancy ledger verify "$tmp/bare.ledger.jsonl" | sed -n 1p
 echo "with the anchors:"
 expect_fail nancy ledger verify "$ledger"
 

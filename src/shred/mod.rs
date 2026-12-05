@@ -12,6 +12,7 @@
 //! * [`keystore`]: [`KeyStore`], one wrapped-key file per record.
 //! * [`payloads`]: [`PayloadStore`], one ciphertext file per record.
 //! * [`shred`]: the operations that tie the ledger and both stores together.
+//! * [`rotate`]: [`rotate_kek`], a new KEK and a new key store for the same records.
 //! * [`demo`]: `nancy shred demo`, a synthetic run from start to finish.
 //!
 //! **This is not legal deletion.** Whether destroying a key counts as deletion in law is an
@@ -28,6 +29,7 @@ pub mod demo;
 mod fsutil;
 pub mod keystore;
 pub mod payloads;
+pub mod rotate;
 pub mod secret;
 // The file name `shred.rs` is the one Patch 07 asks for; the lint objects to the repeat.
 #[allow(clippy::module_inception)]
@@ -36,6 +38,7 @@ pub mod shred;
 pub use crypto::{open, seal, CryptoError};
 pub use keystore::{Destroyed, KeyStore, KeyStoreError, RecordKeys};
 pub use payloads::{PayloadError, PayloadStore};
+pub use rotate::{rotate_kek, RotateError, Rotation};
 pub use secret::{DataKey, Kek, KekError, Salt};
 pub use shred::{
     append_with_payload, append_with_payload_guarded, is_shredded, read_payload, read_payload_from,
@@ -145,6 +148,8 @@ pub enum ShredError {
     NotJson(RecordId),
     /// `record_shredded` events are written by `shred_record`, not by `append_with_payload`.
     ReservedEvent,
+    /// The KEK file is inside the key store or the payload store (red line 15).
+    KekInsideStore,
 }
 
 impl fmt::Display for ShredError {
@@ -187,6 +192,11 @@ impl fmt::Display for ShredError {
             ShredError::ReservedEvent => write!(
                 f,
                 "record_shredded events are written by shredding a record, not by adding one"
+            ),
+            ShredError::KekInsideStore => write!(
+                f,
+                "the KEK file is inside the key store or the payload store, so every backup of \
+                 that directory carries it; move it to a directory of its own"
             ),
         }
     }

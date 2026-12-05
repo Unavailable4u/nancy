@@ -91,3 +91,12 @@ These are not ours to decide. Collect answers in a shared note and record outcom
 59. **Which public cases are AI incidents?** Only a case someone marks as involving an AI system can be exported. Who decides for each of the three?
 60. **Who is the submitter, and who writes and approves each record?** The framework requires a submitter. The description, severity and harm type are judgements about named companies. Does a lawyer read each one before it leaves, and may the writer also approve?
 61. **May records about cases involving minors be sent to a global tracker at all?** Two of the three public cases involve a minor (not named).
+
+## Review, release and handover (added in Patch 20; details in [handover](handover.md) and [operations](operations/README.md))
+62. **Who commissions and pays for the independent security review**, who does it, and by when? ([brief](security/independent-review.md)) Nancy should hold no real report before it.
+63. **Who are the two custodians?** Is two full copies of the KEK, one each, acceptable, or must it be a hardware token or a reviewed threshold scheme? Each custodian is one more person who can be compelled (question 19).
+64. **Who is the security contact and the deputy?** Is GitHub's private reporting enough, or should there also be an email address and an encryption key? Are the answer times in [`SECURITY.md`](../SECURITY.md) realistic, and does a lawyer want to add a statement protecting good-faith researchers?
+65. **Releasing and archiving:** which repository and whose account hold the DOI, who are the authors, and may each of the three public cases go into an archived dataset that cannot reliably be recalled? Two involve a minor, not named (extends questions 13 and 61).
+66. **Are the periods right** for key store backups (30 days), host logs (30 days), the destruction schedule (30 to 90 days) and the lapse of maintenance that starts it (90 days)? (Extends question 15.)
+67. **Who at the host is trained, and who owns maintenance** after the fellowship, with what time and money?
+68. **Who reads the user guides** before anyone relies on them: someone from each group, a native Spanish reader and, for the reporter guides, a lawyer?

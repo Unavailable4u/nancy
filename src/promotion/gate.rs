@@ -39,7 +39,7 @@ use crate::ledger::{ActorRole, CaseId, Entry, EventType, Ledger};
 use crate::lifecycle::{next, replay, transition_record, State, TransitionError};
 use crate::shred::{
     append_with_payload_guarded, is_shredded, read_payload_from, Appended, GuardedError, KeyStore,
-    PayloadStore, RecordId, ShredError,
+    KeyStoreError, PayloadStore, RecordId, ShredError,
 };
 use crate::taxonomy::build::CompiledTaxonomy;
 
@@ -351,7 +351,7 @@ impl<'a> Gate<'a> {
     /// `nancy ledger append`, `nancy shred add --event promoted`, or by hand.
     ///
     /// Needs the KEK, because it opens the records. Entries whose record was shredded are
-    /// counted and left alone.
+    /// counted; it is a problem if the key store still holds the key of one.
     pub fn audit(&self) -> Result<AuditReport, PromotionError> {
         let entries = self
             .ledger
@@ -368,10 +368,15 @@ impl<'a> Gate<'a> {
             if let Some(violation) = replayed.violations.iter().find(|v| v.seq == entry.seq) {
                 problems.push(Problem::BrokeLifecycle(violation.error));
             }
+            let id = RecordId::new(entry.case_id, entry.seq);
             if is_shredded(&entries, entry) {
                 report.shredded += 1;
+                // The ledger only says so. `record_shredded` can be appended without destroying
+                // anything, and a restore can bring a key back. A damaged key file is still one.
+                if matches!(self.keystore.get(&id), Ok(_) | Err(KeyStoreError::Damaged)) {
+                    problems.push(Problem::ShreddedButKeyPresent);
+                }
             } else {
-                let id = RecordId::new(entry.case_id, entry.seq);
                 match read_payload_from(&entries, self.keystore, self.payloads, &id) {
                     Err(err) => problems.push(Problem::Unreadable(err.to_string())),
                     Ok(payload) => match payload.to_value() {
@@ -767,6 +772,8 @@ pub enum Problem {
     InconsistentGate(Vec<String>),
     /// The lifecycle state machine would have refused this entry.
     BrokeLifecycle(TransitionError),
+    /// The ledger says the record was shredded, but the key store still holds its key.
+    ShreddedButKeyPresent,
 }
 
 impl fmt::Display for Problem {
@@ -795,6 +802,12 @@ impl fmt::Display for Problem {
                 )
             }
             Problem::BrokeLifecycle(err) => write!(f, "it breaks the lifecycle rules: {err}"),
+            Problem::ShreddedButKeyPresent => write!(
+                f,
+                "the ledger says it was shredded, but its key is still in the key store (a \
+                 restore, or a `record_shredded` entry written without shredding): find out \
+                 which, then run `nancy shred replay`"
+            ),
         }
     }
 }

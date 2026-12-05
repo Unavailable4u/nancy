@@ -24,7 +24,7 @@
 | `auditor` | Outside party running the verifier, under agreement |
 | `public`, `counterparty` | Anyone; a company or court that is a party to a case |
 
-**Today one person holds every role.** The "Who can read" column describes the target. Patch 20 is where the split is made real.
+**Today one person holds every role.** The "Who can read" column describes the target. Patch 20 wrote down the split ([operations manual](../operations/README.md#who-has-which-role)); it is real only when a host appoints the people.
 
 ## 3. Stored items
 
@@ -37,7 +37,7 @@ Classes are those in [`docs/02-architecture.md`](../02-architecture.md): Public,
 | Ledger entries (`seq`, `ts`, `case_id`, `event_type`, `actor_role`, commitment, hashes) | Tamper-evident record of case events | Confidential (metadata only, no content) | Ledger file on the Nancy host; one copy with a second party | Life of the project. Entries are never edited or removed | At project end, delete the file and every copy. Published or anchored head hashes remain; they are hashes only | `system` appends; `custodian`, `lawyer`; `auditor` under agreement; `public` sees head hash only (proposal, I2) |
 | Payload store (ciphertext of promoted records) | The only place record content lives | Confidential | Directory or volume separate from the ledger | Until shredded. Review at case close; shred on a valid withdrawal (section 6) | Shred: destroy key, salt and ciphertext, overwrite where the filesystem allows, append `record_shredded` | Nobody directly. Needs key store and KEK, used by `custodian` operations |
 | Key store records (per-record key `K_r` and salt `S_r`, wrapped by the KEK) | Decrypt and commit; destroying them is the deletion | Key material | Key store file outside git, mode 0600 | Same life as its record. Backups: 30 days at most (proposal) | Delete the record; overwrite where possible; purge backups on schedule | `custodian` |
-| KEK | Wraps per-record keys | Key material | File mode 0600 outside the repo, **kept apart from every backup of what it protects** (v0). KMS or hardware key is a later upgrade | Until rotated or project end. Old KEKs destroyed after re-wrapping | Secure delete; destroy every copy | `custodian` (two or more by Patch 20) |
+| KEK | Wraps per-record keys | Key material | File mode 0600 outside the repo, **kept apart from every backup of what it protects** (v0). KMS or hardware key is a later upgrade | Until rotated or project end. Old KEKs destroyed after re-wrapping | Secure delete; destroy every copy | `custodian` (two: [key management](../operations/key-management.md)) |
 | Nancy's own signing keys, if any | Sign Nancy-authored documents | Key material | Same rules as the KEK | Until rotated | Secure delete; publish revocation | `custodian` |
 | Ledger anchors (OpenTimestamps proofs, RFC 3161 tokens, the three-line statements they cover) in `<ledger>.anchors/` (Patch 14) | External evidence that a head existed by a time | Public (a hash of a three-line statement naming a head; the statement holds a position and a hash, no content) | Next to the ledger, **and a copy kept where the ledger's host cannot reach** (otherwise whoever rewrites the ledger can replace them) | Indefinite | **Cannot be recalled from external services.** Only a hash left. The service also saw the requester's internet address | `public` |
 | Evidence receipts (`.tsr` or `.ots`) a person keeps for their own files (Patch 14) | A file existed by a time | Public in itself (a hash and a time); **the file it fits is not, and is never given to Nancy** | The person's own machine; Nancy does not store them | The person's choice | Same as anchors: nothing to recall from the service. A short or guessable file can be tested against its hash, so stamp it wrapped with something secret | `public` (the receipt), the file as the person classifies it |
@@ -120,7 +120,7 @@ Enforcement: Planned test (Patch 13: risky synthetic records flagged or blocked;
 
 **After a restore.** Replay every `record_shredded` event in the ledger and destroy those records again. A backup must never bring back what the ledger says is gone.
 
-**At project end** (the schedule is written in Patch 20): shred all records, destroy the KEK and every key backup, then delete the ledger and its copies. Published head hashes, anchors, public repos and release archives remain, and contain no case content.
+**At project end** (the [destruction schedule](../operations/project-end.md), Patch 20; periods are proposals): shred all records, destroy the KEK and every key backup, then delete the ledger and its copies. Published head hashes, anchors, public repos and release archives remain, and contain no case content.
 
 ## 6. A reporter asks for their record to be removed
 

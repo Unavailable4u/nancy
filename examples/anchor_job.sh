@@ -57,12 +57,22 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+# True when the folder holds at least one stored anchor matching the glob.
+stored_any() { compgen -G "$ANCHORS/$1" >/dev/null 2>&1; }
+
 verify() {
-  # An explicit folder that is not there is an error; the first run has none yet.
+  # `nancy ledger verify` fails when --anchors or --ca-file is given and there is nothing to check,
+  # so each is passed only when it has something to do. The first run has no anchors yet. With a
+  # time-stamp authority configured, any stored anchor means there should be a token to check; a
+  # folder with proofs but no token then fails, which is what a replaced folder looks like.
   local args=()
-  if [[ -d $ANCHORS ]]; then args+=(--anchors "$ANCHORS"); fi
-  if [[ -n $CA_FILE ]]; then args+=(--ca-file "$CA_FILE"); fi
-  if [[ -n $CA_FILE && -n $TSA_UNTRUSTED ]]; then args+=(--untrusted "$TSA_UNTRUSTED"); fi
+  if stored_any '*.json'; then
+    args+=(--anchors "$ANCHORS")
+    if [[ -n $CA_FILE ]] && { [[ -n $AUTHORITY_URL ]] || stored_any '*-tsa-*.json'; }; then
+      args+=(--ca-file "$CA_FILE")
+      if [[ -n $TSA_UNTRUSTED ]]; then args+=(--untrusted "$TSA_UNTRUSTED"); fi
+    fi
+  fi
   nancy ledger verify "$LEDGER" "${args[@]}"
 }
 

@@ -31,7 +31,7 @@ What the repository already held when this was written:
 - Two severities. Chosen: *flagged* needs a recorded confirmation per item; *blocked* needs a recorded override and a second approver. One `match` (`Flag::severity`) holds the table, and the tests list every flag's severity separately.
 
 **What a second approver is**
-- A signature or token from a second person. Needs keys and an enrolment story that Patch 20 owns. Refused for now.
+- A signature or token from a second person. Needs keys and an enrolment story that Patch 20 owns. Refused for now. *(Patch 20 did not build it: approval is still not authenticated, open question 34.)*
 - A role named in the form, checked to be a human role other than the proposer's. Chosen. It records the claim; it cannot prove it.
 
 **How the uniqueness check finds earlier records**

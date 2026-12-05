@@ -307,7 +307,8 @@ pub enum LedgerCommand {
     /// Check every rule of the format, and every anchor stored next to the ledger. Exits with
     /// code 1 and names the first bad entry, or the failing anchor, if any rule fails. Without
     /// anchors it cannot see entries cut off the end; with them it sees any cut behind the
-    /// latest anchor.
+    /// latest anchor. With --anchors or --ca-file, finding nothing to check is also a failure;
+    /// --ca-file needs at least one time-stamp token.
     Verify {
         /// The ledger file.
         path: PathBuf,
@@ -430,6 +431,21 @@ pub enum ShredCommand {
         ledger: PathBuf,
         #[command(flatten)]
         stores: StoreArgs,
+    },
+    /// Make a new KEK and a new key store holding the same records' keys wrapped under it, and
+    /// retire the old key store. Payloads and ledger do not change. Nothing old is destroyed:
+    /// do that by hand once the new one is checked. See docs/operations/key-management.md.
+    RotateKek {
+        /// The ledger file. Its shredded records are not carried over.
+        ledger: PathBuf,
+        #[command(flatten)]
+        stores: StoreArgs,
+        /// Where to create the new key store. Must not exist.
+        #[arg(long)]
+        new_keystore: PathBuf,
+        /// Where to create the new KEK file. Must not exist; keep it apart from the key store.
+        #[arg(long)]
+        new_kek: PathBuf,
     },
     /// Run a synthetic end-to-end demonstration in a temporary directory: five records, one
     /// shredded, everything checked. Exits with code 1 if shredding stops working.
@@ -1803,8 +1819,13 @@ fn run_ledger_verify(
         Err(code) => code,
         Ok(receipt_commands::AnchorOutcome::Failed) => ExitCode::from(1),
         Ok(receipt_commands::AnchorOutcome::Passed { latest }) => {
+            let which = if trust.is_some() {
+                "the latest anchor whose signature was checked"
+            } else {
+                "the latest anchor"
+            };
             println!(
-                "note: entries removed from the end after seq {latest}, the latest anchor, cannot \
+                "note: entries removed from the end after seq {latest}, {which}, cannot \
                  be seen. Anchor again (`nancy ledger anchor`) to move that line forward."
             );
             ExitCode::SUCCESS
@@ -1855,6 +1876,12 @@ fn run_shred(command: ShredCommand) -> ExitCode {
             role,
         } => run_shred_record(&ledger, &stores, &record_id, role),
         ShredCommand::Replay { ledger, stores } => run_shred_replay(&ledger, &stores),
+        ShredCommand::RotateKek {
+            ledger,
+            stores,
+            new_keystore,
+            new_kek,
+        } => run_shred_rotate(&ledger, &stores, &new_keystore, &new_kek),
         ShredCommand::Demo => match shred::demo::run(&mut std::io::stdout()) {
             Ok(()) => ExitCode::SUCCESS,
             Err(err) => {
@@ -1872,6 +1899,13 @@ fn shred_failure(err: &dyn std::fmt::Display) -> ExitCode {
 
 /// Open the key store (with its KEK) and the payload store.
 fn open_stores(stores: &StoreArgs) -> Result<(KeyStore, PayloadStore), ShredError> {
+    // Red line 15: a KEK inside a store travels with every backup of it.
+    if [&stores.keystore, &stores.payloads]
+        .iter()
+        .any(|dir| shred::rotate::is_inside(&stores.kek, dir))
+    {
+        return Err(ShredError::KekInsideStore);
+    }
     let kek = shred::Kek::load(&stores.kek).map_err(|err| {
         ShredError::Keys(shred::KeyStoreError::Io {
             action: "use the KEK file",
@@ -2079,6 +2113,62 @@ fn run_shred_replay(ledger_path: &std::path::Path, stores: &StoreArgs) -> ExitCo
                 "{} record_shredded events in the ledger: {} keys and {} ciphertexts that had \
                  come back were destroyed again",
                 report.shred_events, report.keys_destroyed, report.ciphertexts_deleted
+            );
+            ExitCode::SUCCESS
+        }
+        Err(err) => shred_failure(&err),
+    }
+}
+
+fn run_shred_rotate(
+    ledger_path: &std::path::Path,
+    stores: &StoreArgs,
+    new_keystore: &std::path::Path,
+    new_kek: &std::path::Path,
+) -> ExitCode {
+    let (keys, payloads) = match open_stores(stores) {
+        Ok(opened) => opened,
+        Err(err) => return shred_failure(&err),
+    };
+    if shred::rotate::is_inside(new_kek, payloads.path()) {
+        return shred_failure(&shred::RotateError::KekInsideStore);
+    }
+    match shred::rotate_kek(&Ledger::open(ledger_path), &keys, new_keystore, new_kek) {
+        Ok(done) => {
+            println!(
+                "{} records now have their keys under the new KEK; {} shredded records carried \
+                 as markers only",
+                done.carried, done.shredded
+            );
+            if done.left_behind > 0 {
+                println!(
+                    "{} keys the ledger says were shredded were still in the old store and were \
+                     not carried over",
+                    done.left_behind
+                );
+            }
+            if done.unrecorded > 0 {
+                println!(
+                    "warning: {} carried keys have no entry in this ledger (an interrupted add, \
+                     or a ledger older than the store): find out which before destroying anything",
+                    done.unrecorded
+                );
+            }
+            if done.other_files > 0 {
+                println!(
+                    "warning: {} files in the old store are not key store files and were not \
+                     copied: look at them before destroying it",
+                    done.other_files
+                );
+            }
+            println!("new key store: {}", new_keystore.display());
+            println!("new KEK file:  {}", new_kek.display());
+            println!(
+                "the old key store {} is retired, not destroyed. Check records with the new one, \
+                 give the second custodian a copy of the new KEK, then destroy the old KEK and \
+                 every copy and backup of the old key store. Until then the old copies still open \
+                 every record, shredded ones included if a backup holds them.",
+                stores.keystore.display()
             );
             ExitCode::SUCCESS
         }
