@@ -2,6 +2,8 @@
 
 **Track:** LOI (3 to 5 products), Year (scale) · **Estimate:** 1.5 days · **Depends on:** 00, 01 · **Branch:** `patch/09-terms` (in the new terms repos)
 
+> **Status (2026-12-06): not started. Moved from the LOI track to the fellowship plan, quarter 1** ([`../STATUS.md`](../STATUS.md#5-fellowship-plan-proposed), item 3). This guide is unchanged: it is the plan for the work, not a record of work done. Until it is built, `terms/` holds only `.gitkeep`, and Patches 15 and 16 have no real input.
+
 ## Goal
 A running Open Terms Archive collection that captures versions of privacy policies and terms for a few neurotech and biometric products. This is the only LOI piece that works on real data and carries zero reporter risk.
 

@@ -2,6 +2,8 @@
 
 **Track:** LOI (schema and validator), Year (tooling) · **Estimate:** 1.5 days (+ up to 3.25 hours for optional add-ons D and E) · **Depends on:** 03, 06 · **Branch:** `patch/08-deletion`
 
+> **Status (2026-12-06): not started. Moved from the LOI track to the fellowship plan, quarter 1** ([`../STATUS.md`](../STATUS.md#5-fellowship-plan-proposed), item 2). This guide is unchanged: it is the plan for the work, not a record of work done. Until it is built, demo step 7 reports `SKIPPED`, and `NANCY_DEMO_STRICT=1 make demo` fails on purpose.
+
 ## Goal
 A machine-readable way to record a deletion order, a company's attestation, challenge tests and the deadline clock, so claims of deletion become falsifiable and time-bound.
 

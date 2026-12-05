@@ -1,5 +1,7 @@
 # Schedule to the LOI
 
+> **Update, 2026-12-06.** Patches 08 and 09 were not finished before the LOI and were moved to the fellowship plan, quarter 1. Patches 11 to 20 were built early, before the LOI. See [`STATUS.md`](STATUS.md) for the part-by-part account and the plan. The day-by-day table below is the original plan, kept as written.
+
 Your plan targets **15 December 2026** (confirm the exact deadline on the Mozilla form page). Today is 30 November, so about 15 days. Dates below are targets; slip the stretch items, never the verification sprint.
 
 | Day | Date | Patch | Output |

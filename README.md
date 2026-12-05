@@ -4,6 +4,19 @@ Nancy is open tooling for following mental and biometric privacy cases from firs
 
 **Status:** pre-alpha, built on synthetic data and public records only. Read what it does not do [below](#what-nancy-does-not-do) and the [threat model](docs/security/threat-model.md) before relying on any part of it. The build guide lives in [`docs/`](docs/00-START-HERE.md).
 
+## Status at a glance
+
+Everything here runs on **synthetic data and public records**. There is no deployment, no user and no real report, and Nancy is **not ready for real reports**. Built does not mean reviewed: almost nothing below has had an outside reader yet. The full part-by-part account, with what each part waits on and a proposed fellowship plan, is in [`docs/STATUS.md`](docs/STATUS.md).
+
+| Stage | Count | What it covers |
+|---|---|---|
+| **Done**: built, tested, in `make demo` or CI | 7 | Facts register; taxonomy validator and compiler; case schema and validator; hash-chained ledger with two independent verifiers; crypto-shredding; repository guardrails; one-command demo |
+| **Partly done**: built, but waiting on a named person before real use or publication | 13 | Taxonomy content and public cases (Spanish and source checks pending); threat model; crosswalks; case lifecycle; promotion gate; evidence receipts; clause tagging; claims-diff feed; Chile regime map (0 of 27 rows lawyer-reviewed); aggregates (*k* is a placeholder); OECD export (blank sheets); operations and handover drafts |
+| **Not started**: a design or guide only | 9 | **Deletion-evidence protocol** (Patch 08); **terms collection** (Patch 09); ISO/IEC 25870 mapping; reporter withdrawal token; a running intake instance; independent security review; host agreement and training; a release with a DOI; any real intake |
+| **Planned for the fellowship** | 18 items in 4 quarters | A proposal, to be revised with the host organisation: [`docs/STATUS.md`, section 5](docs/STATUS.md#5-fellowship-plan-proposed) |
+
+The two parts not started are the ones the project exists for: recording whether a deletion order was carried out and who checked (Patch 08), and tracking companies' data terms over time (Patch 09). They open the fellowship plan.
+
 ## Quick start (Ubuntu)
 
 One-time: a C linker, `git` and `openssl`, then Rust 1.89 or newer through [rustup](https://rustup.rs) (restart the shell afterwards).
@@ -53,6 +66,8 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 
 ## What exists now, and what is planned
 
+This is the detailed table. The summary above and [`docs/STATUS.md`](docs/STATUS.md) group the same rows as done, partly done and not started.
+
 | Area | Where | Status |
 |---|---|---|
 | Threat model, data-protection design, red lines | [`docs/security/`](docs/security/README.md) | Drafted (Patch 02). No external review yet ([review log](docs/security/review-log.md)) |
@@ -71,11 +86,11 @@ Add `NANCY_DEMO_VERBOSE=1` to see every step's full output. Step 7 is skipped un
 | Aggregates: counts per taxonomy term with every small cell, and every cell that would give one away by subtraction, withheld; a check that refuses a second release that would undo the first; a report template in English and Spanish | [`src/aggregate/`](src/aggregate/mod.rs), [ADR-0014](docs/decisions/ADR-0014-aggregates.md), [guide](docs/guides/aggregates.md), [threat review](docs/security/aggregate-threats.md) | Draft (Patch 18). ***k* is a placeholder awaiting Kamanau, so every release and report is a DRAFT. No outside reader has tried to re-identify a record.** The searches behind the suppression cover small tables only; with few records almost nothing is published; the Spanish has had no native reader |
 | Crosswalks to the OECD framework, Science policy columns and Externado instruments, with an id check | [`docs/crosswalks.md`](docs/crosswalks.md), [gaps](docs/crosswalk-gaps.md) | Draft (Patch 11), unreviewed. The OECD list still needs checking against the paper. ISO/IEC 25870: nothing mapped, unpublished |
 | OECD export of public cases: a person writes what the record lacks, a person approves each record in a ledger, a missing mandatory value blocks | [`src/export/`](src/export/mod.rs), [`export/oecd/`](export/oecd/mapping.yaml), [ADR-0015](docs/decisions/ADR-0015-export.md), [guide](docs/guides/export.md) | Draft (Patch 19). **The shipped sheets are blank, so no real case exports yet.** The field list is from a secondary source; no submission route is confirmed and nobody has been contacted ([log](docs/export-contacts.md)). No ISO/IEC 25870 export: unpublished |
-| Deletion-evidence protocol | `src/deletion/` | Planned (Patch 08): [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet |
-| Neurotech and biometric terms collection | `terms/` | Planned (Patch 09): [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet |
-| One-command demo and LOI evidence | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | This patch (Patch 10) |
+| Deletion-evidence protocol | `src/deletion/` | **Not started** (Patch 08), moved to the fellowship plan, quarter 1: [guide](docs/patches/PATCH-08-deletion-evidence.md); no code yet; about 1.5 days planned |
+| Neurotech and biometric terms collection | `terms/` | **Not started** (Patch 09), moved to the fellowship plan, quarter 1: [guide](docs/patches/PATCH-09-terms-collection.md); nothing collected yet; about 1.5 days planned |
+| One-command demo and evidence file | [`examples/demo_all.sh`](examples/demo_all.sh), [`docs/loi/`](docs/loi/evidence.md) | Done (Patch 10). Every number in the evidence file has its command; one demo step is skipped until Patch 08 |
 
-The patch list is in [`docs/patches/INDEX.md`](docs/patches/INDEX.md).
+The patch list is in [`docs/patches/INDEX.md`](docs/patches/INDEX.md), with a status for each patch.
 
 ## What Nancy does not do
 

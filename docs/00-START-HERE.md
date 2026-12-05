@@ -19,6 +19,7 @@ Then open [`patches/PATCH-00-bootstrap.md`](patches/PATCH-00-bootstrap.md) and c
 
 ## Reading order
 
+0. `STATUS.md`: what is done, partly done and not started, and the plan for the fellowship. Read this first if you are new.
 1. `01-project-brief.md`: what we build and why, and what we deliberately reuse.
 2. `02-architecture.md`: components, trust boundaries, data classes.
 3. `03-working-agreements.md`: rules for working, including the AI rule.
